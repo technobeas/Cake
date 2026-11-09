@@ -1,0 +1,37 @@
+{
+  "name": "cake-atelier-server",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Multi-tenant API foundation for the Cake Atelier SaaS",
+  "type": "module",
+  "main": "src/server.js",
+  "scripts": {
+    "dev": "node --watch src/server.js",
+    "start": "node src/server.js",
+    "lint": "oxlint src prisma test",
+    "test": "node --test --test-concurrency=1",
+    "db:generate": "prisma generate",
+    "db:migrate": "prisma migrate dev",
+    "db:deploy": "prisma migrate deploy",
+    "db:seed": "node prisma/seed.js",
+    "db:setup": "prisma migrate deploy && npm run db:seed",
+    "db:reset": "prisma migrate reset --force && npm run db:seed"
+  },
+  "dependencies": {
+    "@prisma/client": "^6.19.3",
+    "bcryptjs": "^3.0.2",
+    "cookie-parser": "^1.4.7",
+    "cors": "^2.8.5",
+    "dotenv": "^17.2.3",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.2.1",
+    "helmet": "^8.1.0",
+    "jsonwebtoken": "^9.0.2",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "oxlint": "^1.90.0",
+    "prisma": "^6.19.3",
+    "supertest": "^7.1.4"
+  }
+}

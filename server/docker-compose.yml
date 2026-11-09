@@ -1,0 +1,23 @@
+name: cake-atelier
+
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: cake-atelier-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: atelier
+      POSTGRES_PASSWORD: atelier
+      POSTGRES_DB: atelier
+    ports:
+      - "5432:5432"
+    volumes:
+      - atelier_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U atelier -d atelier"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  atelier_pgdata:
