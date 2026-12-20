@@ -362,6 +362,7 @@ model Shop {
   subscriptions           Subscription[]
   categories              Category[]
   products                Product[]
+  productPairings         ProductPairing[]
   customers               CustomerProfile[]
   pickupWindows           PickupWindow[]
   pickupReservations      PickupReservation[]
@@ -468,6 +469,7 @@ model User {
   id              String        @id @default(cuid())
   email           String        @unique
   phone           String?       @unique
+  firebaseUid     String?       @unique
   name            String
   passwordHash    String
   isPlatformAdmin Boolean       @default(false)
@@ -491,6 +493,7 @@ model User {
   platformBackups         PlatformBackup[]     @relation("BackupCreatedBy")
   auditLogs               AuditLog[]
   notifications           Notification[]       @relation("NotificationRecipient")
+  pushSubscriptions       PushSubscription[]   @relation("UserPushSubscriptions")
 
   @@map("users")
 }
@@ -554,34 +557,38 @@ model Category {
 }
 
 model Product {
-  id              String        @id @default(cuid())
-  shopId          String
-  categoryId      String?
-  name            String
-  slug            String
-  description     String?
-  status          ProductStatus @default(DRAFT)
-  basePricePaise  Int
-  servesMin       Int?
-  servesMax       Int?
-  preparationDays Int           @default(3)
-  isFeatured      Boolean       @default(false)
-  isTrending      Boolean       @default(false)
-  isBestseller    Boolean       @default(false)
-  isNewArrival    Boolean       @default(false)
-  isAvailable     Boolean       @default(true)
-  availableFrom   DateTime?     @db.Date
-  availableUntil  DateTime?     @db.Date
-  tags            String[]      @default([])
-  createdAt       DateTime      @default(now())
-  updatedAt       DateTime      @updatedAt
+  id               String        @id @default(cuid())
+  shopId           String
+  categoryId       String?
+  name             String
+  slug             String
+  description      String?
+  status           ProductStatus @default(DRAFT)
+  basePricePaise   Int
+  servesMin        Int?
+  servesMax        Int?
+  preparationDays  Int           @default(3)
+  /// Minimum notice for this cake in hours. Null falls back to preparationDays.
+  preparationHours Int?
+  isFeatured       Boolean       @default(false)
+  isTrending       Boolean       @default(false)
+  isBestseller     Boolean       @default(false)
+  isNewArrival     Boolean       @default(false)
+  isAvailable      Boolean       @default(true)
+  availableFrom    DateTime?     @db.Date
+  availableUntil   DateTime?     @db.Date
+  tags             String[]      @default([])
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
 
-  shop       Shop            @relation(fields: [shopId], references: [id], onDelete: Cascade)
-  category   Category?       @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  shop       Shop             @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  category   Category?        @relation(fields: [categoryId], references: [id], onDelete: SetNull)
   images     ProductImage[]
   options    ProductOption[]
   orderItems OrderItem[]
   recipes    Recipe[]
+  pairings   ProductPairing[] @relation("ProductPairings")
+  pairedBy   ProductPairing[] @relation("PairedByProducts")
 
   @@unique([shopId, slug])
   @@index([shopId, status])
@@ -640,12 +647,32 @@ model ProductOptionValue {
   @@map("product_option_values")
 }
 
+/// Admin-selected "little extras" suggested in the cart for a product.
+/// A plain join row keeps pairing entries invalid-free when a cake is deleted.
+model ProductPairing {
+  id              String   @id @default(cuid())
+  shopId          String
+  productId       String
+  pairedProductId String
+  position        Int      @default(0)
+  createdAt       DateTime @default(now())
+
+  shop          Shop    @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  product       Product @relation("ProductPairings", fields: [productId], references: [id], onDelete: Cascade)
+  pairedProduct Product @relation("PairedByProducts", fields: [pairedProductId], references: [id], onDelete: Cascade)
+
+  @@unique([productId, pairedProductId])
+  @@index([shopId])
+  @@index([pairedProductId])
+  @@map("product_pairings")
+}
+
 model CustomerProfile {
   id                   String    @id @default(cuid())
   shopId               String
   userId               String?
   name                 String
-  phone                String
+  phone                String?
   email                String?
   birthday             DateTime? @db.Date
   referralCode         String?
@@ -874,7 +901,8 @@ model NotificationPreference {
 model PushSubscription {
   id         String    @id @default(cuid())
   shopId     String
-  customerId String
+  customerId String?
+  userId     String?
   endpoint   String    @unique
   p256dh     String
   auth       String
@@ -884,10 +912,12 @@ model PushSubscription {
   lastUsedAt DateTime?
   failures   Int       @default(0)
 
-  shop     Shop            @relation(fields: [shopId], references: [id], onDelete: Cascade)
-  customer CustomerProfile @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  shop     Shop             @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  customer CustomerProfile? @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  user     User?            @relation("UserPushSubscriptions", fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([shopId, customerId])
+  @@index([shopId, userId])
   @@map("push_subscriptions")
 }
 

@@ -75,6 +75,12 @@ export type ProductOption = $Result.DefaultSelection<Prisma.$ProductOptionPayloa
  */
 export type ProductOptionValue = $Result.DefaultSelection<Prisma.$ProductOptionValuePayload>
 /**
+ * Model ProductPairing
+ * Admin-selected "little extras" suggested in the cart for a product.
+ * A plain join row keeps pairing entries invalid-free when a cake is deleted.
+ */
+export type ProductPairing = $Result.DefaultSelection<Prisma.$ProductPairingPayload>
+/**
  * Model CustomerProfile
  * 
  */
@@ -1145,6 +1151,16 @@ export class PrismaClient<
   get productOptionValue(): Prisma.ProductOptionValueDelegate<ExtArgs, ClientOptions>;
 
   /**
+   * `prisma.productPairing`: Exposes CRUD operations for the **ProductPairing** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more ProductPairings
+    * const productPairings = await prisma.productPairing.findMany()
+    * ```
+    */
+  get productPairing(): Prisma.ProductPairingDelegate<ExtArgs, ClientOptions>;
+
+  /**
    * `prisma.customerProfile`: Exposes CRUD operations for the **CustomerProfile** model.
     * Example usage:
     * ```ts
@@ -2046,6 +2062,7 @@ export namespace Prisma {
     ProductImage: 'ProductImage',
     ProductOption: 'ProductOption',
     ProductOptionValue: 'ProductOptionValue',
+    ProductPairing: 'ProductPairing',
     CustomerProfile: 'CustomerProfile',
     CustomerConsent: 'CustomerConsent',
     CustomerAddress: 'CustomerAddress',
@@ -2109,7 +2126,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "shop" | "contactMessage" | "plan" | "subscription" | "user" | "shopUser" | "refreshToken" | "category" | "product" | "productImage" | "productOption" | "productOptionValue" | "customerProfile" | "customerConsent" | "customerAddress" | "loyaltyAccount" | "loyaltyTransaction" | "referral" | "customerDeletionRequest" | "notification" | "notificationPreference" | "pushSubscription" | "birthdayGreeting" | "shopHoliday" | "passwordResetToken" | "pickupWindow" | "pickupSlotOverride" | "pickupReservation" | "deliveryReservation" | "orderRescheduleRequest" | "deliveryZone" | "order" | "orderItem" | "orderStatusHistory" | "payment" | "paymentLedgerEntry" | "coupon" | "customCakeRequest" | "customRequestEvent" | "customCakeImage" | "quotation" | "quotationItem" | "supplier" | "ingredient" | "stockBatch" | "stockMovement" | "recipe" | "recipeIngredient" | "expenseCategory" | "expense" | "subscriptionInvoice" | "invoicePayment" | "commissionEntry" | "settlement" | "platformBackup" | "backupLog" | "auditLog"
+      modelProps: "shop" | "contactMessage" | "plan" | "subscription" | "user" | "shopUser" | "refreshToken" | "category" | "product" | "productImage" | "productOption" | "productOptionValue" | "productPairing" | "customerProfile" | "customerConsent" | "customerAddress" | "loyaltyAccount" | "loyaltyTransaction" | "referral" | "customerDeletionRequest" | "notification" | "notificationPreference" | "pushSubscription" | "birthdayGreeting" | "shopHoliday" | "passwordResetToken" | "pickupWindow" | "pickupSlotOverride" | "pickupReservation" | "deliveryReservation" | "orderRescheduleRequest" | "deliveryZone" | "order" | "orderItem" | "orderStatusHistory" | "payment" | "paymentLedgerEntry" | "coupon" | "customCakeRequest" | "customRequestEvent" | "customCakeImage" | "quotation" | "quotationItem" | "supplier" | "ingredient" | "stockBatch" | "stockMovement" | "recipe" | "recipeIngredient" | "expenseCategory" | "expense" | "subscriptionInvoice" | "invoicePayment" | "commissionEntry" | "settlement" | "platformBackup" | "backupLog" | "auditLog"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -2998,6 +3015,80 @@ export namespace Prisma {
           count: {
             args: Prisma.ProductOptionValueCountArgs<ExtArgs>
             result: $Utils.Optional<ProductOptionValueCountAggregateOutputType> | number
+          }
+        }
+      }
+      ProductPairing: {
+        payload: Prisma.$ProductPairingPayload<ExtArgs>
+        fields: Prisma.ProductPairingFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.ProductPairingFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ProductPairingPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.ProductPairingFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ProductPairingPayload>
+          }
+          findFirst: {
+            args: Prisma.ProductPairingFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ProductPairingPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.ProductPairingFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ProductPairingPayload>
+          }
+          findMany: {
+            args: Prisma.ProductPairingFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ProductPairingPayload>[]
+          }
+          create: {
+            args: Prisma.ProductPairingCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ProductPairingPayload>
+          }
+          createMany: {
+            args: Prisma.ProductPairingCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.ProductPairingCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ProductPairingPayload>[]
+          }
+          delete: {
+            args: Prisma.ProductPairingDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ProductPairingPayload>
+          }
+          update: {
+            args: Prisma.ProductPairingUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ProductPairingPayload>
+          }
+          deleteMany: {
+            args: Prisma.ProductPairingDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.ProductPairingUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.ProductPairingUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ProductPairingPayload>[]
+          }
+          upsert: {
+            args: Prisma.ProductPairingUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ProductPairingPayload>
+          }
+          aggregate: {
+            args: Prisma.ProductPairingAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateProductPairing>
+          }
+          groupBy: {
+            args: Prisma.ProductPairingGroupByArgs<ExtArgs>
+            result: $Utils.Optional<ProductPairingGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.ProductPairingCountArgs<ExtArgs>
+            result: $Utils.Optional<ProductPairingCountAggregateOutputType> | number
           }
         }
       }
@@ -6439,6 +6530,7 @@ export namespace Prisma {
     productImage?: ProductImageOmit
     productOption?: ProductOptionOmit
     productOptionValue?: ProductOptionValueOmit
+    productPairing?: ProductPairingOmit
     customerProfile?: CustomerProfileOmit
     customerConsent?: CustomerConsentOmit
     customerAddress?: CustomerAddressOmit
@@ -6568,6 +6660,7 @@ export namespace Prisma {
     subscriptions: number
     categories: number
     products: number
+    productPairings: number
     customers: number
     pickupWindows: number
     pickupReservations: number
@@ -6610,6 +6703,7 @@ export namespace Prisma {
     subscriptions?: boolean | ShopCountOutputTypeCountSubscriptionsArgs
     categories?: boolean | ShopCountOutputTypeCountCategoriesArgs
     products?: boolean | ShopCountOutputTypeCountProductsArgs
+    productPairings?: boolean | ShopCountOutputTypeCountProductPairingsArgs
     customers?: boolean | ShopCountOutputTypeCountCustomersArgs
     pickupWindows?: boolean | ShopCountOutputTypeCountPickupWindowsArgs
     pickupReservations?: boolean | ShopCountOutputTypeCountPickupReservationsArgs
@@ -6684,6 +6778,13 @@ export namespace Prisma {
    */
   export type ShopCountOutputTypeCountProductsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: ProductWhereInput
+  }
+
+  /**
+   * ShopCountOutputType without action
+   */
+  export type ShopCountOutputTypeCountProductPairingsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: ProductPairingWhereInput
   }
 
   /**
@@ -7022,6 +7123,7 @@ export namespace Prisma {
     platformBackups: number
     auditLogs: number
     notifications: number
+    pushSubscriptions: number
   }
 
   export type UserCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -7039,6 +7141,7 @@ export namespace Prisma {
     platformBackups?: boolean | UserCountOutputTypeCountPlatformBackupsArgs
     auditLogs?: boolean | UserCountOutputTypeCountAuditLogsArgs
     notifications?: boolean | UserCountOutputTypeCountNotificationsArgs
+    pushSubscriptions?: boolean | UserCountOutputTypeCountPushSubscriptionsArgs
   }
 
   // Custom InputTypes
@@ -7150,6 +7253,13 @@ export namespace Prisma {
     where?: NotificationWhereInput
   }
 
+  /**
+   * UserCountOutputType without action
+   */
+  export type UserCountOutputTypeCountPushSubscriptionsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: PushSubscriptionWhereInput
+  }
+
 
   /**
    * Count Type CategoryCountOutputType
@@ -7191,6 +7301,8 @@ export namespace Prisma {
     options: number
     orderItems: number
     recipes: number
+    pairings: number
+    pairedBy: number
   }
 
   export type ProductCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -7198,6 +7310,8 @@ export namespace Prisma {
     options?: boolean | ProductCountOutputTypeCountOptionsArgs
     orderItems?: boolean | ProductCountOutputTypeCountOrderItemsArgs
     recipes?: boolean | ProductCountOutputTypeCountRecipesArgs
+    pairings?: boolean | ProductCountOutputTypeCountPairingsArgs
+    pairedBy?: boolean | ProductCountOutputTypeCountPairedByArgs
   }
 
   // Custom InputTypes
@@ -7237,6 +7351,20 @@ export namespace Prisma {
    */
   export type ProductCountOutputTypeCountRecipesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: RecipeWhereInput
+  }
+
+  /**
+   * ProductCountOutputType without action
+   */
+  export type ProductCountOutputTypeCountPairingsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: ProductPairingWhereInput
+  }
+
+  /**
+   * ProductCountOutputType without action
+   */
+  export type ProductCountOutputTypeCountPairedByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: ProductPairingWhereInput
   }
 
 
@@ -8524,6 +8652,7 @@ export namespace Prisma {
     subscriptions?: boolean | Shop$subscriptionsArgs<ExtArgs>
     categories?: boolean | Shop$categoriesArgs<ExtArgs>
     products?: boolean | Shop$productsArgs<ExtArgs>
+    productPairings?: boolean | Shop$productPairingsArgs<ExtArgs>
     customers?: boolean | Shop$customersArgs<ExtArgs>
     pickupWindows?: boolean | Shop$pickupWindowsArgs<ExtArgs>
     pickupReservations?: boolean | Shop$pickupReservationsArgs<ExtArgs>
@@ -8709,6 +8838,7 @@ export namespace Prisma {
     subscriptions?: boolean | Shop$subscriptionsArgs<ExtArgs>
     categories?: boolean | Shop$categoriesArgs<ExtArgs>
     products?: boolean | Shop$productsArgs<ExtArgs>
+    productPairings?: boolean | Shop$productPairingsArgs<ExtArgs>
     customers?: boolean | Shop$customersArgs<ExtArgs>
     pickupWindows?: boolean | Shop$pickupWindowsArgs<ExtArgs>
     pickupReservations?: boolean | Shop$pickupReservationsArgs<ExtArgs>
@@ -8756,6 +8886,7 @@ export namespace Prisma {
       subscriptions: Prisma.$SubscriptionPayload<ExtArgs>[]
       categories: Prisma.$CategoryPayload<ExtArgs>[]
       products: Prisma.$ProductPayload<ExtArgs>[]
+      productPairings: Prisma.$ProductPairingPayload<ExtArgs>[]
       customers: Prisma.$CustomerProfilePayload<ExtArgs>[]
       pickupWindows: Prisma.$PickupWindowPayload<ExtArgs>[]
       pickupReservations: Prisma.$PickupReservationPayload<ExtArgs>[]
@@ -9244,6 +9375,7 @@ export namespace Prisma {
     subscriptions<T extends Shop$subscriptionsArgs<ExtArgs> = {}>(args?: Subset<T, Shop$subscriptionsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SubscriptionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     categories<T extends Shop$categoriesArgs<ExtArgs> = {}>(args?: Subset<T, Shop$categoriesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$CategoryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     products<T extends Shop$productsArgs<ExtArgs> = {}>(args?: Subset<T, Shop$productsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ProductPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    productPairings<T extends Shop$productPairingsArgs<ExtArgs> = {}>(args?: Subset<T, Shop$productPairingsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ProductPairingPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     customers<T extends Shop$customersArgs<ExtArgs> = {}>(args?: Subset<T, Shop$customersArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$CustomerProfilePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     pickupWindows<T extends Shop$pickupWindowsArgs<ExtArgs> = {}>(args?: Subset<T, Shop$pickupWindowsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PickupWindowPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     pickupReservations<T extends Shop$pickupReservationsArgs<ExtArgs> = {}>(args?: Subset<T, Shop$pickupReservationsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PickupReservationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -9833,6 +9965,30 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: ProductScalarFieldEnum | ProductScalarFieldEnum[]
+  }
+
+  /**
+   * Shop.productPairings
+   */
+  export type Shop$productPairingsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ProductPairing
+     */
+    select?: ProductPairingSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ProductPairing
+     */
+    omit?: ProductPairingOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ProductPairingInclude<ExtArgs> | null
+    where?: ProductPairingWhereInput
+    orderBy?: ProductPairingOrderByWithRelationInput | ProductPairingOrderByWithRelationInput[]
+    cursor?: ProductPairingWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: ProductPairingScalarFieldEnum | ProductPairingScalarFieldEnum[]
   }
 
   /**
@@ -14228,6 +14384,7 @@ export namespace Prisma {
     id: string | null
     email: string | null
     phone: string | null
+    firebaseUid: string | null
     name: string | null
     passwordHash: string | null
     isPlatformAdmin: boolean | null
@@ -14242,6 +14399,7 @@ export namespace Prisma {
     id: string | null
     email: string | null
     phone: string | null
+    firebaseUid: string | null
     name: string | null
     passwordHash: string | null
     isPlatformAdmin: boolean | null
@@ -14256,6 +14414,7 @@ export namespace Prisma {
     id: number
     email: number
     phone: number
+    firebaseUid: number
     name: number
     passwordHash: number
     isPlatformAdmin: number
@@ -14272,6 +14431,7 @@ export namespace Prisma {
     id?: true
     email?: true
     phone?: true
+    firebaseUid?: true
     name?: true
     passwordHash?: true
     isPlatformAdmin?: true
@@ -14286,6 +14446,7 @@ export namespace Prisma {
     id?: true
     email?: true
     phone?: true
+    firebaseUid?: true
     name?: true
     passwordHash?: true
     isPlatformAdmin?: true
@@ -14300,6 +14461,7 @@ export namespace Prisma {
     id?: true
     email?: true
     phone?: true
+    firebaseUid?: true
     name?: true
     passwordHash?: true
     isPlatformAdmin?: true
@@ -14387,6 +14549,7 @@ export namespace Prisma {
     id: string
     email: string
     phone: string | null
+    firebaseUid: string | null
     name: string
     passwordHash: string
     isPlatformAdmin: boolean
@@ -14418,6 +14581,7 @@ export namespace Prisma {
     id?: boolean
     email?: boolean
     phone?: boolean
+    firebaseUid?: boolean
     name?: boolean
     passwordHash?: boolean
     isPlatformAdmin?: boolean
@@ -14440,6 +14604,7 @@ export namespace Prisma {
     platformBackups?: boolean | User$platformBackupsArgs<ExtArgs>
     auditLogs?: boolean | User$auditLogsArgs<ExtArgs>
     notifications?: boolean | User$notificationsArgs<ExtArgs>
+    pushSubscriptions?: boolean | User$pushSubscriptionsArgs<ExtArgs>
     _count?: boolean | UserCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["user"]>
 
@@ -14447,6 +14612,7 @@ export namespace Prisma {
     id?: boolean
     email?: boolean
     phone?: boolean
+    firebaseUid?: boolean
     name?: boolean
     passwordHash?: boolean
     isPlatformAdmin?: boolean
@@ -14461,6 +14627,7 @@ export namespace Prisma {
     id?: boolean
     email?: boolean
     phone?: boolean
+    firebaseUid?: boolean
     name?: boolean
     passwordHash?: boolean
     isPlatformAdmin?: boolean
@@ -14475,6 +14642,7 @@ export namespace Prisma {
     id?: boolean
     email?: boolean
     phone?: boolean
+    firebaseUid?: boolean
     name?: boolean
     passwordHash?: boolean
     isPlatformAdmin?: boolean
@@ -14485,7 +14653,7 @@ export namespace Prisma {
     updatedAt?: boolean
   }
 
-  export type UserOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "email" | "phone" | "name" | "passwordHash" | "isPlatformAdmin" | "platformRole" | "isActive" | "lastLoginAt" | "createdAt" | "updatedAt", ExtArgs["result"]["user"]>
+  export type UserOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "email" | "phone" | "firebaseUid" | "name" | "passwordHash" | "isPlatformAdmin" | "platformRole" | "isActive" | "lastLoginAt" | "createdAt" | "updatedAt", ExtArgs["result"]["user"]>
   export type UserInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     memberships?: boolean | User$membershipsArgs<ExtArgs>
     refreshTokens?: boolean | User$refreshTokensArgs<ExtArgs>
@@ -14501,6 +14669,7 @@ export namespace Prisma {
     platformBackups?: boolean | User$platformBackupsArgs<ExtArgs>
     auditLogs?: boolean | User$auditLogsArgs<ExtArgs>
     notifications?: boolean | User$notificationsArgs<ExtArgs>
+    pushSubscriptions?: boolean | User$pushSubscriptionsArgs<ExtArgs>
     _count?: boolean | UserCountOutputTypeDefaultArgs<ExtArgs>
   }
   export type UserIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {}
@@ -14523,11 +14692,13 @@ export namespace Prisma {
       platformBackups: Prisma.$PlatformBackupPayload<ExtArgs>[]
       auditLogs: Prisma.$AuditLogPayload<ExtArgs>[]
       notifications: Prisma.$NotificationPayload<ExtArgs>[]
+      pushSubscriptions: Prisma.$PushSubscriptionPayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
       email: string
       phone: string | null
+      firebaseUid: string | null
       name: string
       passwordHash: string
       isPlatformAdmin: boolean
@@ -14944,6 +15115,7 @@ export namespace Prisma {
     platformBackups<T extends User$platformBackupsArgs<ExtArgs> = {}>(args?: Subset<T, User$platformBackupsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PlatformBackupPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     auditLogs<T extends User$auditLogsArgs<ExtArgs> = {}>(args?: Subset<T, User$auditLogsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AuditLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     notifications<T extends User$notificationsArgs<ExtArgs> = {}>(args?: Subset<T, User$notificationsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$NotificationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    pushSubscriptions<T extends User$pushSubscriptionsArgs<ExtArgs> = {}>(args?: Subset<T, User$pushSubscriptionsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PushSubscriptionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -14976,6 +15148,7 @@ export namespace Prisma {
     readonly id: FieldRef<"User", 'String'>
     readonly email: FieldRef<"User", 'String'>
     readonly phone: FieldRef<"User", 'String'>
+    readonly firebaseUid: FieldRef<"User", 'String'>
     readonly name: FieldRef<"User", 'String'>
     readonly passwordHash: FieldRef<"User", 'String'>
     readonly isPlatformAdmin: FieldRef<"User", 'Boolean'>
@@ -15705,6 +15878,30 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: NotificationScalarFieldEnum | NotificationScalarFieldEnum[]
+  }
+
+  /**
+   * User.pushSubscriptions
+   */
+  export type User$pushSubscriptionsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PushSubscription
+     */
+    select?: PushSubscriptionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PushSubscription
+     */
+    omit?: PushSubscriptionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PushSubscriptionInclude<ExtArgs> | null
+    where?: PushSubscriptionWhereInput
+    orderBy?: PushSubscriptionOrderByWithRelationInput | PushSubscriptionOrderByWithRelationInput[]
+    cursor?: PushSubscriptionWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: PushSubscriptionScalarFieldEnum | PushSubscriptionScalarFieldEnum[]
   }
 
   /**
@@ -19128,6 +19325,7 @@ export namespace Prisma {
     servesMin: number | null
     servesMax: number | null
     preparationDays: number | null
+    preparationHours: number | null
   }
 
   export type ProductSumAggregateOutputType = {
@@ -19135,6 +19333,7 @@ export namespace Prisma {
     servesMin: number | null
     servesMax: number | null
     preparationDays: number | null
+    preparationHours: number | null
   }
 
   export type ProductMinAggregateOutputType = {
@@ -19149,6 +19348,7 @@ export namespace Prisma {
     servesMin: number | null
     servesMax: number | null
     preparationDays: number | null
+    preparationHours: number | null
     isFeatured: boolean | null
     isTrending: boolean | null
     isBestseller: boolean | null
@@ -19172,6 +19372,7 @@ export namespace Prisma {
     servesMin: number | null
     servesMax: number | null
     preparationDays: number | null
+    preparationHours: number | null
     isFeatured: boolean | null
     isTrending: boolean | null
     isBestseller: boolean | null
@@ -19195,6 +19396,7 @@ export namespace Prisma {
     servesMin: number
     servesMax: number
     preparationDays: number
+    preparationHours: number
     isFeatured: number
     isTrending: number
     isBestseller: number
@@ -19214,6 +19416,7 @@ export namespace Prisma {
     servesMin?: true
     servesMax?: true
     preparationDays?: true
+    preparationHours?: true
   }
 
   export type ProductSumAggregateInputType = {
@@ -19221,6 +19424,7 @@ export namespace Prisma {
     servesMin?: true
     servesMax?: true
     preparationDays?: true
+    preparationHours?: true
   }
 
   export type ProductMinAggregateInputType = {
@@ -19235,6 +19439,7 @@ export namespace Prisma {
     servesMin?: true
     servesMax?: true
     preparationDays?: true
+    preparationHours?: true
     isFeatured?: true
     isTrending?: true
     isBestseller?: true
@@ -19258,6 +19463,7 @@ export namespace Prisma {
     servesMin?: true
     servesMax?: true
     preparationDays?: true
+    preparationHours?: true
     isFeatured?: true
     isTrending?: true
     isBestseller?: true
@@ -19281,6 +19487,7 @@ export namespace Prisma {
     servesMin?: true
     servesMax?: true
     preparationDays?: true
+    preparationHours?: true
     isFeatured?: true
     isTrending?: true
     isBestseller?: true
@@ -19392,6 +19599,7 @@ export namespace Prisma {
     servesMin: number | null
     servesMax: number | null
     preparationDays: number
+    preparationHours: number | null
     isFeatured: boolean
     isTrending: boolean
     isBestseller: boolean
@@ -19435,6 +19643,7 @@ export namespace Prisma {
     servesMin?: boolean
     servesMax?: boolean
     preparationDays?: boolean
+    preparationHours?: boolean
     isFeatured?: boolean
     isTrending?: boolean
     isBestseller?: boolean
@@ -19451,6 +19660,8 @@ export namespace Prisma {
     options?: boolean | Product$optionsArgs<ExtArgs>
     orderItems?: boolean | Product$orderItemsArgs<ExtArgs>
     recipes?: boolean | Product$recipesArgs<ExtArgs>
+    pairings?: boolean | Product$pairingsArgs<ExtArgs>
+    pairedBy?: boolean | Product$pairedByArgs<ExtArgs>
     _count?: boolean | ProductCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["product"]>
 
@@ -19466,6 +19677,7 @@ export namespace Prisma {
     servesMin?: boolean
     servesMax?: boolean
     preparationDays?: boolean
+    preparationHours?: boolean
     isFeatured?: boolean
     isTrending?: boolean
     isBestseller?: boolean
@@ -19492,6 +19704,7 @@ export namespace Prisma {
     servesMin?: boolean
     servesMax?: boolean
     preparationDays?: boolean
+    preparationHours?: boolean
     isFeatured?: boolean
     isTrending?: boolean
     isBestseller?: boolean
@@ -19518,6 +19731,7 @@ export namespace Prisma {
     servesMin?: boolean
     servesMax?: boolean
     preparationDays?: boolean
+    preparationHours?: boolean
     isFeatured?: boolean
     isTrending?: boolean
     isBestseller?: boolean
@@ -19530,7 +19744,7 @@ export namespace Prisma {
     updatedAt?: boolean
   }
 
-  export type ProductOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "shopId" | "categoryId" | "name" | "slug" | "description" | "status" | "basePricePaise" | "servesMin" | "servesMax" | "preparationDays" | "isFeatured" | "isTrending" | "isBestseller" | "isNewArrival" | "isAvailable" | "availableFrom" | "availableUntil" | "tags" | "createdAt" | "updatedAt", ExtArgs["result"]["product"]>
+  export type ProductOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "shopId" | "categoryId" | "name" | "slug" | "description" | "status" | "basePricePaise" | "servesMin" | "servesMax" | "preparationDays" | "preparationHours" | "isFeatured" | "isTrending" | "isBestseller" | "isNewArrival" | "isAvailable" | "availableFrom" | "availableUntil" | "tags" | "createdAt" | "updatedAt", ExtArgs["result"]["product"]>
   export type ProductInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     shop?: boolean | ShopDefaultArgs<ExtArgs>
     category?: boolean | Product$categoryArgs<ExtArgs>
@@ -19538,6 +19752,8 @@ export namespace Prisma {
     options?: boolean | Product$optionsArgs<ExtArgs>
     orderItems?: boolean | Product$orderItemsArgs<ExtArgs>
     recipes?: boolean | Product$recipesArgs<ExtArgs>
+    pairings?: boolean | Product$pairingsArgs<ExtArgs>
+    pairedBy?: boolean | Product$pairedByArgs<ExtArgs>
     _count?: boolean | ProductCountOutputTypeDefaultArgs<ExtArgs>
   }
   export type ProductIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -19558,6 +19774,8 @@ export namespace Prisma {
       options: Prisma.$ProductOptionPayload<ExtArgs>[]
       orderItems: Prisma.$OrderItemPayload<ExtArgs>[]
       recipes: Prisma.$RecipePayload<ExtArgs>[]
+      pairings: Prisma.$ProductPairingPayload<ExtArgs>[]
+      pairedBy: Prisma.$ProductPairingPayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
@@ -19571,6 +19789,10 @@ export namespace Prisma {
       servesMin: number | null
       servesMax: number | null
       preparationDays: number
+      /**
+       * Minimum notice for this cake in hours. Null falls back to preparationDays.
+       */
+      preparationHours: number | null
       isFeatured: boolean
       isTrending: boolean
       isBestseller: boolean
@@ -19981,6 +20203,8 @@ export namespace Prisma {
     options<T extends Product$optionsArgs<ExtArgs> = {}>(args?: Subset<T, Product$optionsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ProductOptionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     orderItems<T extends Product$orderItemsArgs<ExtArgs> = {}>(args?: Subset<T, Product$orderItemsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$OrderItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     recipes<T extends Product$recipesArgs<ExtArgs> = {}>(args?: Subset<T, Product$recipesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$RecipePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    pairings<T extends Product$pairingsArgs<ExtArgs> = {}>(args?: Subset<T, Product$pairingsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ProductPairingPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    pairedBy<T extends Product$pairedByArgs<ExtArgs> = {}>(args?: Subset<T, Product$pairedByArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ProductPairingPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -20021,6 +20245,7 @@ export namespace Prisma {
     readonly servesMin: FieldRef<"Product", 'Int'>
     readonly servesMax: FieldRef<"Product", 'Int'>
     readonly preparationDays: FieldRef<"Product", 'Int'>
+    readonly preparationHours: FieldRef<"Product", 'Int'>
     readonly isFeatured: FieldRef<"Product", 'Boolean'>
     readonly isTrending: FieldRef<"Product", 'Boolean'>
     readonly isBestseller: FieldRef<"Product", 'Boolean'>
@@ -20539,6 +20764,54 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: RecipeScalarFieldEnum | RecipeScalarFieldEnum[]
+  }
+
+  /**
+   * Product.pairings
+   */
+  export type Product$pairingsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ProductPairing
+     */
+    select?: ProductPairingSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ProductPairing
+     */
+    omit?: ProductPairingOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ProductPairingInclude<ExtArgs> | null
+    where?: ProductPairingWhereInput
+    orderBy?: ProductPairingOrderByWithRelationInput | ProductPairingOrderByWithRelationInput[]
+    cursor?: ProductPairingWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: ProductPairingScalarFieldEnum | ProductPairingScalarFieldEnum[]
+  }
+
+  /**
+   * Product.pairedBy
+   */
+  export type Product$pairedByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ProductPairing
+     */
+    select?: ProductPairingSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ProductPairing
+     */
+    omit?: ProductPairingOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ProductPairingInclude<ExtArgs> | null
+    where?: ProductPairingWhereInput
+    orderBy?: ProductPairingOrderByWithRelationInput | ProductPairingOrderByWithRelationInput[]
+    cursor?: ProductPairingWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: ProductPairingScalarFieldEnum | ProductPairingScalarFieldEnum[]
   }
 
   /**
@@ -23996,6 +24269,1127 @@ export namespace Prisma {
 
 
   /**
+   * Model ProductPairing
+   */
+
+  export type AggregateProductPairing = {
+    _count: ProductPairingCountAggregateOutputType | null
+    _avg: ProductPairingAvgAggregateOutputType | null
+    _sum: ProductPairingSumAggregateOutputType | null
+    _min: ProductPairingMinAggregateOutputType | null
+    _max: ProductPairingMaxAggregateOutputType | null
+  }
+
+  export type ProductPairingAvgAggregateOutputType = {
+    position: number | null
+  }
+
+  export type ProductPairingSumAggregateOutputType = {
+    position: number | null
+  }
+
+  export type ProductPairingMinAggregateOutputType = {
+    id: string | null
+    shopId: string | null
+    productId: string | null
+    pairedProductId: string | null
+    position: number | null
+    createdAt: Date | null
+  }
+
+  export type ProductPairingMaxAggregateOutputType = {
+    id: string | null
+    shopId: string | null
+    productId: string | null
+    pairedProductId: string | null
+    position: number | null
+    createdAt: Date | null
+  }
+
+  export type ProductPairingCountAggregateOutputType = {
+    id: number
+    shopId: number
+    productId: number
+    pairedProductId: number
+    position: number
+    createdAt: number
+    _all: number
+  }
+
+
+  export type ProductPairingAvgAggregateInputType = {
+    position?: true
+  }
+
+  export type ProductPairingSumAggregateInputType = {
+    position?: true
+  }
+
+  export type ProductPairingMinAggregateInputType = {
+    id?: true
+    shopId?: true
+    productId?: true
+    pairedProductId?: true
+    position?: true
+    createdAt?: true
+  }
+
+  export type ProductPairingMaxAggregateInputType = {
+    id?: true
+    shopId?: true
+    productId?: true
+    pairedProductId?: true
+    position?: true
+    createdAt?: true
+  }
+
+  export type ProductPairingCountAggregateInputType = {
+    id?: true
+    shopId?: true
+    productId?: true
+    pairedProductId?: true
+    position?: true
+    createdAt?: true
+    _all?: true
+  }
+
+  export type ProductPairingAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which ProductPairing to aggregate.
+     */
+    where?: ProductPairingWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of ProductPairings to fetch.
+     */
+    orderBy?: ProductPairingOrderByWithRelationInput | ProductPairingOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: ProductPairingWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` ProductPairings from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` ProductPairings.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned ProductPairings
+    **/
+    _count?: true | ProductPairingCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: ProductPairingAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: ProductPairingSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: ProductPairingMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: ProductPairingMaxAggregateInputType
+  }
+
+  export type GetProductPairingAggregateType<T extends ProductPairingAggregateArgs> = {
+        [P in keyof T & keyof AggregateProductPairing]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateProductPairing[P]>
+      : GetScalarType<T[P], AggregateProductPairing[P]>
+  }
+
+
+
+
+  export type ProductPairingGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: ProductPairingWhereInput
+    orderBy?: ProductPairingOrderByWithAggregationInput | ProductPairingOrderByWithAggregationInput[]
+    by: ProductPairingScalarFieldEnum[] | ProductPairingScalarFieldEnum
+    having?: ProductPairingScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: ProductPairingCountAggregateInputType | true
+    _avg?: ProductPairingAvgAggregateInputType
+    _sum?: ProductPairingSumAggregateInputType
+    _min?: ProductPairingMinAggregateInputType
+    _max?: ProductPairingMaxAggregateInputType
+  }
+
+  export type ProductPairingGroupByOutputType = {
+    id: string
+    shopId: string
+    productId: string
+    pairedProductId: string
+    position: number
+    createdAt: Date
+    _count: ProductPairingCountAggregateOutputType | null
+    _avg: ProductPairingAvgAggregateOutputType | null
+    _sum: ProductPairingSumAggregateOutputType | null
+    _min: ProductPairingMinAggregateOutputType | null
+    _max: ProductPairingMaxAggregateOutputType | null
+  }
+
+  type GetProductPairingGroupByPayload<T extends ProductPairingGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<ProductPairingGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof ProductPairingGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], ProductPairingGroupByOutputType[P]>
+            : GetScalarType<T[P], ProductPairingGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type ProductPairingSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    shopId?: boolean
+    productId?: boolean
+    pairedProductId?: boolean
+    position?: boolean
+    createdAt?: boolean
+    shop?: boolean | ShopDefaultArgs<ExtArgs>
+    product?: boolean | ProductDefaultArgs<ExtArgs>
+    pairedProduct?: boolean | ProductDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["productPairing"]>
+
+  export type ProductPairingSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    shopId?: boolean
+    productId?: boolean
+    pairedProductId?: boolean
+    position?: boolean
+    createdAt?: boolean
+    shop?: boolean | ShopDefaultArgs<ExtArgs>
+    product?: boolean | ProductDefaultArgs<ExtArgs>
+    pairedProduct?: boolean | ProductDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["productPairing"]>
+
+  export type ProductPairingSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    shopId?: boolean
+    productId?: boolean
+    pairedProductId?: boolean
+    position?: boolean
+    createdAt?: boolean
+    shop?: boolean | ShopDefaultArgs<ExtArgs>
+    product?: boolean | ProductDefaultArgs<ExtArgs>
+    pairedProduct?: boolean | ProductDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["productPairing"]>
+
+  export type ProductPairingSelectScalar = {
+    id?: boolean
+    shopId?: boolean
+    productId?: boolean
+    pairedProductId?: boolean
+    position?: boolean
+    createdAt?: boolean
+  }
+
+  export type ProductPairingOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "shopId" | "productId" | "pairedProductId" | "position" | "createdAt", ExtArgs["result"]["productPairing"]>
+  export type ProductPairingInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    shop?: boolean | ShopDefaultArgs<ExtArgs>
+    product?: boolean | ProductDefaultArgs<ExtArgs>
+    pairedProduct?: boolean | ProductDefaultArgs<ExtArgs>
+  }
+  export type ProductPairingIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    shop?: boolean | ShopDefaultArgs<ExtArgs>
+    product?: boolean | ProductDefaultArgs<ExtArgs>
+    pairedProduct?: boolean | ProductDefaultArgs<ExtArgs>
+  }
+  export type ProductPairingIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    shop?: boolean | ShopDefaultArgs<ExtArgs>
+    product?: boolean | ProductDefaultArgs<ExtArgs>
+    pairedProduct?: boolean | ProductDefaultArgs<ExtArgs>
+  }
+
+  export type $ProductPairingPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "ProductPairing"
+    objects: {
+      shop: Prisma.$ShopPayload<ExtArgs>
+      product: Prisma.$ProductPayload<ExtArgs>
+      pairedProduct: Prisma.$ProductPayload<ExtArgs>
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      shopId: string
+      productId: string
+      pairedProductId: string
+      position: number
+      createdAt: Date
+    }, ExtArgs["result"]["productPairing"]>
+    composites: {}
+  }
+
+  type ProductPairingGetPayload<S extends boolean | null | undefined | ProductPairingDefaultArgs> = $Result.GetResult<Prisma.$ProductPairingPayload, S>
+
+  type ProductPairingCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<ProductPairingFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: ProductPairingCountAggregateInputType | true
+    }
+
+  export interface ProductPairingDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['ProductPairing'], meta: { name: 'ProductPairing' } }
+    /**
+     * Find zero or one ProductPairing that matches the filter.
+     * @param {ProductPairingFindUniqueArgs} args - Arguments to find a ProductPairing
+     * @example
+     * // Get one ProductPairing
+     * const productPairing = await prisma.productPairing.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends ProductPairingFindUniqueArgs>(args: SelectSubset<T, ProductPairingFindUniqueArgs<ExtArgs>>): Prisma__ProductPairingClient<$Result.GetResult<Prisma.$ProductPairingPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one ProductPairing that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {ProductPairingFindUniqueOrThrowArgs} args - Arguments to find a ProductPairing
+     * @example
+     * // Get one ProductPairing
+     * const productPairing = await prisma.productPairing.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends ProductPairingFindUniqueOrThrowArgs>(args: SelectSubset<T, ProductPairingFindUniqueOrThrowArgs<ExtArgs>>): Prisma__ProductPairingClient<$Result.GetResult<Prisma.$ProductPairingPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first ProductPairing that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ProductPairingFindFirstArgs} args - Arguments to find a ProductPairing
+     * @example
+     * // Get one ProductPairing
+     * const productPairing = await prisma.productPairing.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends ProductPairingFindFirstArgs>(args?: SelectSubset<T, ProductPairingFindFirstArgs<ExtArgs>>): Prisma__ProductPairingClient<$Result.GetResult<Prisma.$ProductPairingPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first ProductPairing that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ProductPairingFindFirstOrThrowArgs} args - Arguments to find a ProductPairing
+     * @example
+     * // Get one ProductPairing
+     * const productPairing = await prisma.productPairing.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends ProductPairingFindFirstOrThrowArgs>(args?: SelectSubset<T, ProductPairingFindFirstOrThrowArgs<ExtArgs>>): Prisma__ProductPairingClient<$Result.GetResult<Prisma.$ProductPairingPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more ProductPairings that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ProductPairingFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all ProductPairings
+     * const productPairings = await prisma.productPairing.findMany()
+     * 
+     * // Get first 10 ProductPairings
+     * const productPairings = await prisma.productPairing.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const productPairingWithIdOnly = await prisma.productPairing.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends ProductPairingFindManyArgs>(args?: SelectSubset<T, ProductPairingFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ProductPairingPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a ProductPairing.
+     * @param {ProductPairingCreateArgs} args - Arguments to create a ProductPairing.
+     * @example
+     * // Create one ProductPairing
+     * const ProductPairing = await prisma.productPairing.create({
+     *   data: {
+     *     // ... data to create a ProductPairing
+     *   }
+     * })
+     * 
+     */
+    create<T extends ProductPairingCreateArgs>(args: SelectSubset<T, ProductPairingCreateArgs<ExtArgs>>): Prisma__ProductPairingClient<$Result.GetResult<Prisma.$ProductPairingPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many ProductPairings.
+     * @param {ProductPairingCreateManyArgs} args - Arguments to create many ProductPairings.
+     * @example
+     * // Create many ProductPairings
+     * const productPairing = await prisma.productPairing.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends ProductPairingCreateManyArgs>(args?: SelectSubset<T, ProductPairingCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many ProductPairings and returns the data saved in the database.
+     * @param {ProductPairingCreateManyAndReturnArgs} args - Arguments to create many ProductPairings.
+     * @example
+     * // Create many ProductPairings
+     * const productPairing = await prisma.productPairing.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many ProductPairings and only return the `id`
+     * const productPairingWithIdOnly = await prisma.productPairing.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends ProductPairingCreateManyAndReturnArgs>(args?: SelectSubset<T, ProductPairingCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ProductPairingPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a ProductPairing.
+     * @param {ProductPairingDeleteArgs} args - Arguments to delete one ProductPairing.
+     * @example
+     * // Delete one ProductPairing
+     * const ProductPairing = await prisma.productPairing.delete({
+     *   where: {
+     *     // ... filter to delete one ProductPairing
+     *   }
+     * })
+     * 
+     */
+    delete<T extends ProductPairingDeleteArgs>(args: SelectSubset<T, ProductPairingDeleteArgs<ExtArgs>>): Prisma__ProductPairingClient<$Result.GetResult<Prisma.$ProductPairingPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one ProductPairing.
+     * @param {ProductPairingUpdateArgs} args - Arguments to update one ProductPairing.
+     * @example
+     * // Update one ProductPairing
+     * const productPairing = await prisma.productPairing.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends ProductPairingUpdateArgs>(args: SelectSubset<T, ProductPairingUpdateArgs<ExtArgs>>): Prisma__ProductPairingClient<$Result.GetResult<Prisma.$ProductPairingPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more ProductPairings.
+     * @param {ProductPairingDeleteManyArgs} args - Arguments to filter ProductPairings to delete.
+     * @example
+     * // Delete a few ProductPairings
+     * const { count } = await prisma.productPairing.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends ProductPairingDeleteManyArgs>(args?: SelectSubset<T, ProductPairingDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more ProductPairings.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ProductPairingUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many ProductPairings
+     * const productPairing = await prisma.productPairing.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends ProductPairingUpdateManyArgs>(args: SelectSubset<T, ProductPairingUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more ProductPairings and returns the data updated in the database.
+     * @param {ProductPairingUpdateManyAndReturnArgs} args - Arguments to update many ProductPairings.
+     * @example
+     * // Update many ProductPairings
+     * const productPairing = await prisma.productPairing.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more ProductPairings and only return the `id`
+     * const productPairingWithIdOnly = await prisma.productPairing.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends ProductPairingUpdateManyAndReturnArgs>(args: SelectSubset<T, ProductPairingUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ProductPairingPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one ProductPairing.
+     * @param {ProductPairingUpsertArgs} args - Arguments to update or create a ProductPairing.
+     * @example
+     * // Update or create a ProductPairing
+     * const productPairing = await prisma.productPairing.upsert({
+     *   create: {
+     *     // ... data to create a ProductPairing
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the ProductPairing we want to update
+     *   }
+     * })
+     */
+    upsert<T extends ProductPairingUpsertArgs>(args: SelectSubset<T, ProductPairingUpsertArgs<ExtArgs>>): Prisma__ProductPairingClient<$Result.GetResult<Prisma.$ProductPairingPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of ProductPairings.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ProductPairingCountArgs} args - Arguments to filter ProductPairings to count.
+     * @example
+     * // Count the number of ProductPairings
+     * const count = await prisma.productPairing.count({
+     *   where: {
+     *     // ... the filter for the ProductPairings we want to count
+     *   }
+     * })
+    **/
+    count<T extends ProductPairingCountArgs>(
+      args?: Subset<T, ProductPairingCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], ProductPairingCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a ProductPairing.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ProductPairingAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends ProductPairingAggregateArgs>(args: Subset<T, ProductPairingAggregateArgs>): Prisma.PrismaPromise<GetProductPairingAggregateType<T>>
+
+    /**
+     * Group by ProductPairing.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ProductPairingGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends ProductPairingGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: ProductPairingGroupByArgs['orderBy'] }
+        : { orderBy?: ProductPairingGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, ProductPairingGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetProductPairingGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the ProductPairing model
+   */
+  readonly fields: ProductPairingFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for ProductPairing.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__ProductPairingClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    shop<T extends ShopDefaultArgs<ExtArgs> = {}>(args?: Subset<T, ShopDefaultArgs<ExtArgs>>): Prisma__ShopClient<$Result.GetResult<Prisma.$ShopPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    product<T extends ProductDefaultArgs<ExtArgs> = {}>(args?: Subset<T, ProductDefaultArgs<ExtArgs>>): Prisma__ProductClient<$Result.GetResult<Prisma.$ProductPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    pairedProduct<T extends ProductDefaultArgs<ExtArgs> = {}>(args?: Subset<T, ProductDefaultArgs<ExtArgs>>): Prisma__ProductClient<$Result.GetResult<Prisma.$ProductPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the ProductPairing model
+   */
+  interface ProductPairingFieldRefs {
+    readonly id: FieldRef<"ProductPairing", 'String'>
+    readonly shopId: FieldRef<"ProductPairing", 'String'>
+    readonly productId: FieldRef<"ProductPairing", 'String'>
+    readonly pairedProductId: FieldRef<"ProductPairing", 'String'>
+    readonly position: FieldRef<"ProductPairing", 'Int'>
+    readonly createdAt: FieldRef<"ProductPairing", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * ProductPairing findUnique
+   */
+  export type ProductPairingFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ProductPairing
+     */
+    select?: ProductPairingSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ProductPairing
+     */
+    omit?: ProductPairingOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ProductPairingInclude<ExtArgs> | null
+    /**
+     * Filter, which ProductPairing to fetch.
+     */
+    where: ProductPairingWhereUniqueInput
+  }
+
+  /**
+   * ProductPairing findUniqueOrThrow
+   */
+  export type ProductPairingFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ProductPairing
+     */
+    select?: ProductPairingSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ProductPairing
+     */
+    omit?: ProductPairingOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ProductPairingInclude<ExtArgs> | null
+    /**
+     * Filter, which ProductPairing to fetch.
+     */
+    where: ProductPairingWhereUniqueInput
+  }
+
+  /**
+   * ProductPairing findFirst
+   */
+  export type ProductPairingFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ProductPairing
+     */
+    select?: ProductPairingSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ProductPairing
+     */
+    omit?: ProductPairingOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ProductPairingInclude<ExtArgs> | null
+    /**
+     * Filter, which ProductPairing to fetch.
+     */
+    where?: ProductPairingWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of ProductPairings to fetch.
+     */
+    orderBy?: ProductPairingOrderByWithRelationInput | ProductPairingOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for ProductPairings.
+     */
+    cursor?: ProductPairingWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` ProductPairings from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` ProductPairings.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of ProductPairings.
+     */
+    distinct?: ProductPairingScalarFieldEnum | ProductPairingScalarFieldEnum[]
+  }
+
+  /**
+   * ProductPairing findFirstOrThrow
+   */
+  export type ProductPairingFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ProductPairing
+     */
+    select?: ProductPairingSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ProductPairing
+     */
+    omit?: ProductPairingOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ProductPairingInclude<ExtArgs> | null
+    /**
+     * Filter, which ProductPairing to fetch.
+     */
+    where?: ProductPairingWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of ProductPairings to fetch.
+     */
+    orderBy?: ProductPairingOrderByWithRelationInput | ProductPairingOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for ProductPairings.
+     */
+    cursor?: ProductPairingWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` ProductPairings from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` ProductPairings.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of ProductPairings.
+     */
+    distinct?: ProductPairingScalarFieldEnum | ProductPairingScalarFieldEnum[]
+  }
+
+  /**
+   * ProductPairing findMany
+   */
+  export type ProductPairingFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ProductPairing
+     */
+    select?: ProductPairingSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ProductPairing
+     */
+    omit?: ProductPairingOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ProductPairingInclude<ExtArgs> | null
+    /**
+     * Filter, which ProductPairings to fetch.
+     */
+    where?: ProductPairingWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of ProductPairings to fetch.
+     */
+    orderBy?: ProductPairingOrderByWithRelationInput | ProductPairingOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing ProductPairings.
+     */
+    cursor?: ProductPairingWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` ProductPairings from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` ProductPairings.
+     */
+    skip?: number
+    distinct?: ProductPairingScalarFieldEnum | ProductPairingScalarFieldEnum[]
+  }
+
+  /**
+   * ProductPairing create
+   */
+  export type ProductPairingCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ProductPairing
+     */
+    select?: ProductPairingSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ProductPairing
+     */
+    omit?: ProductPairingOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ProductPairingInclude<ExtArgs> | null
+    /**
+     * The data needed to create a ProductPairing.
+     */
+    data: XOR<ProductPairingCreateInput, ProductPairingUncheckedCreateInput>
+  }
+
+  /**
+   * ProductPairing createMany
+   */
+  export type ProductPairingCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many ProductPairings.
+     */
+    data: ProductPairingCreateManyInput | ProductPairingCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * ProductPairing createManyAndReturn
+   */
+  export type ProductPairingCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ProductPairing
+     */
+    select?: ProductPairingSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the ProductPairing
+     */
+    omit?: ProductPairingOmit<ExtArgs> | null
+    /**
+     * The data used to create many ProductPairings.
+     */
+    data: ProductPairingCreateManyInput | ProductPairingCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ProductPairingIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * ProductPairing update
+   */
+  export type ProductPairingUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ProductPairing
+     */
+    select?: ProductPairingSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ProductPairing
+     */
+    omit?: ProductPairingOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ProductPairingInclude<ExtArgs> | null
+    /**
+     * The data needed to update a ProductPairing.
+     */
+    data: XOR<ProductPairingUpdateInput, ProductPairingUncheckedUpdateInput>
+    /**
+     * Choose, which ProductPairing to update.
+     */
+    where: ProductPairingWhereUniqueInput
+  }
+
+  /**
+   * ProductPairing updateMany
+   */
+  export type ProductPairingUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update ProductPairings.
+     */
+    data: XOR<ProductPairingUpdateManyMutationInput, ProductPairingUncheckedUpdateManyInput>
+    /**
+     * Filter which ProductPairings to update
+     */
+    where?: ProductPairingWhereInput
+    /**
+     * Limit how many ProductPairings to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * ProductPairing updateManyAndReturn
+   */
+  export type ProductPairingUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ProductPairing
+     */
+    select?: ProductPairingSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the ProductPairing
+     */
+    omit?: ProductPairingOmit<ExtArgs> | null
+    /**
+     * The data used to update ProductPairings.
+     */
+    data: XOR<ProductPairingUpdateManyMutationInput, ProductPairingUncheckedUpdateManyInput>
+    /**
+     * Filter which ProductPairings to update
+     */
+    where?: ProductPairingWhereInput
+    /**
+     * Limit how many ProductPairings to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ProductPairingIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * ProductPairing upsert
+   */
+  export type ProductPairingUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ProductPairing
+     */
+    select?: ProductPairingSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ProductPairing
+     */
+    omit?: ProductPairingOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ProductPairingInclude<ExtArgs> | null
+    /**
+     * The filter to search for the ProductPairing to update in case it exists.
+     */
+    where: ProductPairingWhereUniqueInput
+    /**
+     * In case the ProductPairing found by the `where` argument doesn't exist, create a new ProductPairing with this data.
+     */
+    create: XOR<ProductPairingCreateInput, ProductPairingUncheckedCreateInput>
+    /**
+     * In case the ProductPairing was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<ProductPairingUpdateInput, ProductPairingUncheckedUpdateInput>
+  }
+
+  /**
+   * ProductPairing delete
+   */
+  export type ProductPairingDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ProductPairing
+     */
+    select?: ProductPairingSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ProductPairing
+     */
+    omit?: ProductPairingOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ProductPairingInclude<ExtArgs> | null
+    /**
+     * Filter which ProductPairing to delete.
+     */
+    where: ProductPairingWhereUniqueInput
+  }
+
+  /**
+   * ProductPairing deleteMany
+   */
+  export type ProductPairingDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which ProductPairings to delete
+     */
+    where?: ProductPairingWhereInput
+    /**
+     * Limit how many ProductPairings to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * ProductPairing without action
+   */
+  export type ProductPairingDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ProductPairing
+     */
+    select?: ProductPairingSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ProductPairing
+     */
+    omit?: ProductPairingOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ProductPairingInclude<ExtArgs> | null
+  }
+
+
+  /**
    * Model CustomerProfile
    */
 
@@ -24199,7 +25593,7 @@ export namespace Prisma {
     shopId: string
     userId: string | null
     name: string
-    phone: string
+    phone: string | null
     email: string | null
     birthday: Date | null
     referralCode: string | null
@@ -24388,7 +25782,7 @@ export namespace Prisma {
       shopId: string
       userId: string | null
       name: string
-      phone: string
+      phone: string | null
       email: string | null
       birthday: Date | null
       referralCode: string | null
@@ -35076,6 +36470,7 @@ export namespace Prisma {
     id: string | null
     shopId: string | null
     customerId: string | null
+    userId: string | null
     endpoint: string | null
     p256dh: string | null
     auth: string | null
@@ -35090,6 +36485,7 @@ export namespace Prisma {
     id: string | null
     shopId: string | null
     customerId: string | null
+    userId: string | null
     endpoint: string | null
     p256dh: string | null
     auth: string | null
@@ -35104,6 +36500,7 @@ export namespace Prisma {
     id: number
     shopId: number
     customerId: number
+    userId: number
     endpoint: number
     p256dh: number
     auth: number
@@ -35128,6 +36525,7 @@ export namespace Prisma {
     id?: true
     shopId?: true
     customerId?: true
+    userId?: true
     endpoint?: true
     p256dh?: true
     auth?: true
@@ -35142,6 +36540,7 @@ export namespace Prisma {
     id?: true
     shopId?: true
     customerId?: true
+    userId?: true
     endpoint?: true
     p256dh?: true
     auth?: true
@@ -35156,6 +36555,7 @@ export namespace Prisma {
     id?: true
     shopId?: true
     customerId?: true
+    userId?: true
     endpoint?: true
     p256dh?: true
     auth?: true
@@ -35256,7 +36656,8 @@ export namespace Prisma {
   export type PushSubscriptionGroupByOutputType = {
     id: string
     shopId: string
-    customerId: string
+    customerId: string | null
+    userId: string | null
     endpoint: string
     p256dh: string
     auth: string
@@ -35290,6 +36691,7 @@ export namespace Prisma {
     id?: boolean
     shopId?: boolean
     customerId?: boolean
+    userId?: boolean
     endpoint?: boolean
     p256dh?: boolean
     auth?: boolean
@@ -35299,13 +36701,15 @@ export namespace Prisma {
     lastUsedAt?: boolean
     failures?: boolean
     shop?: boolean | ShopDefaultArgs<ExtArgs>
-    customer?: boolean | CustomerProfileDefaultArgs<ExtArgs>
+    customer?: boolean | PushSubscription$customerArgs<ExtArgs>
+    user?: boolean | PushSubscription$userArgs<ExtArgs>
   }, ExtArgs["result"]["pushSubscription"]>
 
   export type PushSubscriptionSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     id?: boolean
     shopId?: boolean
     customerId?: boolean
+    userId?: boolean
     endpoint?: boolean
     p256dh?: boolean
     auth?: boolean
@@ -35315,13 +36719,15 @@ export namespace Prisma {
     lastUsedAt?: boolean
     failures?: boolean
     shop?: boolean | ShopDefaultArgs<ExtArgs>
-    customer?: boolean | CustomerProfileDefaultArgs<ExtArgs>
+    customer?: boolean | PushSubscription$customerArgs<ExtArgs>
+    user?: boolean | PushSubscription$userArgs<ExtArgs>
   }, ExtArgs["result"]["pushSubscription"]>
 
   export type PushSubscriptionSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     id?: boolean
     shopId?: boolean
     customerId?: boolean
+    userId?: boolean
     endpoint?: boolean
     p256dh?: boolean
     auth?: boolean
@@ -35331,13 +36737,15 @@ export namespace Prisma {
     lastUsedAt?: boolean
     failures?: boolean
     shop?: boolean | ShopDefaultArgs<ExtArgs>
-    customer?: boolean | CustomerProfileDefaultArgs<ExtArgs>
+    customer?: boolean | PushSubscription$customerArgs<ExtArgs>
+    user?: boolean | PushSubscription$userArgs<ExtArgs>
   }, ExtArgs["result"]["pushSubscription"]>
 
   export type PushSubscriptionSelectScalar = {
     id?: boolean
     shopId?: boolean
     customerId?: boolean
+    userId?: boolean
     endpoint?: boolean
     p256dh?: boolean
     auth?: boolean
@@ -35348,30 +36756,35 @@ export namespace Prisma {
     failures?: boolean
   }
 
-  export type PushSubscriptionOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "shopId" | "customerId" | "endpoint" | "p256dh" | "auth" | "userAgent" | "createdAt" | "updatedAt" | "lastUsedAt" | "failures", ExtArgs["result"]["pushSubscription"]>
+  export type PushSubscriptionOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "shopId" | "customerId" | "userId" | "endpoint" | "p256dh" | "auth" | "userAgent" | "createdAt" | "updatedAt" | "lastUsedAt" | "failures", ExtArgs["result"]["pushSubscription"]>
   export type PushSubscriptionInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     shop?: boolean | ShopDefaultArgs<ExtArgs>
-    customer?: boolean | CustomerProfileDefaultArgs<ExtArgs>
+    customer?: boolean | PushSubscription$customerArgs<ExtArgs>
+    user?: boolean | PushSubscription$userArgs<ExtArgs>
   }
   export type PushSubscriptionIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     shop?: boolean | ShopDefaultArgs<ExtArgs>
-    customer?: boolean | CustomerProfileDefaultArgs<ExtArgs>
+    customer?: boolean | PushSubscription$customerArgs<ExtArgs>
+    user?: boolean | PushSubscription$userArgs<ExtArgs>
   }
   export type PushSubscriptionIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     shop?: boolean | ShopDefaultArgs<ExtArgs>
-    customer?: boolean | CustomerProfileDefaultArgs<ExtArgs>
+    customer?: boolean | PushSubscription$customerArgs<ExtArgs>
+    user?: boolean | PushSubscription$userArgs<ExtArgs>
   }
 
   export type $PushSubscriptionPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     name: "PushSubscription"
     objects: {
       shop: Prisma.$ShopPayload<ExtArgs>
-      customer: Prisma.$CustomerProfilePayload<ExtArgs>
+      customer: Prisma.$CustomerProfilePayload<ExtArgs> | null
+      user: Prisma.$UserPayload<ExtArgs> | null
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
       shopId: string
-      customerId: string
+      customerId: string | null
+      userId: string | null
       endpoint: string
       p256dh: string
       auth: string
@@ -35775,7 +37188,8 @@ export namespace Prisma {
   export interface Prisma__PushSubscriptionClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
     readonly [Symbol.toStringTag]: "PrismaPromise"
     shop<T extends ShopDefaultArgs<ExtArgs> = {}>(args?: Subset<T, ShopDefaultArgs<ExtArgs>>): Prisma__ShopClient<$Result.GetResult<Prisma.$ShopPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
-    customer<T extends CustomerProfileDefaultArgs<ExtArgs> = {}>(args?: Subset<T, CustomerProfileDefaultArgs<ExtArgs>>): Prisma__CustomerProfileClient<$Result.GetResult<Prisma.$CustomerProfilePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    customer<T extends PushSubscription$customerArgs<ExtArgs> = {}>(args?: Subset<T, PushSubscription$customerArgs<ExtArgs>>): Prisma__CustomerProfileClient<$Result.GetResult<Prisma.$CustomerProfilePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    user<T extends PushSubscription$userArgs<ExtArgs> = {}>(args?: Subset<T, PushSubscription$userArgs<ExtArgs>>): Prisma__UserClient<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -35808,6 +37222,7 @@ export namespace Prisma {
     readonly id: FieldRef<"PushSubscription", 'String'>
     readonly shopId: FieldRef<"PushSubscription", 'String'>
     readonly customerId: FieldRef<"PushSubscription", 'String'>
+    readonly userId: FieldRef<"PushSubscription", 'String'>
     readonly endpoint: FieldRef<"PushSubscription", 'String'>
     readonly p256dh: FieldRef<"PushSubscription", 'String'>
     readonly auth: FieldRef<"PushSubscription", 'String'>
@@ -36209,6 +37624,44 @@ export namespace Prisma {
      * Limit how many PushSubscriptions to delete.
      */
     limit?: number
+  }
+
+  /**
+   * PushSubscription.customer
+   */
+  export type PushSubscription$customerArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CustomerProfile
+     */
+    select?: CustomerProfileSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CustomerProfile
+     */
+    omit?: CustomerProfileOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CustomerProfileInclude<ExtArgs> | null
+    where?: CustomerProfileWhereInput
+  }
+
+  /**
+   * PushSubscription.user
+   */
+  export type PushSubscription$userArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the User
+     */
+    select?: UserSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the User
+     */
+    omit?: UserOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserInclude<ExtArgs> | null
+    where?: UserWhereInput
   }
 
   /**
@@ -79555,6 +81008,7 @@ export namespace Prisma {
     id: 'id',
     email: 'email',
     phone: 'phone',
+    firebaseUid: 'firebaseUid',
     name: 'name',
     passwordHash: 'passwordHash',
     isPlatformAdmin: 'isPlatformAdmin',
@@ -79624,6 +81078,7 @@ export namespace Prisma {
     servesMin: 'servesMin',
     servesMax: 'servesMax',
     preparationDays: 'preparationDays',
+    preparationHours: 'preparationHours',
     isFeatured: 'isFeatured',
     isTrending: 'isTrending',
     isBestseller: 'isBestseller',
@@ -79679,6 +81134,18 @@ export namespace Prisma {
   };
 
   export type ProductOptionValueScalarFieldEnum = (typeof ProductOptionValueScalarFieldEnum)[keyof typeof ProductOptionValueScalarFieldEnum]
+
+
+  export const ProductPairingScalarFieldEnum: {
+    id: 'id',
+    shopId: 'shopId',
+    productId: 'productId',
+    pairedProductId: 'pairedProductId',
+    position: 'position',
+    createdAt: 'createdAt'
+  };
+
+  export type ProductPairingScalarFieldEnum = (typeof ProductPairingScalarFieldEnum)[keyof typeof ProductPairingScalarFieldEnum]
 
 
   export const CustomerProfileScalarFieldEnum: {
@@ -79848,6 +81315,7 @@ export namespace Prisma {
     id: 'id',
     shopId: 'shopId',
     customerId: 'customerId',
+    userId: 'userId',
     endpoint: 'endpoint',
     p256dh: 'p256dh',
     auth: 'auth',
@@ -81282,6 +82750,7 @@ export namespace Prisma {
     subscriptions?: SubscriptionListRelationFilter
     categories?: CategoryListRelationFilter
     products?: ProductListRelationFilter
+    productPairings?: ProductPairingListRelationFilter
     customers?: CustomerProfileListRelationFilter
     pickupWindows?: PickupWindowListRelationFilter
     pickupReservations?: PickupReservationListRelationFilter
@@ -81368,6 +82837,7 @@ export namespace Prisma {
     subscriptions?: SubscriptionOrderByRelationAggregateInput
     categories?: CategoryOrderByRelationAggregateInput
     products?: ProductOrderByRelationAggregateInput
+    productPairings?: ProductPairingOrderByRelationAggregateInput
     customers?: CustomerProfileOrderByRelationAggregateInput
     pickupWindows?: PickupWindowOrderByRelationAggregateInput
     pickupReservations?: PickupReservationOrderByRelationAggregateInput
@@ -81457,6 +82927,7 @@ export namespace Prisma {
     subscriptions?: SubscriptionListRelationFilter
     categories?: CategoryListRelationFilter
     products?: ProductListRelationFilter
+    productPairings?: ProductPairingListRelationFilter
     customers?: CustomerProfileListRelationFilter
     pickupWindows?: PickupWindowListRelationFilter
     pickupReservations?: PickupReservationListRelationFilter
@@ -81869,6 +83340,7 @@ export namespace Prisma {
     id?: StringFilter<"User"> | string
     email?: StringFilter<"User"> | string
     phone?: StringNullableFilter<"User"> | string | null
+    firebaseUid?: StringNullableFilter<"User"> | string | null
     name?: StringFilter<"User"> | string
     passwordHash?: StringFilter<"User"> | string
     isPlatformAdmin?: BoolFilter<"User"> | boolean
@@ -81891,12 +83363,14 @@ export namespace Prisma {
     platformBackups?: PlatformBackupListRelationFilter
     auditLogs?: AuditLogListRelationFilter
     notifications?: NotificationListRelationFilter
+    pushSubscriptions?: PushSubscriptionListRelationFilter
   }
 
   export type UserOrderByWithRelationInput = {
     id?: SortOrder
     email?: SortOrder
     phone?: SortOrderInput | SortOrder
+    firebaseUid?: SortOrderInput | SortOrder
     name?: SortOrder
     passwordHash?: SortOrder
     isPlatformAdmin?: SortOrder
@@ -81919,12 +83393,14 @@ export namespace Prisma {
     platformBackups?: PlatformBackupOrderByRelationAggregateInput
     auditLogs?: AuditLogOrderByRelationAggregateInput
     notifications?: NotificationOrderByRelationAggregateInput
+    pushSubscriptions?: PushSubscriptionOrderByRelationAggregateInput
   }
 
   export type UserWhereUniqueInput = Prisma.AtLeast<{
     id?: string
     email?: string
     phone?: string
+    firebaseUid?: string
     AND?: UserWhereInput | UserWhereInput[]
     OR?: UserWhereInput[]
     NOT?: UserWhereInput | UserWhereInput[]
@@ -81950,12 +83426,14 @@ export namespace Prisma {
     platformBackups?: PlatformBackupListRelationFilter
     auditLogs?: AuditLogListRelationFilter
     notifications?: NotificationListRelationFilter
-  }, "id" | "email" | "phone">
+    pushSubscriptions?: PushSubscriptionListRelationFilter
+  }, "id" | "email" | "phone" | "firebaseUid">
 
   export type UserOrderByWithAggregationInput = {
     id?: SortOrder
     email?: SortOrder
     phone?: SortOrderInput | SortOrder
+    firebaseUid?: SortOrderInput | SortOrder
     name?: SortOrder
     passwordHash?: SortOrder
     isPlatformAdmin?: SortOrder
@@ -81976,6 +83454,7 @@ export namespace Prisma {
     id?: StringWithAggregatesFilter<"User"> | string
     email?: StringWithAggregatesFilter<"User"> | string
     phone?: StringNullableWithAggregatesFilter<"User"> | string | null
+    firebaseUid?: StringNullableWithAggregatesFilter<"User"> | string | null
     name?: StringWithAggregatesFilter<"User"> | string
     passwordHash?: StringWithAggregatesFilter<"User"> | string
     isPlatformAdmin?: BoolWithAggregatesFilter<"User"> | boolean
@@ -82231,6 +83710,7 @@ export namespace Prisma {
     servesMin?: IntNullableFilter<"Product"> | number | null
     servesMax?: IntNullableFilter<"Product"> | number | null
     preparationDays?: IntFilter<"Product"> | number
+    preparationHours?: IntNullableFilter<"Product"> | number | null
     isFeatured?: BoolFilter<"Product"> | boolean
     isTrending?: BoolFilter<"Product"> | boolean
     isBestseller?: BoolFilter<"Product"> | boolean
@@ -82247,6 +83727,8 @@ export namespace Prisma {
     options?: ProductOptionListRelationFilter
     orderItems?: OrderItemListRelationFilter
     recipes?: RecipeListRelationFilter
+    pairings?: ProductPairingListRelationFilter
+    pairedBy?: ProductPairingListRelationFilter
   }
 
   export type ProductOrderByWithRelationInput = {
@@ -82261,6 +83743,7 @@ export namespace Prisma {
     servesMin?: SortOrderInput | SortOrder
     servesMax?: SortOrderInput | SortOrder
     preparationDays?: SortOrder
+    preparationHours?: SortOrderInput | SortOrder
     isFeatured?: SortOrder
     isTrending?: SortOrder
     isBestseller?: SortOrder
@@ -82277,6 +83760,8 @@ export namespace Prisma {
     options?: ProductOptionOrderByRelationAggregateInput
     orderItems?: OrderItemOrderByRelationAggregateInput
     recipes?: RecipeOrderByRelationAggregateInput
+    pairings?: ProductPairingOrderByRelationAggregateInput
+    pairedBy?: ProductPairingOrderByRelationAggregateInput
   }
 
   export type ProductWhereUniqueInput = Prisma.AtLeast<{
@@ -82295,6 +83780,7 @@ export namespace Prisma {
     servesMin?: IntNullableFilter<"Product"> | number | null
     servesMax?: IntNullableFilter<"Product"> | number | null
     preparationDays?: IntFilter<"Product"> | number
+    preparationHours?: IntNullableFilter<"Product"> | number | null
     isFeatured?: BoolFilter<"Product"> | boolean
     isTrending?: BoolFilter<"Product"> | boolean
     isBestseller?: BoolFilter<"Product"> | boolean
@@ -82311,6 +83797,8 @@ export namespace Prisma {
     options?: ProductOptionListRelationFilter
     orderItems?: OrderItemListRelationFilter
     recipes?: RecipeListRelationFilter
+    pairings?: ProductPairingListRelationFilter
+    pairedBy?: ProductPairingListRelationFilter
   }, "id" | "shopId_slug">
 
   export type ProductOrderByWithAggregationInput = {
@@ -82325,6 +83813,7 @@ export namespace Prisma {
     servesMin?: SortOrderInput | SortOrder
     servesMax?: SortOrderInput | SortOrder
     preparationDays?: SortOrder
+    preparationHours?: SortOrderInput | SortOrder
     isFeatured?: SortOrder
     isTrending?: SortOrder
     isBestseller?: SortOrder
@@ -82357,6 +83846,7 @@ export namespace Prisma {
     servesMin?: IntNullableWithAggregatesFilter<"Product"> | number | null
     servesMax?: IntNullableWithAggregatesFilter<"Product"> | number | null
     preparationDays?: IntWithAggregatesFilter<"Product"> | number
+    preparationHours?: IntNullableWithAggregatesFilter<"Product"> | number | null
     isFeatured?: BoolWithAggregatesFilter<"Product"> | boolean
     isTrending?: BoolWithAggregatesFilter<"Product"> | boolean
     isBestseller?: BoolWithAggregatesFilter<"Product"> | boolean
@@ -82590,6 +84080,75 @@ export namespace Prisma {
     position?: IntWithAggregatesFilter<"ProductOptionValue"> | number
   }
 
+  export type ProductPairingWhereInput = {
+    AND?: ProductPairingWhereInput | ProductPairingWhereInput[]
+    OR?: ProductPairingWhereInput[]
+    NOT?: ProductPairingWhereInput | ProductPairingWhereInput[]
+    id?: StringFilter<"ProductPairing"> | string
+    shopId?: StringFilter<"ProductPairing"> | string
+    productId?: StringFilter<"ProductPairing"> | string
+    pairedProductId?: StringFilter<"ProductPairing"> | string
+    position?: IntFilter<"ProductPairing"> | number
+    createdAt?: DateTimeFilter<"ProductPairing"> | Date | string
+    shop?: XOR<ShopScalarRelationFilter, ShopWhereInput>
+    product?: XOR<ProductScalarRelationFilter, ProductWhereInput>
+    pairedProduct?: XOR<ProductScalarRelationFilter, ProductWhereInput>
+  }
+
+  export type ProductPairingOrderByWithRelationInput = {
+    id?: SortOrder
+    shopId?: SortOrder
+    productId?: SortOrder
+    pairedProductId?: SortOrder
+    position?: SortOrder
+    createdAt?: SortOrder
+    shop?: ShopOrderByWithRelationInput
+    product?: ProductOrderByWithRelationInput
+    pairedProduct?: ProductOrderByWithRelationInput
+  }
+
+  export type ProductPairingWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    productId_pairedProductId?: ProductPairingProductIdPairedProductIdCompoundUniqueInput
+    AND?: ProductPairingWhereInput | ProductPairingWhereInput[]
+    OR?: ProductPairingWhereInput[]
+    NOT?: ProductPairingWhereInput | ProductPairingWhereInput[]
+    shopId?: StringFilter<"ProductPairing"> | string
+    productId?: StringFilter<"ProductPairing"> | string
+    pairedProductId?: StringFilter<"ProductPairing"> | string
+    position?: IntFilter<"ProductPairing"> | number
+    createdAt?: DateTimeFilter<"ProductPairing"> | Date | string
+    shop?: XOR<ShopScalarRelationFilter, ShopWhereInput>
+    product?: XOR<ProductScalarRelationFilter, ProductWhereInput>
+    pairedProduct?: XOR<ProductScalarRelationFilter, ProductWhereInput>
+  }, "id" | "productId_pairedProductId">
+
+  export type ProductPairingOrderByWithAggregationInput = {
+    id?: SortOrder
+    shopId?: SortOrder
+    productId?: SortOrder
+    pairedProductId?: SortOrder
+    position?: SortOrder
+    createdAt?: SortOrder
+    _count?: ProductPairingCountOrderByAggregateInput
+    _avg?: ProductPairingAvgOrderByAggregateInput
+    _max?: ProductPairingMaxOrderByAggregateInput
+    _min?: ProductPairingMinOrderByAggregateInput
+    _sum?: ProductPairingSumOrderByAggregateInput
+  }
+
+  export type ProductPairingScalarWhereWithAggregatesInput = {
+    AND?: ProductPairingScalarWhereWithAggregatesInput | ProductPairingScalarWhereWithAggregatesInput[]
+    OR?: ProductPairingScalarWhereWithAggregatesInput[]
+    NOT?: ProductPairingScalarWhereWithAggregatesInput | ProductPairingScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"ProductPairing"> | string
+    shopId?: StringWithAggregatesFilter<"ProductPairing"> | string
+    productId?: StringWithAggregatesFilter<"ProductPairing"> | string
+    pairedProductId?: StringWithAggregatesFilter<"ProductPairing"> | string
+    position?: IntWithAggregatesFilter<"ProductPairing"> | number
+    createdAt?: DateTimeWithAggregatesFilter<"ProductPairing"> | Date | string
+  }
+
   export type CustomerProfileWhereInput = {
     AND?: CustomerProfileWhereInput | CustomerProfileWhereInput[]
     OR?: CustomerProfileWhereInput[]
@@ -82598,7 +84157,7 @@ export namespace Prisma {
     shopId?: StringFilter<"CustomerProfile"> | string
     userId?: StringNullableFilter<"CustomerProfile"> | string | null
     name?: StringFilter<"CustomerProfile"> | string
-    phone?: StringFilter<"CustomerProfile"> | string
+    phone?: StringNullableFilter<"CustomerProfile"> | string | null
     email?: StringNullableFilter<"CustomerProfile"> | string | null
     birthday?: DateTimeNullableFilter<"CustomerProfile"> | Date | string | null
     referralCode?: StringNullableFilter<"CustomerProfile"> | string | null
@@ -82634,7 +84193,7 @@ export namespace Prisma {
     shopId?: SortOrder
     userId?: SortOrderInput | SortOrder
     name?: SortOrder
-    phone?: SortOrder
+    phone?: SortOrderInput | SortOrder
     email?: SortOrderInput | SortOrder
     birthday?: SortOrderInput | SortOrder
     referralCode?: SortOrderInput | SortOrder
@@ -82676,7 +84235,7 @@ export namespace Prisma {
     shopId?: StringFilter<"CustomerProfile"> | string
     userId?: StringNullableFilter<"CustomerProfile"> | string | null
     name?: StringFilter<"CustomerProfile"> | string
-    phone?: StringFilter<"CustomerProfile"> | string
+    phone?: StringNullableFilter<"CustomerProfile"> | string | null
     email?: StringNullableFilter<"CustomerProfile"> | string | null
     birthday?: DateTimeNullableFilter<"CustomerProfile"> | Date | string | null
     referralCode?: StringNullableFilter<"CustomerProfile"> | string | null
@@ -82712,7 +84271,7 @@ export namespace Prisma {
     shopId?: SortOrder
     userId?: SortOrderInput | SortOrder
     name?: SortOrder
-    phone?: SortOrder
+    phone?: SortOrderInput | SortOrder
     email?: SortOrderInput | SortOrder
     birthday?: SortOrderInput | SortOrder
     referralCode?: SortOrderInput | SortOrder
@@ -82737,7 +84296,7 @@ export namespace Prisma {
     shopId?: StringWithAggregatesFilter<"CustomerProfile"> | string
     userId?: StringNullableWithAggregatesFilter<"CustomerProfile"> | string | null
     name?: StringWithAggregatesFilter<"CustomerProfile"> | string
-    phone?: StringWithAggregatesFilter<"CustomerProfile"> | string
+    phone?: StringNullableWithAggregatesFilter<"CustomerProfile"> | string | null
     email?: StringNullableWithAggregatesFilter<"CustomerProfile"> | string | null
     birthday?: DateTimeNullableWithAggregatesFilter<"CustomerProfile"> | Date | string | null
     referralCode?: StringNullableWithAggregatesFilter<"CustomerProfile"> | string | null
@@ -83506,7 +85065,8 @@ export namespace Prisma {
     NOT?: PushSubscriptionWhereInput | PushSubscriptionWhereInput[]
     id?: StringFilter<"PushSubscription"> | string
     shopId?: StringFilter<"PushSubscription"> | string
-    customerId?: StringFilter<"PushSubscription"> | string
+    customerId?: StringNullableFilter<"PushSubscription"> | string | null
+    userId?: StringNullableFilter<"PushSubscription"> | string | null
     endpoint?: StringFilter<"PushSubscription"> | string
     p256dh?: StringFilter<"PushSubscription"> | string
     auth?: StringFilter<"PushSubscription"> | string
@@ -83516,13 +85076,15 @@ export namespace Prisma {
     lastUsedAt?: DateTimeNullableFilter<"PushSubscription"> | Date | string | null
     failures?: IntFilter<"PushSubscription"> | number
     shop?: XOR<ShopScalarRelationFilter, ShopWhereInput>
-    customer?: XOR<CustomerProfileScalarRelationFilter, CustomerProfileWhereInput>
+    customer?: XOR<CustomerProfileNullableScalarRelationFilter, CustomerProfileWhereInput> | null
+    user?: XOR<UserNullableScalarRelationFilter, UserWhereInput> | null
   }
 
   export type PushSubscriptionOrderByWithRelationInput = {
     id?: SortOrder
     shopId?: SortOrder
-    customerId?: SortOrder
+    customerId?: SortOrderInput | SortOrder
+    userId?: SortOrderInput | SortOrder
     endpoint?: SortOrder
     p256dh?: SortOrder
     auth?: SortOrder
@@ -83533,6 +85095,7 @@ export namespace Prisma {
     failures?: SortOrder
     shop?: ShopOrderByWithRelationInput
     customer?: CustomerProfileOrderByWithRelationInput
+    user?: UserOrderByWithRelationInput
   }
 
   export type PushSubscriptionWhereUniqueInput = Prisma.AtLeast<{
@@ -83542,7 +85105,8 @@ export namespace Prisma {
     OR?: PushSubscriptionWhereInput[]
     NOT?: PushSubscriptionWhereInput | PushSubscriptionWhereInput[]
     shopId?: StringFilter<"PushSubscription"> | string
-    customerId?: StringFilter<"PushSubscription"> | string
+    customerId?: StringNullableFilter<"PushSubscription"> | string | null
+    userId?: StringNullableFilter<"PushSubscription"> | string | null
     p256dh?: StringFilter<"PushSubscription"> | string
     auth?: StringFilter<"PushSubscription"> | string
     userAgent?: StringNullableFilter<"PushSubscription"> | string | null
@@ -83551,13 +85115,15 @@ export namespace Prisma {
     lastUsedAt?: DateTimeNullableFilter<"PushSubscription"> | Date | string | null
     failures?: IntFilter<"PushSubscription"> | number
     shop?: XOR<ShopScalarRelationFilter, ShopWhereInput>
-    customer?: XOR<CustomerProfileScalarRelationFilter, CustomerProfileWhereInput>
+    customer?: XOR<CustomerProfileNullableScalarRelationFilter, CustomerProfileWhereInput> | null
+    user?: XOR<UserNullableScalarRelationFilter, UserWhereInput> | null
   }, "id" | "endpoint">
 
   export type PushSubscriptionOrderByWithAggregationInput = {
     id?: SortOrder
     shopId?: SortOrder
-    customerId?: SortOrder
+    customerId?: SortOrderInput | SortOrder
+    userId?: SortOrderInput | SortOrder
     endpoint?: SortOrder
     p256dh?: SortOrder
     auth?: SortOrder
@@ -83579,7 +85145,8 @@ export namespace Prisma {
     NOT?: PushSubscriptionScalarWhereWithAggregatesInput | PushSubscriptionScalarWhereWithAggregatesInput[]
     id?: StringWithAggregatesFilter<"PushSubscription"> | string
     shopId?: StringWithAggregatesFilter<"PushSubscription"> | string
-    customerId?: StringWithAggregatesFilter<"PushSubscription"> | string
+    customerId?: StringNullableWithAggregatesFilter<"PushSubscription"> | string | null
+    userId?: StringNullableWithAggregatesFilter<"PushSubscription"> | string | null
     endpoint?: StringWithAggregatesFilter<"PushSubscription"> | string
     p256dh?: StringWithAggregatesFilter<"PushSubscription"> | string
     auth?: StringWithAggregatesFilter<"PushSubscription"> | string
@@ -87162,6 +88729,7 @@ export namespace Prisma {
     subscriptions?: SubscriptionCreateNestedManyWithoutShopInput
     categories?: CategoryCreateNestedManyWithoutShopInput
     products?: ProductCreateNestedManyWithoutShopInput
+    productPairings?: ProductPairingCreateNestedManyWithoutShopInput
     customers?: CustomerProfileCreateNestedManyWithoutShopInput
     pickupWindows?: PickupWindowCreateNestedManyWithoutShopInput
     pickupReservations?: PickupReservationCreateNestedManyWithoutShopInput
@@ -87248,6 +88816,7 @@ export namespace Prisma {
     subscriptions?: SubscriptionUncheckedCreateNestedManyWithoutShopInput
     categories?: CategoryUncheckedCreateNestedManyWithoutShopInput
     products?: ProductUncheckedCreateNestedManyWithoutShopInput
+    productPairings?: ProductPairingUncheckedCreateNestedManyWithoutShopInput
     customers?: CustomerProfileUncheckedCreateNestedManyWithoutShopInput
     pickupWindows?: PickupWindowUncheckedCreateNestedManyWithoutShopInput
     pickupReservations?: PickupReservationUncheckedCreateNestedManyWithoutShopInput
@@ -87334,6 +88903,7 @@ export namespace Prisma {
     subscriptions?: SubscriptionUpdateManyWithoutShopNestedInput
     categories?: CategoryUpdateManyWithoutShopNestedInput
     products?: ProductUpdateManyWithoutShopNestedInput
+    productPairings?: ProductPairingUpdateManyWithoutShopNestedInput
     customers?: CustomerProfileUpdateManyWithoutShopNestedInput
     pickupWindows?: PickupWindowUpdateManyWithoutShopNestedInput
     pickupReservations?: PickupReservationUpdateManyWithoutShopNestedInput
@@ -87420,6 +88990,7 @@ export namespace Prisma {
     subscriptions?: SubscriptionUncheckedUpdateManyWithoutShopNestedInput
     categories?: CategoryUncheckedUpdateManyWithoutShopNestedInput
     products?: ProductUncheckedUpdateManyWithoutShopNestedInput
+    productPairings?: ProductPairingUncheckedUpdateManyWithoutShopNestedInput
     customers?: CustomerProfileUncheckedUpdateManyWithoutShopNestedInput
     pickupWindows?: PickupWindowUncheckedUpdateManyWithoutShopNestedInput
     pickupReservations?: PickupReservationUncheckedUpdateManyWithoutShopNestedInput
@@ -87905,6 +89476,7 @@ export namespace Prisma {
     id?: string
     email: string
     phone?: string | null
+    firebaseUid?: string | null
     name: string
     passwordHash: string
     isPlatformAdmin?: boolean
@@ -87927,12 +89499,14 @@ export namespace Prisma {
     platformBackups?: PlatformBackupCreateNestedManyWithoutCreatedByInput
     auditLogs?: AuditLogCreateNestedManyWithoutActorInput
     notifications?: NotificationCreateNestedManyWithoutUserInput
+    pushSubscriptions?: PushSubscriptionCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateInput = {
     id?: string
     email: string
     phone?: string | null
+    firebaseUid?: string | null
     name: string
     passwordHash: string
     isPlatformAdmin?: boolean
@@ -87955,12 +89529,14 @@ export namespace Prisma {
     platformBackups?: PlatformBackupUncheckedCreateNestedManyWithoutCreatedByInput
     auditLogs?: AuditLogUncheckedCreateNestedManyWithoutActorInput
     notifications?: NotificationUncheckedCreateNestedManyWithoutUserInput
+    pushSubscriptions?: PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserUpdateInput = {
     id?: StringFieldUpdateOperationsInput | string
     email?: StringFieldUpdateOperationsInput | string
     phone?: NullableStringFieldUpdateOperationsInput | string | null
+    firebaseUid?: NullableStringFieldUpdateOperationsInput | string | null
     name?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
     isPlatformAdmin?: BoolFieldUpdateOperationsInput | boolean
@@ -87983,12 +89559,14 @@ export namespace Prisma {
     platformBackups?: PlatformBackupUpdateManyWithoutCreatedByNestedInput
     auditLogs?: AuditLogUpdateManyWithoutActorNestedInput
     notifications?: NotificationUpdateManyWithoutUserNestedInput
+    pushSubscriptions?: PushSubscriptionUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateInput = {
     id?: StringFieldUpdateOperationsInput | string
     email?: StringFieldUpdateOperationsInput | string
     phone?: NullableStringFieldUpdateOperationsInput | string | null
+    firebaseUid?: NullableStringFieldUpdateOperationsInput | string | null
     name?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
     isPlatformAdmin?: BoolFieldUpdateOperationsInput | boolean
@@ -88011,12 +89589,14 @@ export namespace Prisma {
     platformBackups?: PlatformBackupUncheckedUpdateManyWithoutCreatedByNestedInput
     auditLogs?: AuditLogUncheckedUpdateManyWithoutActorNestedInput
     notifications?: NotificationUncheckedUpdateManyWithoutUserNestedInput
+    pushSubscriptions?: PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type UserCreateManyInput = {
     id?: string
     email: string
     phone?: string | null
+    firebaseUid?: string | null
     name: string
     passwordHash: string
     isPlatformAdmin?: boolean
@@ -88031,6 +89611,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     email?: StringFieldUpdateOperationsInput | string
     phone?: NullableStringFieldUpdateOperationsInput | string | null
+    firebaseUid?: NullableStringFieldUpdateOperationsInput | string | null
     name?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
     isPlatformAdmin?: BoolFieldUpdateOperationsInput | boolean
@@ -88045,6 +89626,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     email?: StringFieldUpdateOperationsInput | string
     phone?: NullableStringFieldUpdateOperationsInput | string | null
+    firebaseUid?: NullableStringFieldUpdateOperationsInput | string | null
     name?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
     isPlatformAdmin?: BoolFieldUpdateOperationsInput | boolean
@@ -88310,6 +89892,7 @@ export namespace Prisma {
     servesMin?: number | null
     servesMax?: number | null
     preparationDays?: number
+    preparationHours?: number | null
     isFeatured?: boolean
     isTrending?: boolean
     isBestseller?: boolean
@@ -88326,6 +89909,8 @@ export namespace Prisma {
     options?: ProductOptionCreateNestedManyWithoutProductInput
     orderItems?: OrderItemCreateNestedManyWithoutProductInput
     recipes?: RecipeCreateNestedManyWithoutProductInput
+    pairings?: ProductPairingCreateNestedManyWithoutProductInput
+    pairedBy?: ProductPairingCreateNestedManyWithoutPairedProductInput
   }
 
   export type ProductUncheckedCreateInput = {
@@ -88340,6 +89925,7 @@ export namespace Prisma {
     servesMin?: number | null
     servesMax?: number | null
     preparationDays?: number
+    preparationHours?: number | null
     isFeatured?: boolean
     isTrending?: boolean
     isBestseller?: boolean
@@ -88354,6 +89940,8 @@ export namespace Prisma {
     options?: ProductOptionUncheckedCreateNestedManyWithoutProductInput
     orderItems?: OrderItemUncheckedCreateNestedManyWithoutProductInput
     recipes?: RecipeUncheckedCreateNestedManyWithoutProductInput
+    pairings?: ProductPairingUncheckedCreateNestedManyWithoutProductInput
+    pairedBy?: ProductPairingUncheckedCreateNestedManyWithoutPairedProductInput
   }
 
   export type ProductUpdateInput = {
@@ -88366,6 +89954,7 @@ export namespace Prisma {
     servesMin?: NullableIntFieldUpdateOperationsInput | number | null
     servesMax?: NullableIntFieldUpdateOperationsInput | number | null
     preparationDays?: IntFieldUpdateOperationsInput | number
+    preparationHours?: NullableIntFieldUpdateOperationsInput | number | null
     isFeatured?: BoolFieldUpdateOperationsInput | boolean
     isTrending?: BoolFieldUpdateOperationsInput | boolean
     isBestseller?: BoolFieldUpdateOperationsInput | boolean
@@ -88382,6 +89971,8 @@ export namespace Prisma {
     options?: ProductOptionUpdateManyWithoutProductNestedInput
     orderItems?: OrderItemUpdateManyWithoutProductNestedInput
     recipes?: RecipeUpdateManyWithoutProductNestedInput
+    pairings?: ProductPairingUpdateManyWithoutProductNestedInput
+    pairedBy?: ProductPairingUpdateManyWithoutPairedProductNestedInput
   }
 
   export type ProductUncheckedUpdateInput = {
@@ -88396,6 +89987,7 @@ export namespace Prisma {
     servesMin?: NullableIntFieldUpdateOperationsInput | number | null
     servesMax?: NullableIntFieldUpdateOperationsInput | number | null
     preparationDays?: IntFieldUpdateOperationsInput | number
+    preparationHours?: NullableIntFieldUpdateOperationsInput | number | null
     isFeatured?: BoolFieldUpdateOperationsInput | boolean
     isTrending?: BoolFieldUpdateOperationsInput | boolean
     isBestseller?: BoolFieldUpdateOperationsInput | boolean
@@ -88410,6 +90002,8 @@ export namespace Prisma {
     options?: ProductOptionUncheckedUpdateManyWithoutProductNestedInput
     orderItems?: OrderItemUncheckedUpdateManyWithoutProductNestedInput
     recipes?: RecipeUncheckedUpdateManyWithoutProductNestedInput
+    pairings?: ProductPairingUncheckedUpdateManyWithoutProductNestedInput
+    pairedBy?: ProductPairingUncheckedUpdateManyWithoutPairedProductNestedInput
   }
 
   export type ProductCreateManyInput = {
@@ -88424,6 +90018,7 @@ export namespace Prisma {
     servesMin?: number | null
     servesMax?: number | null
     preparationDays?: number
+    preparationHours?: number | null
     isFeatured?: boolean
     isTrending?: boolean
     isBestseller?: boolean
@@ -88446,6 +90041,7 @@ export namespace Prisma {
     servesMin?: NullableIntFieldUpdateOperationsInput | number | null
     servesMax?: NullableIntFieldUpdateOperationsInput | number | null
     preparationDays?: IntFieldUpdateOperationsInput | number
+    preparationHours?: NullableIntFieldUpdateOperationsInput | number | null
     isFeatured?: BoolFieldUpdateOperationsInput | boolean
     isTrending?: BoolFieldUpdateOperationsInput | boolean
     isBestseller?: BoolFieldUpdateOperationsInput | boolean
@@ -88470,6 +90066,7 @@ export namespace Prisma {
     servesMin?: NullableIntFieldUpdateOperationsInput | number | null
     servesMax?: NullableIntFieldUpdateOperationsInput | number | null
     preparationDays?: IntFieldUpdateOperationsInput | number
+    preparationHours?: NullableIntFieldUpdateOperationsInput | number | null
     isFeatured?: BoolFieldUpdateOperationsInput | boolean
     isTrending?: BoolFieldUpdateOperationsInput | boolean
     isBestseller?: BoolFieldUpdateOperationsInput | boolean
@@ -88714,10 +90311,70 @@ export namespace Prisma {
     position?: IntFieldUpdateOperationsInput | number
   }
 
+  export type ProductPairingCreateInput = {
+    id?: string
+    position?: number
+    createdAt?: Date | string
+    shop: ShopCreateNestedOneWithoutProductPairingsInput
+    product: ProductCreateNestedOneWithoutPairingsInput
+    pairedProduct: ProductCreateNestedOneWithoutPairedByInput
+  }
+
+  export type ProductPairingUncheckedCreateInput = {
+    id?: string
+    shopId: string
+    productId: string
+    pairedProductId: string
+    position?: number
+    createdAt?: Date | string
+  }
+
+  export type ProductPairingUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    position?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    shop?: ShopUpdateOneRequiredWithoutProductPairingsNestedInput
+    product?: ProductUpdateOneRequiredWithoutPairingsNestedInput
+    pairedProduct?: ProductUpdateOneRequiredWithoutPairedByNestedInput
+  }
+
+  export type ProductPairingUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    shopId?: StringFieldUpdateOperationsInput | string
+    productId?: StringFieldUpdateOperationsInput | string
+    pairedProductId?: StringFieldUpdateOperationsInput | string
+    position?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ProductPairingCreateManyInput = {
+    id?: string
+    shopId: string
+    productId: string
+    pairedProductId: string
+    position?: number
+    createdAt?: Date | string
+  }
+
+  export type ProductPairingUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    position?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ProductPairingUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    shopId?: StringFieldUpdateOperationsInput | string
+    productId?: StringFieldUpdateOperationsInput | string
+    pairedProductId?: StringFieldUpdateOperationsInput | string
+    position?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type CustomerProfileCreateInput = {
     id?: string
     name: string
-    phone: string
+    phone?: string | null
     email?: string | null
     birthday?: Date | string | null
     referralCode?: string | null
@@ -88752,7 +90409,7 @@ export namespace Prisma {
     shopId: string
     userId?: string | null
     name: string
-    phone: string
+    phone?: string | null
     email?: string | null
     birthday?: Date | string | null
     referralCode?: string | null
@@ -88783,7 +90440,7 @@ export namespace Prisma {
   export type CustomerProfileUpdateInput = {
     id?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
-    phone?: StringFieldUpdateOperationsInput | string
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
     email?: NullableStringFieldUpdateOperationsInput | string | null
     birthday?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     referralCode?: NullableStringFieldUpdateOperationsInput | string | null
@@ -88818,7 +90475,7 @@ export namespace Prisma {
     shopId?: StringFieldUpdateOperationsInput | string
     userId?: NullableStringFieldUpdateOperationsInput | string | null
     name?: StringFieldUpdateOperationsInput | string
-    phone?: StringFieldUpdateOperationsInput | string
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
     email?: NullableStringFieldUpdateOperationsInput | string | null
     birthday?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     referralCode?: NullableStringFieldUpdateOperationsInput | string | null
@@ -88851,7 +90508,7 @@ export namespace Prisma {
     shopId: string
     userId?: string | null
     name: string
-    phone: string
+    phone?: string | null
     email?: string | null
     birthday?: Date | string | null
     referralCode?: string | null
@@ -88868,7 +90525,7 @@ export namespace Prisma {
   export type CustomerProfileUpdateManyMutationInput = {
     id?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
-    phone?: StringFieldUpdateOperationsInput | string
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
     email?: NullableStringFieldUpdateOperationsInput | string | null
     birthday?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     referralCode?: NullableStringFieldUpdateOperationsInput | string | null
@@ -88886,7 +90543,7 @@ export namespace Prisma {
     shopId?: StringFieldUpdateOperationsInput | string
     userId?: NullableStringFieldUpdateOperationsInput | string | null
     name?: StringFieldUpdateOperationsInput | string
-    phone?: StringFieldUpdateOperationsInput | string
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
     email?: NullableStringFieldUpdateOperationsInput | string | null
     birthday?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     referralCode?: NullableStringFieldUpdateOperationsInput | string | null
@@ -89715,13 +91372,15 @@ export namespace Prisma {
     lastUsedAt?: Date | string | null
     failures?: number
     shop: ShopCreateNestedOneWithoutPushSubscriptionsInput
-    customer: CustomerProfileCreateNestedOneWithoutPushSubscriptionsInput
+    customer?: CustomerProfileCreateNestedOneWithoutPushSubscriptionsInput
+    user?: UserCreateNestedOneWithoutPushSubscriptionsInput
   }
 
   export type PushSubscriptionUncheckedCreateInput = {
     id?: string
     shopId: string
-    customerId: string
+    customerId?: string | null
+    userId?: string | null
     endpoint: string
     p256dh: string
     auth: string
@@ -89743,13 +91402,15 @@ export namespace Prisma {
     lastUsedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     failures?: IntFieldUpdateOperationsInput | number
     shop?: ShopUpdateOneRequiredWithoutPushSubscriptionsNestedInput
-    customer?: CustomerProfileUpdateOneRequiredWithoutPushSubscriptionsNestedInput
+    customer?: CustomerProfileUpdateOneWithoutPushSubscriptionsNestedInput
+    user?: UserUpdateOneWithoutPushSubscriptionsNestedInput
   }
 
   export type PushSubscriptionUncheckedUpdateInput = {
     id?: StringFieldUpdateOperationsInput | string
     shopId?: StringFieldUpdateOperationsInput | string
-    customerId?: StringFieldUpdateOperationsInput | string
+    customerId?: NullableStringFieldUpdateOperationsInput | string | null
+    userId?: NullableStringFieldUpdateOperationsInput | string | null
     endpoint?: StringFieldUpdateOperationsInput | string
     p256dh?: StringFieldUpdateOperationsInput | string
     auth?: StringFieldUpdateOperationsInput | string
@@ -89763,7 +91424,8 @@ export namespace Prisma {
   export type PushSubscriptionCreateManyInput = {
     id?: string
     shopId: string
-    customerId: string
+    customerId?: string | null
+    userId?: string | null
     endpoint: string
     p256dh: string
     auth: string
@@ -89789,7 +91451,8 @@ export namespace Prisma {
   export type PushSubscriptionUncheckedUpdateManyInput = {
     id?: StringFieldUpdateOperationsInput | string
     shopId?: StringFieldUpdateOperationsInput | string
-    customerId?: StringFieldUpdateOperationsInput | string
+    customerId?: NullableStringFieldUpdateOperationsInput | string | null
+    userId?: NullableStringFieldUpdateOperationsInput | string | null
     endpoint?: StringFieldUpdateOperationsInput | string
     p256dh?: StringFieldUpdateOperationsInput | string
     auth?: StringFieldUpdateOperationsInput | string
@@ -93810,6 +95473,12 @@ export namespace Prisma {
     none?: ProductWhereInput
   }
 
+  export type ProductPairingListRelationFilter = {
+    every?: ProductPairingWhereInput
+    some?: ProductPairingWhereInput
+    none?: ProductPairingWhereInput
+  }
+
   export type CustomerProfileListRelationFilter = {
     every?: CustomerProfileWhereInput
     some?: CustomerProfileWhereInput
@@ -94038,6 +95707,10 @@ export namespace Prisma {
   }
 
   export type ProductOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type ProductPairingOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
 
@@ -94747,6 +96420,7 @@ export namespace Prisma {
     id?: SortOrder
     email?: SortOrder
     phone?: SortOrder
+    firebaseUid?: SortOrder
     name?: SortOrder
     passwordHash?: SortOrder
     isPlatformAdmin?: SortOrder
@@ -94761,6 +96435,7 @@ export namespace Prisma {
     id?: SortOrder
     email?: SortOrder
     phone?: SortOrder
+    firebaseUid?: SortOrder
     name?: SortOrder
     passwordHash?: SortOrder
     isPlatformAdmin?: SortOrder
@@ -94775,6 +96450,7 @@ export namespace Prisma {
     id?: SortOrder
     email?: SortOrder
     phone?: SortOrder
+    firebaseUid?: SortOrder
     name?: SortOrder
     passwordHash?: SortOrder
     isPlatformAdmin?: SortOrder
@@ -95005,6 +96681,7 @@ export namespace Prisma {
     servesMin?: SortOrder
     servesMax?: SortOrder
     preparationDays?: SortOrder
+    preparationHours?: SortOrder
     isFeatured?: SortOrder
     isTrending?: SortOrder
     isBestseller?: SortOrder
@@ -95022,6 +96699,7 @@ export namespace Prisma {
     servesMin?: SortOrder
     servesMax?: SortOrder
     preparationDays?: SortOrder
+    preparationHours?: SortOrder
   }
 
   export type ProductMaxOrderByAggregateInput = {
@@ -95036,6 +96714,7 @@ export namespace Prisma {
     servesMin?: SortOrder
     servesMax?: SortOrder
     preparationDays?: SortOrder
+    preparationHours?: SortOrder
     isFeatured?: SortOrder
     isTrending?: SortOrder
     isBestseller?: SortOrder
@@ -95059,6 +96738,7 @@ export namespace Prisma {
     servesMin?: SortOrder
     servesMax?: SortOrder
     preparationDays?: SortOrder
+    preparationHours?: SortOrder
     isFeatured?: SortOrder
     isTrending?: SortOrder
     isBestseller?: SortOrder
@@ -95075,6 +96755,7 @@ export namespace Prisma {
     servesMin?: SortOrder
     servesMax?: SortOrder
     preparationDays?: SortOrder
+    preparationHours?: SortOrder
   }
 
   export type EnumProductStatusWithAggregatesFilter<$PrismaModel = never> = {
@@ -95260,6 +96941,46 @@ export namespace Prisma {
 
   export type ProductOptionValueSumOrderByAggregateInput = {
     priceDeltaPaise?: SortOrder
+    position?: SortOrder
+  }
+
+  export type ProductPairingProductIdPairedProductIdCompoundUniqueInput = {
+    productId: string
+    pairedProductId: string
+  }
+
+  export type ProductPairingCountOrderByAggregateInput = {
+    id?: SortOrder
+    shopId?: SortOrder
+    productId?: SortOrder
+    pairedProductId?: SortOrder
+    position?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type ProductPairingAvgOrderByAggregateInput = {
+    position?: SortOrder
+  }
+
+  export type ProductPairingMaxOrderByAggregateInput = {
+    id?: SortOrder
+    shopId?: SortOrder
+    productId?: SortOrder
+    pairedProductId?: SortOrder
+    position?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type ProductPairingMinOrderByAggregateInput = {
+    id?: SortOrder
+    shopId?: SortOrder
+    productId?: SortOrder
+    pairedProductId?: SortOrder
+    position?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type ProductPairingSumOrderByAggregateInput = {
     position?: SortOrder
   }
 
@@ -95884,6 +97605,7 @@ export namespace Prisma {
     id?: SortOrder
     shopId?: SortOrder
     customerId?: SortOrder
+    userId?: SortOrder
     endpoint?: SortOrder
     p256dh?: SortOrder
     auth?: SortOrder
@@ -95902,6 +97624,7 @@ export namespace Prisma {
     id?: SortOrder
     shopId?: SortOrder
     customerId?: SortOrder
+    userId?: SortOrder
     endpoint?: SortOrder
     p256dh?: SortOrder
     auth?: SortOrder
@@ -95916,6 +97639,7 @@ export namespace Prisma {
     id?: SortOrder
     shopId?: SortOrder
     customerId?: SortOrder
+    userId?: SortOrder
     endpoint?: SortOrder
     p256dh?: SortOrder
     auth?: SortOrder
@@ -98599,6 +100323,13 @@ export namespace Prisma {
     connect?: ProductWhereUniqueInput | ProductWhereUniqueInput[]
   }
 
+  export type ProductPairingCreateNestedManyWithoutShopInput = {
+    create?: XOR<ProductPairingCreateWithoutShopInput, ProductPairingUncheckedCreateWithoutShopInput> | ProductPairingCreateWithoutShopInput[] | ProductPairingUncheckedCreateWithoutShopInput[]
+    connectOrCreate?: ProductPairingCreateOrConnectWithoutShopInput | ProductPairingCreateOrConnectWithoutShopInput[]
+    createMany?: ProductPairingCreateManyShopInputEnvelope
+    connect?: ProductPairingWhereUniqueInput | ProductPairingWhereUniqueInput[]
+  }
+
   export type CustomerProfileCreateNestedManyWithoutShopInput = {
     create?: XOR<CustomerProfileCreateWithoutShopInput, CustomerProfileUncheckedCreateWithoutShopInput> | CustomerProfileCreateWithoutShopInput[] | CustomerProfileUncheckedCreateWithoutShopInput[]
     connectOrCreate?: CustomerProfileCreateOrConnectWithoutShopInput | CustomerProfileCreateOrConnectWithoutShopInput[]
@@ -98870,6 +100601,13 @@ export namespace Prisma {
     connectOrCreate?: ProductCreateOrConnectWithoutShopInput | ProductCreateOrConnectWithoutShopInput[]
     createMany?: ProductCreateManyShopInputEnvelope
     connect?: ProductWhereUniqueInput | ProductWhereUniqueInput[]
+  }
+
+  export type ProductPairingUncheckedCreateNestedManyWithoutShopInput = {
+    create?: XOR<ProductPairingCreateWithoutShopInput, ProductPairingUncheckedCreateWithoutShopInput> | ProductPairingCreateWithoutShopInput[] | ProductPairingUncheckedCreateWithoutShopInput[]
+    connectOrCreate?: ProductPairingCreateOrConnectWithoutShopInput | ProductPairingCreateOrConnectWithoutShopInput[]
+    createMany?: ProductPairingCreateManyShopInputEnvelope
+    connect?: ProductPairingWhereUniqueInput | ProductPairingWhereUniqueInput[]
   }
 
   export type CustomerProfileUncheckedCreateNestedManyWithoutShopInput = {
@@ -99220,6 +100958,20 @@ export namespace Prisma {
     update?: ProductUpdateWithWhereUniqueWithoutShopInput | ProductUpdateWithWhereUniqueWithoutShopInput[]
     updateMany?: ProductUpdateManyWithWhereWithoutShopInput | ProductUpdateManyWithWhereWithoutShopInput[]
     deleteMany?: ProductScalarWhereInput | ProductScalarWhereInput[]
+  }
+
+  export type ProductPairingUpdateManyWithoutShopNestedInput = {
+    create?: XOR<ProductPairingCreateWithoutShopInput, ProductPairingUncheckedCreateWithoutShopInput> | ProductPairingCreateWithoutShopInput[] | ProductPairingUncheckedCreateWithoutShopInput[]
+    connectOrCreate?: ProductPairingCreateOrConnectWithoutShopInput | ProductPairingCreateOrConnectWithoutShopInput[]
+    upsert?: ProductPairingUpsertWithWhereUniqueWithoutShopInput | ProductPairingUpsertWithWhereUniqueWithoutShopInput[]
+    createMany?: ProductPairingCreateManyShopInputEnvelope
+    set?: ProductPairingWhereUniqueInput | ProductPairingWhereUniqueInput[]
+    disconnect?: ProductPairingWhereUniqueInput | ProductPairingWhereUniqueInput[]
+    delete?: ProductPairingWhereUniqueInput | ProductPairingWhereUniqueInput[]
+    connect?: ProductPairingWhereUniqueInput | ProductPairingWhereUniqueInput[]
+    update?: ProductPairingUpdateWithWhereUniqueWithoutShopInput | ProductPairingUpdateWithWhereUniqueWithoutShopInput[]
+    updateMany?: ProductPairingUpdateManyWithWhereWithoutShopInput | ProductPairingUpdateManyWithWhereWithoutShopInput[]
+    deleteMany?: ProductPairingScalarWhereInput | ProductPairingScalarWhereInput[]
   }
 
   export type CustomerProfileUpdateManyWithoutShopNestedInput = {
@@ -99766,6 +101518,20 @@ export namespace Prisma {
     update?: ProductUpdateWithWhereUniqueWithoutShopInput | ProductUpdateWithWhereUniqueWithoutShopInput[]
     updateMany?: ProductUpdateManyWithWhereWithoutShopInput | ProductUpdateManyWithWhereWithoutShopInput[]
     deleteMany?: ProductScalarWhereInput | ProductScalarWhereInput[]
+  }
+
+  export type ProductPairingUncheckedUpdateManyWithoutShopNestedInput = {
+    create?: XOR<ProductPairingCreateWithoutShopInput, ProductPairingUncheckedCreateWithoutShopInput> | ProductPairingCreateWithoutShopInput[] | ProductPairingUncheckedCreateWithoutShopInput[]
+    connectOrCreate?: ProductPairingCreateOrConnectWithoutShopInput | ProductPairingCreateOrConnectWithoutShopInput[]
+    upsert?: ProductPairingUpsertWithWhereUniqueWithoutShopInput | ProductPairingUpsertWithWhereUniqueWithoutShopInput[]
+    createMany?: ProductPairingCreateManyShopInputEnvelope
+    set?: ProductPairingWhereUniqueInput | ProductPairingWhereUniqueInput[]
+    disconnect?: ProductPairingWhereUniqueInput | ProductPairingWhereUniqueInput[]
+    delete?: ProductPairingWhereUniqueInput | ProductPairingWhereUniqueInput[]
+    connect?: ProductPairingWhereUniqueInput | ProductPairingWhereUniqueInput[]
+    update?: ProductPairingUpdateWithWhereUniqueWithoutShopInput | ProductPairingUpdateWithWhereUniqueWithoutShopInput[]
+    updateMany?: ProductPairingUpdateManyWithWhereWithoutShopInput | ProductPairingUpdateManyWithWhereWithoutShopInput[]
+    deleteMany?: ProductPairingScalarWhereInput | ProductPairingScalarWhereInput[]
   }
 
   export type CustomerProfileUncheckedUpdateManyWithoutShopNestedInput = {
@@ -100532,6 +102298,13 @@ export namespace Prisma {
     connect?: NotificationWhereUniqueInput | NotificationWhereUniqueInput[]
   }
 
+  export type PushSubscriptionCreateNestedManyWithoutUserInput = {
+    create?: XOR<PushSubscriptionCreateWithoutUserInput, PushSubscriptionUncheckedCreateWithoutUserInput> | PushSubscriptionCreateWithoutUserInput[] | PushSubscriptionUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: PushSubscriptionCreateOrConnectWithoutUserInput | PushSubscriptionCreateOrConnectWithoutUserInput[]
+    createMany?: PushSubscriptionCreateManyUserInputEnvelope
+    connect?: PushSubscriptionWhereUniqueInput | PushSubscriptionWhereUniqueInput[]
+  }
+
   export type ShopUserUncheckedCreateNestedManyWithoutUserInput = {
     create?: XOR<ShopUserCreateWithoutUserInput, ShopUserUncheckedCreateWithoutUserInput> | ShopUserCreateWithoutUserInput[] | ShopUserUncheckedCreateWithoutUserInput[]
     connectOrCreate?: ShopUserCreateOrConnectWithoutUserInput | ShopUserCreateOrConnectWithoutUserInput[]
@@ -100628,6 +102401,13 @@ export namespace Prisma {
     connectOrCreate?: NotificationCreateOrConnectWithoutUserInput | NotificationCreateOrConnectWithoutUserInput[]
     createMany?: NotificationCreateManyUserInputEnvelope
     connect?: NotificationWhereUniqueInput | NotificationWhereUniqueInput[]
+  }
+
+  export type PushSubscriptionUncheckedCreateNestedManyWithoutUserInput = {
+    create?: XOR<PushSubscriptionCreateWithoutUserInput, PushSubscriptionUncheckedCreateWithoutUserInput> | PushSubscriptionCreateWithoutUserInput[] | PushSubscriptionUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: PushSubscriptionCreateOrConnectWithoutUserInput | PushSubscriptionCreateOrConnectWithoutUserInput[]
+    createMany?: PushSubscriptionCreateManyUserInputEnvelope
+    connect?: PushSubscriptionWhereUniqueInput | PushSubscriptionWhereUniqueInput[]
   }
 
   export type NullableEnumPlatformRoleFieldUpdateOperationsInput = {
@@ -100830,6 +102610,20 @@ export namespace Prisma {
     deleteMany?: NotificationScalarWhereInput | NotificationScalarWhereInput[]
   }
 
+  export type PushSubscriptionUpdateManyWithoutUserNestedInput = {
+    create?: XOR<PushSubscriptionCreateWithoutUserInput, PushSubscriptionUncheckedCreateWithoutUserInput> | PushSubscriptionCreateWithoutUserInput[] | PushSubscriptionUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: PushSubscriptionCreateOrConnectWithoutUserInput | PushSubscriptionCreateOrConnectWithoutUserInput[]
+    upsert?: PushSubscriptionUpsertWithWhereUniqueWithoutUserInput | PushSubscriptionUpsertWithWhereUniqueWithoutUserInput[]
+    createMany?: PushSubscriptionCreateManyUserInputEnvelope
+    set?: PushSubscriptionWhereUniqueInput | PushSubscriptionWhereUniqueInput[]
+    disconnect?: PushSubscriptionWhereUniqueInput | PushSubscriptionWhereUniqueInput[]
+    delete?: PushSubscriptionWhereUniqueInput | PushSubscriptionWhereUniqueInput[]
+    connect?: PushSubscriptionWhereUniqueInput | PushSubscriptionWhereUniqueInput[]
+    update?: PushSubscriptionUpdateWithWhereUniqueWithoutUserInput | PushSubscriptionUpdateWithWhereUniqueWithoutUserInput[]
+    updateMany?: PushSubscriptionUpdateManyWithWhereWithoutUserInput | PushSubscriptionUpdateManyWithWhereWithoutUserInput[]
+    deleteMany?: PushSubscriptionScalarWhereInput | PushSubscriptionScalarWhereInput[]
+  }
+
   export type ShopUserUncheckedUpdateManyWithoutUserNestedInput = {
     create?: XOR<ShopUserCreateWithoutUserInput, ShopUserUncheckedCreateWithoutUserInput> | ShopUserCreateWithoutUserInput[] | ShopUserUncheckedCreateWithoutUserInput[]
     connectOrCreate?: ShopUserCreateOrConnectWithoutUserInput | ShopUserCreateOrConnectWithoutUserInput[]
@@ -101026,6 +102820,20 @@ export namespace Prisma {
     deleteMany?: NotificationScalarWhereInput | NotificationScalarWhereInput[]
   }
 
+  export type PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput = {
+    create?: XOR<PushSubscriptionCreateWithoutUserInput, PushSubscriptionUncheckedCreateWithoutUserInput> | PushSubscriptionCreateWithoutUserInput[] | PushSubscriptionUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: PushSubscriptionCreateOrConnectWithoutUserInput | PushSubscriptionCreateOrConnectWithoutUserInput[]
+    upsert?: PushSubscriptionUpsertWithWhereUniqueWithoutUserInput | PushSubscriptionUpsertWithWhereUniqueWithoutUserInput[]
+    createMany?: PushSubscriptionCreateManyUserInputEnvelope
+    set?: PushSubscriptionWhereUniqueInput | PushSubscriptionWhereUniqueInput[]
+    disconnect?: PushSubscriptionWhereUniqueInput | PushSubscriptionWhereUniqueInput[]
+    delete?: PushSubscriptionWhereUniqueInput | PushSubscriptionWhereUniqueInput[]
+    connect?: PushSubscriptionWhereUniqueInput | PushSubscriptionWhereUniqueInput[]
+    update?: PushSubscriptionUpdateWithWhereUniqueWithoutUserInput | PushSubscriptionUpdateWithWhereUniqueWithoutUserInput[]
+    updateMany?: PushSubscriptionUpdateManyWithWhereWithoutUserInput | PushSubscriptionUpdateManyWithWhereWithoutUserInput[]
+    deleteMany?: PushSubscriptionScalarWhereInput | PushSubscriptionScalarWhereInput[]
+  }
+
   export type ShopCreateNestedOneWithoutMembersInput = {
     create?: XOR<ShopCreateWithoutMembersInput, ShopUncheckedCreateWithoutMembersInput>
     connectOrCreate?: ShopCreateOrConnectWithoutMembersInput
@@ -101172,6 +102980,20 @@ export namespace Prisma {
     connect?: RecipeWhereUniqueInput | RecipeWhereUniqueInput[]
   }
 
+  export type ProductPairingCreateNestedManyWithoutProductInput = {
+    create?: XOR<ProductPairingCreateWithoutProductInput, ProductPairingUncheckedCreateWithoutProductInput> | ProductPairingCreateWithoutProductInput[] | ProductPairingUncheckedCreateWithoutProductInput[]
+    connectOrCreate?: ProductPairingCreateOrConnectWithoutProductInput | ProductPairingCreateOrConnectWithoutProductInput[]
+    createMany?: ProductPairingCreateManyProductInputEnvelope
+    connect?: ProductPairingWhereUniqueInput | ProductPairingWhereUniqueInput[]
+  }
+
+  export type ProductPairingCreateNestedManyWithoutPairedProductInput = {
+    create?: XOR<ProductPairingCreateWithoutPairedProductInput, ProductPairingUncheckedCreateWithoutPairedProductInput> | ProductPairingCreateWithoutPairedProductInput[] | ProductPairingUncheckedCreateWithoutPairedProductInput[]
+    connectOrCreate?: ProductPairingCreateOrConnectWithoutPairedProductInput | ProductPairingCreateOrConnectWithoutPairedProductInput[]
+    createMany?: ProductPairingCreateManyPairedProductInputEnvelope
+    connect?: ProductPairingWhereUniqueInput | ProductPairingWhereUniqueInput[]
+  }
+
   export type ProductImageUncheckedCreateNestedManyWithoutProductInput = {
     create?: XOR<ProductImageCreateWithoutProductInput, ProductImageUncheckedCreateWithoutProductInput> | ProductImageCreateWithoutProductInput[] | ProductImageUncheckedCreateWithoutProductInput[]
     connectOrCreate?: ProductImageCreateOrConnectWithoutProductInput | ProductImageCreateOrConnectWithoutProductInput[]
@@ -101198,6 +103020,20 @@ export namespace Prisma {
     connectOrCreate?: RecipeCreateOrConnectWithoutProductInput | RecipeCreateOrConnectWithoutProductInput[]
     createMany?: RecipeCreateManyProductInputEnvelope
     connect?: RecipeWhereUniqueInput | RecipeWhereUniqueInput[]
+  }
+
+  export type ProductPairingUncheckedCreateNestedManyWithoutProductInput = {
+    create?: XOR<ProductPairingCreateWithoutProductInput, ProductPairingUncheckedCreateWithoutProductInput> | ProductPairingCreateWithoutProductInput[] | ProductPairingUncheckedCreateWithoutProductInput[]
+    connectOrCreate?: ProductPairingCreateOrConnectWithoutProductInput | ProductPairingCreateOrConnectWithoutProductInput[]
+    createMany?: ProductPairingCreateManyProductInputEnvelope
+    connect?: ProductPairingWhereUniqueInput | ProductPairingWhereUniqueInput[]
+  }
+
+  export type ProductPairingUncheckedCreateNestedManyWithoutPairedProductInput = {
+    create?: XOR<ProductPairingCreateWithoutPairedProductInput, ProductPairingUncheckedCreateWithoutPairedProductInput> | ProductPairingCreateWithoutPairedProductInput[] | ProductPairingUncheckedCreateWithoutPairedProductInput[]
+    connectOrCreate?: ProductPairingCreateOrConnectWithoutPairedProductInput | ProductPairingCreateOrConnectWithoutPairedProductInput[]
+    createMany?: ProductPairingCreateManyPairedProductInputEnvelope
+    connect?: ProductPairingWhereUniqueInput | ProductPairingWhereUniqueInput[]
   }
 
   export type EnumProductStatusFieldUpdateOperationsInput = {
@@ -101283,6 +103119,34 @@ export namespace Prisma {
     deleteMany?: RecipeScalarWhereInput | RecipeScalarWhereInput[]
   }
 
+  export type ProductPairingUpdateManyWithoutProductNestedInput = {
+    create?: XOR<ProductPairingCreateWithoutProductInput, ProductPairingUncheckedCreateWithoutProductInput> | ProductPairingCreateWithoutProductInput[] | ProductPairingUncheckedCreateWithoutProductInput[]
+    connectOrCreate?: ProductPairingCreateOrConnectWithoutProductInput | ProductPairingCreateOrConnectWithoutProductInput[]
+    upsert?: ProductPairingUpsertWithWhereUniqueWithoutProductInput | ProductPairingUpsertWithWhereUniqueWithoutProductInput[]
+    createMany?: ProductPairingCreateManyProductInputEnvelope
+    set?: ProductPairingWhereUniqueInput | ProductPairingWhereUniqueInput[]
+    disconnect?: ProductPairingWhereUniqueInput | ProductPairingWhereUniqueInput[]
+    delete?: ProductPairingWhereUniqueInput | ProductPairingWhereUniqueInput[]
+    connect?: ProductPairingWhereUniqueInput | ProductPairingWhereUniqueInput[]
+    update?: ProductPairingUpdateWithWhereUniqueWithoutProductInput | ProductPairingUpdateWithWhereUniqueWithoutProductInput[]
+    updateMany?: ProductPairingUpdateManyWithWhereWithoutProductInput | ProductPairingUpdateManyWithWhereWithoutProductInput[]
+    deleteMany?: ProductPairingScalarWhereInput | ProductPairingScalarWhereInput[]
+  }
+
+  export type ProductPairingUpdateManyWithoutPairedProductNestedInput = {
+    create?: XOR<ProductPairingCreateWithoutPairedProductInput, ProductPairingUncheckedCreateWithoutPairedProductInput> | ProductPairingCreateWithoutPairedProductInput[] | ProductPairingUncheckedCreateWithoutPairedProductInput[]
+    connectOrCreate?: ProductPairingCreateOrConnectWithoutPairedProductInput | ProductPairingCreateOrConnectWithoutPairedProductInput[]
+    upsert?: ProductPairingUpsertWithWhereUniqueWithoutPairedProductInput | ProductPairingUpsertWithWhereUniqueWithoutPairedProductInput[]
+    createMany?: ProductPairingCreateManyPairedProductInputEnvelope
+    set?: ProductPairingWhereUniqueInput | ProductPairingWhereUniqueInput[]
+    disconnect?: ProductPairingWhereUniqueInput | ProductPairingWhereUniqueInput[]
+    delete?: ProductPairingWhereUniqueInput | ProductPairingWhereUniqueInput[]
+    connect?: ProductPairingWhereUniqueInput | ProductPairingWhereUniqueInput[]
+    update?: ProductPairingUpdateWithWhereUniqueWithoutPairedProductInput | ProductPairingUpdateWithWhereUniqueWithoutPairedProductInput[]
+    updateMany?: ProductPairingUpdateManyWithWhereWithoutPairedProductInput | ProductPairingUpdateManyWithWhereWithoutPairedProductInput[]
+    deleteMany?: ProductPairingScalarWhereInput | ProductPairingScalarWhereInput[]
+  }
+
   export type ProductImageUncheckedUpdateManyWithoutProductNestedInput = {
     create?: XOR<ProductImageCreateWithoutProductInput, ProductImageUncheckedCreateWithoutProductInput> | ProductImageCreateWithoutProductInput[] | ProductImageUncheckedCreateWithoutProductInput[]
     connectOrCreate?: ProductImageCreateOrConnectWithoutProductInput | ProductImageCreateOrConnectWithoutProductInput[]
@@ -101337,6 +103201,34 @@ export namespace Prisma {
     update?: RecipeUpdateWithWhereUniqueWithoutProductInput | RecipeUpdateWithWhereUniqueWithoutProductInput[]
     updateMany?: RecipeUpdateManyWithWhereWithoutProductInput | RecipeUpdateManyWithWhereWithoutProductInput[]
     deleteMany?: RecipeScalarWhereInput | RecipeScalarWhereInput[]
+  }
+
+  export type ProductPairingUncheckedUpdateManyWithoutProductNestedInput = {
+    create?: XOR<ProductPairingCreateWithoutProductInput, ProductPairingUncheckedCreateWithoutProductInput> | ProductPairingCreateWithoutProductInput[] | ProductPairingUncheckedCreateWithoutProductInput[]
+    connectOrCreate?: ProductPairingCreateOrConnectWithoutProductInput | ProductPairingCreateOrConnectWithoutProductInput[]
+    upsert?: ProductPairingUpsertWithWhereUniqueWithoutProductInput | ProductPairingUpsertWithWhereUniqueWithoutProductInput[]
+    createMany?: ProductPairingCreateManyProductInputEnvelope
+    set?: ProductPairingWhereUniqueInput | ProductPairingWhereUniqueInput[]
+    disconnect?: ProductPairingWhereUniqueInput | ProductPairingWhereUniqueInput[]
+    delete?: ProductPairingWhereUniqueInput | ProductPairingWhereUniqueInput[]
+    connect?: ProductPairingWhereUniqueInput | ProductPairingWhereUniqueInput[]
+    update?: ProductPairingUpdateWithWhereUniqueWithoutProductInput | ProductPairingUpdateWithWhereUniqueWithoutProductInput[]
+    updateMany?: ProductPairingUpdateManyWithWhereWithoutProductInput | ProductPairingUpdateManyWithWhereWithoutProductInput[]
+    deleteMany?: ProductPairingScalarWhereInput | ProductPairingScalarWhereInput[]
+  }
+
+  export type ProductPairingUncheckedUpdateManyWithoutPairedProductNestedInput = {
+    create?: XOR<ProductPairingCreateWithoutPairedProductInput, ProductPairingUncheckedCreateWithoutPairedProductInput> | ProductPairingCreateWithoutPairedProductInput[] | ProductPairingUncheckedCreateWithoutPairedProductInput[]
+    connectOrCreate?: ProductPairingCreateOrConnectWithoutPairedProductInput | ProductPairingCreateOrConnectWithoutPairedProductInput[]
+    upsert?: ProductPairingUpsertWithWhereUniqueWithoutPairedProductInput | ProductPairingUpsertWithWhereUniqueWithoutPairedProductInput[]
+    createMany?: ProductPairingCreateManyPairedProductInputEnvelope
+    set?: ProductPairingWhereUniqueInput | ProductPairingWhereUniqueInput[]
+    disconnect?: ProductPairingWhereUniqueInput | ProductPairingWhereUniqueInput[]
+    delete?: ProductPairingWhereUniqueInput | ProductPairingWhereUniqueInput[]
+    connect?: ProductPairingWhereUniqueInput | ProductPairingWhereUniqueInput[]
+    update?: ProductPairingUpdateWithWhereUniqueWithoutPairedProductInput | ProductPairingUpdateWithWhereUniqueWithoutPairedProductInput[]
+    updateMany?: ProductPairingUpdateManyWithWhereWithoutPairedProductInput | ProductPairingUpdateManyWithWhereWithoutPairedProductInput[]
+    deleteMany?: ProductPairingScalarWhereInput | ProductPairingScalarWhereInput[]
   }
 
   export type ProductCreateNestedOneWithoutImagesInput = {
@@ -101425,6 +103317,48 @@ export namespace Prisma {
     upsert?: ProductOptionUpsertWithoutValuesInput
     connect?: ProductOptionWhereUniqueInput
     update?: XOR<XOR<ProductOptionUpdateToOneWithWhereWithoutValuesInput, ProductOptionUpdateWithoutValuesInput>, ProductOptionUncheckedUpdateWithoutValuesInput>
+  }
+
+  export type ShopCreateNestedOneWithoutProductPairingsInput = {
+    create?: XOR<ShopCreateWithoutProductPairingsInput, ShopUncheckedCreateWithoutProductPairingsInput>
+    connectOrCreate?: ShopCreateOrConnectWithoutProductPairingsInput
+    connect?: ShopWhereUniqueInput
+  }
+
+  export type ProductCreateNestedOneWithoutPairingsInput = {
+    create?: XOR<ProductCreateWithoutPairingsInput, ProductUncheckedCreateWithoutPairingsInput>
+    connectOrCreate?: ProductCreateOrConnectWithoutPairingsInput
+    connect?: ProductWhereUniqueInput
+  }
+
+  export type ProductCreateNestedOneWithoutPairedByInput = {
+    create?: XOR<ProductCreateWithoutPairedByInput, ProductUncheckedCreateWithoutPairedByInput>
+    connectOrCreate?: ProductCreateOrConnectWithoutPairedByInput
+    connect?: ProductWhereUniqueInput
+  }
+
+  export type ShopUpdateOneRequiredWithoutProductPairingsNestedInput = {
+    create?: XOR<ShopCreateWithoutProductPairingsInput, ShopUncheckedCreateWithoutProductPairingsInput>
+    connectOrCreate?: ShopCreateOrConnectWithoutProductPairingsInput
+    upsert?: ShopUpsertWithoutProductPairingsInput
+    connect?: ShopWhereUniqueInput
+    update?: XOR<XOR<ShopUpdateToOneWithWhereWithoutProductPairingsInput, ShopUpdateWithoutProductPairingsInput>, ShopUncheckedUpdateWithoutProductPairingsInput>
+  }
+
+  export type ProductUpdateOneRequiredWithoutPairingsNestedInput = {
+    create?: XOR<ProductCreateWithoutPairingsInput, ProductUncheckedCreateWithoutPairingsInput>
+    connectOrCreate?: ProductCreateOrConnectWithoutPairingsInput
+    upsert?: ProductUpsertWithoutPairingsInput
+    connect?: ProductWhereUniqueInput
+    update?: XOR<XOR<ProductUpdateToOneWithWhereWithoutPairingsInput, ProductUpdateWithoutPairingsInput>, ProductUncheckedUpdateWithoutPairingsInput>
+  }
+
+  export type ProductUpdateOneRequiredWithoutPairedByNestedInput = {
+    create?: XOR<ProductCreateWithoutPairedByInput, ProductUncheckedCreateWithoutPairedByInput>
+    connectOrCreate?: ProductCreateOrConnectWithoutPairedByInput
+    upsert?: ProductUpsertWithoutPairedByInput
+    connect?: ProductWhereUniqueInput
+    update?: XOR<XOR<ProductUpdateToOneWithWhereWithoutPairedByInput, ProductUpdateWithoutPairedByInput>, ProductUncheckedUpdateWithoutPairedByInput>
   }
 
   export type ShopCreateNestedOneWithoutCustomersInput = {
@@ -102383,6 +104317,12 @@ export namespace Prisma {
     connect?: CustomerProfileWhereUniqueInput
   }
 
+  export type UserCreateNestedOneWithoutPushSubscriptionsInput = {
+    create?: XOR<UserCreateWithoutPushSubscriptionsInput, UserUncheckedCreateWithoutPushSubscriptionsInput>
+    connectOrCreate?: UserCreateOrConnectWithoutPushSubscriptionsInput
+    connect?: UserWhereUniqueInput
+  }
+
   export type ShopUpdateOneRequiredWithoutPushSubscriptionsNestedInput = {
     create?: XOR<ShopCreateWithoutPushSubscriptionsInput, ShopUncheckedCreateWithoutPushSubscriptionsInput>
     connectOrCreate?: ShopCreateOrConnectWithoutPushSubscriptionsInput
@@ -102391,12 +104331,24 @@ export namespace Prisma {
     update?: XOR<XOR<ShopUpdateToOneWithWhereWithoutPushSubscriptionsInput, ShopUpdateWithoutPushSubscriptionsInput>, ShopUncheckedUpdateWithoutPushSubscriptionsInput>
   }
 
-  export type CustomerProfileUpdateOneRequiredWithoutPushSubscriptionsNestedInput = {
+  export type CustomerProfileUpdateOneWithoutPushSubscriptionsNestedInput = {
     create?: XOR<CustomerProfileCreateWithoutPushSubscriptionsInput, CustomerProfileUncheckedCreateWithoutPushSubscriptionsInput>
     connectOrCreate?: CustomerProfileCreateOrConnectWithoutPushSubscriptionsInput
     upsert?: CustomerProfileUpsertWithoutPushSubscriptionsInput
+    disconnect?: CustomerProfileWhereInput | boolean
+    delete?: CustomerProfileWhereInput | boolean
     connect?: CustomerProfileWhereUniqueInput
     update?: XOR<XOR<CustomerProfileUpdateToOneWithWhereWithoutPushSubscriptionsInput, CustomerProfileUpdateWithoutPushSubscriptionsInput>, CustomerProfileUncheckedUpdateWithoutPushSubscriptionsInput>
+  }
+
+  export type UserUpdateOneWithoutPushSubscriptionsNestedInput = {
+    create?: XOR<UserCreateWithoutPushSubscriptionsInput, UserUncheckedCreateWithoutPushSubscriptionsInput>
+    connectOrCreate?: UserCreateOrConnectWithoutPushSubscriptionsInput
+    upsert?: UserUpsertWithoutPushSubscriptionsInput
+    disconnect?: UserWhereInput | boolean
+    delete?: UserWhereInput | boolean
+    connect?: UserWhereUniqueInput
+    update?: XOR<XOR<UserUpdateToOneWithWhereWithoutPushSubscriptionsInput, UserUpdateWithoutPushSubscriptionsInput>, UserUncheckedUpdateWithoutPushSubscriptionsInput>
   }
 
   export type ShopCreateNestedOneWithoutBirthdayGreetingsInput = {
@@ -106089,6 +108041,7 @@ export namespace Prisma {
     servesMin?: number | null
     servesMax?: number | null
     preparationDays?: number
+    preparationHours?: number | null
     isFeatured?: boolean
     isTrending?: boolean
     isBestseller?: boolean
@@ -106104,6 +108057,8 @@ export namespace Prisma {
     options?: ProductOptionCreateNestedManyWithoutProductInput
     orderItems?: OrderItemCreateNestedManyWithoutProductInput
     recipes?: RecipeCreateNestedManyWithoutProductInput
+    pairings?: ProductPairingCreateNestedManyWithoutProductInput
+    pairedBy?: ProductPairingCreateNestedManyWithoutPairedProductInput
   }
 
   export type ProductUncheckedCreateWithoutShopInput = {
@@ -106117,6 +108072,7 @@ export namespace Prisma {
     servesMin?: number | null
     servesMax?: number | null
     preparationDays?: number
+    preparationHours?: number | null
     isFeatured?: boolean
     isTrending?: boolean
     isBestseller?: boolean
@@ -106131,6 +108087,8 @@ export namespace Prisma {
     options?: ProductOptionUncheckedCreateNestedManyWithoutProductInput
     orderItems?: OrderItemUncheckedCreateNestedManyWithoutProductInput
     recipes?: RecipeUncheckedCreateNestedManyWithoutProductInput
+    pairings?: ProductPairingUncheckedCreateNestedManyWithoutProductInput
+    pairedBy?: ProductPairingUncheckedCreateNestedManyWithoutPairedProductInput
   }
 
   export type ProductCreateOrConnectWithoutShopInput = {
@@ -106143,10 +108101,36 @@ export namespace Prisma {
     skipDuplicates?: boolean
   }
 
+  export type ProductPairingCreateWithoutShopInput = {
+    id?: string
+    position?: number
+    createdAt?: Date | string
+    product: ProductCreateNestedOneWithoutPairingsInput
+    pairedProduct: ProductCreateNestedOneWithoutPairedByInput
+  }
+
+  export type ProductPairingUncheckedCreateWithoutShopInput = {
+    id?: string
+    productId: string
+    pairedProductId: string
+    position?: number
+    createdAt?: Date | string
+  }
+
+  export type ProductPairingCreateOrConnectWithoutShopInput = {
+    where: ProductPairingWhereUniqueInput
+    create: XOR<ProductPairingCreateWithoutShopInput, ProductPairingUncheckedCreateWithoutShopInput>
+  }
+
+  export type ProductPairingCreateManyShopInputEnvelope = {
+    data: ProductPairingCreateManyShopInput | ProductPairingCreateManyShopInput[]
+    skipDuplicates?: boolean
+  }
+
   export type CustomerProfileCreateWithoutShopInput = {
     id?: string
     name: string
-    phone: string
+    phone?: string | null
     email?: string | null
     birthday?: Date | string | null
     referralCode?: string | null
@@ -106179,7 +108163,7 @@ export namespace Prisma {
     id?: string
     userId?: string | null
     name: string
-    phone: string
+    phone?: string | null
     email?: string | null
     birthday?: Date | string | null
     referralCode?: string | null
@@ -107571,12 +109555,14 @@ export namespace Prisma {
     updatedAt?: Date | string
     lastUsedAt?: Date | string | null
     failures?: number
-    customer: CustomerProfileCreateNestedOneWithoutPushSubscriptionsInput
+    customer?: CustomerProfileCreateNestedOneWithoutPushSubscriptionsInput
+    user?: UserCreateNestedOneWithoutPushSubscriptionsInput
   }
 
   export type PushSubscriptionUncheckedCreateWithoutShopInput = {
     id?: string
-    customerId: string
+    customerId?: string | null
+    userId?: string | null
     endpoint: string
     p256dh: string
     auth: string
@@ -107757,6 +109743,7 @@ export namespace Prisma {
     servesMin?: IntNullableFilter<"Product"> | number | null
     servesMax?: IntNullableFilter<"Product"> | number | null
     preparationDays?: IntFilter<"Product"> | number
+    preparationHours?: IntNullableFilter<"Product"> | number | null
     isFeatured?: BoolFilter<"Product"> | boolean
     isTrending?: BoolFilter<"Product"> | boolean
     isBestseller?: BoolFilter<"Product"> | boolean
@@ -107767,6 +109754,34 @@ export namespace Prisma {
     tags?: StringNullableListFilter<"Product">
     createdAt?: DateTimeFilter<"Product"> | Date | string
     updatedAt?: DateTimeFilter<"Product"> | Date | string
+  }
+
+  export type ProductPairingUpsertWithWhereUniqueWithoutShopInput = {
+    where: ProductPairingWhereUniqueInput
+    update: XOR<ProductPairingUpdateWithoutShopInput, ProductPairingUncheckedUpdateWithoutShopInput>
+    create: XOR<ProductPairingCreateWithoutShopInput, ProductPairingUncheckedCreateWithoutShopInput>
+  }
+
+  export type ProductPairingUpdateWithWhereUniqueWithoutShopInput = {
+    where: ProductPairingWhereUniqueInput
+    data: XOR<ProductPairingUpdateWithoutShopInput, ProductPairingUncheckedUpdateWithoutShopInput>
+  }
+
+  export type ProductPairingUpdateManyWithWhereWithoutShopInput = {
+    where: ProductPairingScalarWhereInput
+    data: XOR<ProductPairingUpdateManyMutationInput, ProductPairingUncheckedUpdateManyWithoutShopInput>
+  }
+
+  export type ProductPairingScalarWhereInput = {
+    AND?: ProductPairingScalarWhereInput | ProductPairingScalarWhereInput[]
+    OR?: ProductPairingScalarWhereInput[]
+    NOT?: ProductPairingScalarWhereInput | ProductPairingScalarWhereInput[]
+    id?: StringFilter<"ProductPairing"> | string
+    shopId?: StringFilter<"ProductPairing"> | string
+    productId?: StringFilter<"ProductPairing"> | string
+    pairedProductId?: StringFilter<"ProductPairing"> | string
+    position?: IntFilter<"ProductPairing"> | number
+    createdAt?: DateTimeFilter<"ProductPairing"> | Date | string
   }
 
   export type CustomerProfileUpsertWithWhereUniqueWithoutShopInput = {
@@ -107793,7 +109808,7 @@ export namespace Prisma {
     shopId?: StringFilter<"CustomerProfile"> | string
     userId?: StringNullableFilter<"CustomerProfile"> | string | null
     name?: StringFilter<"CustomerProfile"> | string
-    phone?: StringFilter<"CustomerProfile"> | string
+    phone?: StringNullableFilter<"CustomerProfile"> | string | null
     email?: StringNullableFilter<"CustomerProfile"> | string | null
     birthday?: DateTimeNullableFilter<"CustomerProfile"> | Date | string | null
     referralCode?: StringNullableFilter<"CustomerProfile"> | string | null
@@ -108949,7 +110964,8 @@ export namespace Prisma {
     NOT?: PushSubscriptionScalarWhereInput | PushSubscriptionScalarWhereInput[]
     id?: StringFilter<"PushSubscription"> | string
     shopId?: StringFilter<"PushSubscription"> | string
-    customerId?: StringFilter<"PushSubscription"> | string
+    customerId?: StringNullableFilter<"PushSubscription"> | string | null
+    userId?: StringNullableFilter<"PushSubscription"> | string | null
     endpoint?: StringFilter<"PushSubscription"> | string
     p256dh?: StringFilter<"PushSubscription"> | string
     auth?: StringFilter<"PushSubscription"> | string
@@ -109042,6 +111058,7 @@ export namespace Prisma {
     subscriptions?: SubscriptionCreateNestedManyWithoutShopInput
     categories?: CategoryCreateNestedManyWithoutShopInput
     products?: ProductCreateNestedManyWithoutShopInput
+    productPairings?: ProductPairingCreateNestedManyWithoutShopInput
     customers?: CustomerProfileCreateNestedManyWithoutShopInput
     pickupWindows?: PickupWindowCreateNestedManyWithoutShopInput
     pickupReservations?: PickupReservationCreateNestedManyWithoutShopInput
@@ -109127,6 +111144,7 @@ export namespace Prisma {
     subscriptions?: SubscriptionUncheckedCreateNestedManyWithoutShopInput
     categories?: CategoryUncheckedCreateNestedManyWithoutShopInput
     products?: ProductUncheckedCreateNestedManyWithoutShopInput
+    productPairings?: ProductPairingUncheckedCreateNestedManyWithoutShopInput
     customers?: CustomerProfileUncheckedCreateNestedManyWithoutShopInput
     pickupWindows?: PickupWindowUncheckedCreateNestedManyWithoutShopInput
     pickupReservations?: PickupReservationUncheckedCreateNestedManyWithoutShopInput
@@ -109228,6 +111246,7 @@ export namespace Prisma {
     subscriptions?: SubscriptionUpdateManyWithoutShopNestedInput
     categories?: CategoryUpdateManyWithoutShopNestedInput
     products?: ProductUpdateManyWithoutShopNestedInput
+    productPairings?: ProductPairingUpdateManyWithoutShopNestedInput
     customers?: CustomerProfileUpdateManyWithoutShopNestedInput
     pickupWindows?: PickupWindowUpdateManyWithoutShopNestedInput
     pickupReservations?: PickupReservationUpdateManyWithoutShopNestedInput
@@ -109313,6 +111332,7 @@ export namespace Prisma {
     subscriptions?: SubscriptionUncheckedUpdateManyWithoutShopNestedInput
     categories?: CategoryUncheckedUpdateManyWithoutShopNestedInput
     products?: ProductUncheckedUpdateManyWithoutShopNestedInput
+    productPairings?: ProductPairingUncheckedUpdateManyWithoutShopNestedInput
     customers?: CustomerProfileUncheckedUpdateManyWithoutShopNestedInput
     pickupWindows?: PickupWindowUncheckedUpdateManyWithoutShopNestedInput
     pickupReservations?: PickupReservationUncheckedUpdateManyWithoutShopNestedInput
@@ -109523,6 +111543,7 @@ export namespace Prisma {
     members?: ShopUserCreateNestedManyWithoutShopInput
     categories?: CategoryCreateNestedManyWithoutShopInput
     products?: ProductCreateNestedManyWithoutShopInput
+    productPairings?: ProductPairingCreateNestedManyWithoutShopInput
     customers?: CustomerProfileCreateNestedManyWithoutShopInput
     pickupWindows?: PickupWindowCreateNestedManyWithoutShopInput
     pickupReservations?: PickupReservationCreateNestedManyWithoutShopInput
@@ -109608,6 +111629,7 @@ export namespace Prisma {
     members?: ShopUserUncheckedCreateNestedManyWithoutShopInput
     categories?: CategoryUncheckedCreateNestedManyWithoutShopInput
     products?: ProductUncheckedCreateNestedManyWithoutShopInput
+    productPairings?: ProductPairingUncheckedCreateNestedManyWithoutShopInput
     customers?: CustomerProfileUncheckedCreateNestedManyWithoutShopInput
     pickupWindows?: PickupWindowUncheckedCreateNestedManyWithoutShopInput
     pickupReservations?: PickupReservationUncheckedCreateNestedManyWithoutShopInput
@@ -109804,6 +111826,7 @@ export namespace Prisma {
     members?: ShopUserUpdateManyWithoutShopNestedInput
     categories?: CategoryUpdateManyWithoutShopNestedInput
     products?: ProductUpdateManyWithoutShopNestedInput
+    productPairings?: ProductPairingUpdateManyWithoutShopNestedInput
     customers?: CustomerProfileUpdateManyWithoutShopNestedInput
     pickupWindows?: PickupWindowUpdateManyWithoutShopNestedInput
     pickupReservations?: PickupReservationUpdateManyWithoutShopNestedInput
@@ -109889,6 +111912,7 @@ export namespace Prisma {
     members?: ShopUserUncheckedUpdateManyWithoutShopNestedInput
     categories?: CategoryUncheckedUpdateManyWithoutShopNestedInput
     products?: ProductUncheckedUpdateManyWithoutShopNestedInput
+    productPairings?: ProductPairingUncheckedUpdateManyWithoutShopNestedInput
     customers?: CustomerProfileUncheckedUpdateManyWithoutShopNestedInput
     pickupWindows?: PickupWindowUncheckedUpdateManyWithoutShopNestedInput
     pickupReservations?: PickupReservationUncheckedUpdateManyWithoutShopNestedInput
@@ -110050,7 +112074,7 @@ export namespace Prisma {
   export type CustomerProfileCreateWithoutUserInput = {
     id?: string
     name: string
-    phone: string
+    phone?: string | null
     email?: string | null
     birthday?: Date | string | null
     referralCode?: string | null
@@ -110083,7 +112107,7 @@ export namespace Prisma {
     id?: string
     shopId: string
     name: string
-    phone: string
+    phone?: string | null
     email?: string | null
     birthday?: Date | string | null
     referralCode?: string | null
@@ -110545,6 +112569,44 @@ export namespace Prisma {
     skipDuplicates?: boolean
   }
 
+  export type PushSubscriptionCreateWithoutUserInput = {
+    id?: string
+    endpoint: string
+    p256dh: string
+    auth: string
+    userAgent?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    lastUsedAt?: Date | string | null
+    failures?: number
+    shop: ShopCreateNestedOneWithoutPushSubscriptionsInput
+    customer?: CustomerProfileCreateNestedOneWithoutPushSubscriptionsInput
+  }
+
+  export type PushSubscriptionUncheckedCreateWithoutUserInput = {
+    id?: string
+    shopId: string
+    customerId?: string | null
+    endpoint: string
+    p256dh: string
+    auth: string
+    userAgent?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    lastUsedAt?: Date | string | null
+    failures?: number
+  }
+
+  export type PushSubscriptionCreateOrConnectWithoutUserInput = {
+    where: PushSubscriptionWhereUniqueInput
+    create: XOR<PushSubscriptionCreateWithoutUserInput, PushSubscriptionUncheckedCreateWithoutUserInput>
+  }
+
+  export type PushSubscriptionCreateManyUserInputEnvelope = {
+    data: PushSubscriptionCreateManyUserInput | PushSubscriptionCreateManyUserInput[]
+    skipDuplicates?: boolean
+  }
+
   export type ShopUserUpsertWithWhereUniqueWithoutUserInput = {
     where: ShopUserWhereUniqueInput
     update: XOR<ShopUserUpdateWithoutUserInput, ShopUserUncheckedUpdateWithoutUserInput>
@@ -110879,6 +112941,22 @@ export namespace Prisma {
     data: XOR<NotificationUpdateManyMutationInput, NotificationUncheckedUpdateManyWithoutUserInput>
   }
 
+  export type PushSubscriptionUpsertWithWhereUniqueWithoutUserInput = {
+    where: PushSubscriptionWhereUniqueInput
+    update: XOR<PushSubscriptionUpdateWithoutUserInput, PushSubscriptionUncheckedUpdateWithoutUserInput>
+    create: XOR<PushSubscriptionCreateWithoutUserInput, PushSubscriptionUncheckedCreateWithoutUserInput>
+  }
+
+  export type PushSubscriptionUpdateWithWhereUniqueWithoutUserInput = {
+    where: PushSubscriptionWhereUniqueInput
+    data: XOR<PushSubscriptionUpdateWithoutUserInput, PushSubscriptionUncheckedUpdateWithoutUserInput>
+  }
+
+  export type PushSubscriptionUpdateManyWithWhereWithoutUserInput = {
+    where: PushSubscriptionScalarWhereInput
+    data: XOR<PushSubscriptionUpdateManyMutationInput, PushSubscriptionUncheckedUpdateManyWithoutUserInput>
+  }
+
   export type ShopCreateWithoutMembersInput = {
     id?: string
     slug: string
@@ -110927,6 +113005,7 @@ export namespace Prisma {
     subscriptions?: SubscriptionCreateNestedManyWithoutShopInput
     categories?: CategoryCreateNestedManyWithoutShopInput
     products?: ProductCreateNestedManyWithoutShopInput
+    productPairings?: ProductPairingCreateNestedManyWithoutShopInput
     customers?: CustomerProfileCreateNestedManyWithoutShopInput
     pickupWindows?: PickupWindowCreateNestedManyWithoutShopInput
     pickupReservations?: PickupReservationCreateNestedManyWithoutShopInput
@@ -111012,6 +113091,7 @@ export namespace Prisma {
     subscriptions?: SubscriptionUncheckedCreateNestedManyWithoutShopInput
     categories?: CategoryUncheckedCreateNestedManyWithoutShopInput
     products?: ProductUncheckedCreateNestedManyWithoutShopInput
+    productPairings?: ProductPairingUncheckedCreateNestedManyWithoutShopInput
     customers?: CustomerProfileUncheckedCreateNestedManyWithoutShopInput
     pickupWindows?: PickupWindowUncheckedCreateNestedManyWithoutShopInput
     pickupReservations?: PickupReservationUncheckedCreateNestedManyWithoutShopInput
@@ -111058,6 +113138,7 @@ export namespace Prisma {
     id?: string
     email: string
     phone?: string | null
+    firebaseUid?: string | null
     name: string
     passwordHash: string
     isPlatformAdmin?: boolean
@@ -111079,12 +113160,14 @@ export namespace Prisma {
     platformBackups?: PlatformBackupCreateNestedManyWithoutCreatedByInput
     auditLogs?: AuditLogCreateNestedManyWithoutActorInput
     notifications?: NotificationCreateNestedManyWithoutUserInput
+    pushSubscriptions?: PushSubscriptionCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutMembershipsInput = {
     id?: string
     email: string
     phone?: string | null
+    firebaseUid?: string | null
     name: string
     passwordHash: string
     isPlatformAdmin?: boolean
@@ -111106,6 +113189,7 @@ export namespace Prisma {
     platformBackups?: PlatformBackupUncheckedCreateNestedManyWithoutCreatedByInput
     auditLogs?: AuditLogUncheckedCreateNestedManyWithoutActorInput
     notifications?: NotificationUncheckedCreateNestedManyWithoutUserInput
+    pushSubscriptions?: PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutMembershipsInput = {
@@ -111172,6 +113256,7 @@ export namespace Prisma {
     subscriptions?: SubscriptionUpdateManyWithoutShopNestedInput
     categories?: CategoryUpdateManyWithoutShopNestedInput
     products?: ProductUpdateManyWithoutShopNestedInput
+    productPairings?: ProductPairingUpdateManyWithoutShopNestedInput
     customers?: CustomerProfileUpdateManyWithoutShopNestedInput
     pickupWindows?: PickupWindowUpdateManyWithoutShopNestedInput
     pickupReservations?: PickupReservationUpdateManyWithoutShopNestedInput
@@ -111257,6 +113342,7 @@ export namespace Prisma {
     subscriptions?: SubscriptionUncheckedUpdateManyWithoutShopNestedInput
     categories?: CategoryUncheckedUpdateManyWithoutShopNestedInput
     products?: ProductUncheckedUpdateManyWithoutShopNestedInput
+    productPairings?: ProductPairingUncheckedUpdateManyWithoutShopNestedInput
     customers?: CustomerProfileUncheckedUpdateManyWithoutShopNestedInput
     pickupWindows?: PickupWindowUncheckedUpdateManyWithoutShopNestedInput
     pickupReservations?: PickupReservationUncheckedUpdateManyWithoutShopNestedInput
@@ -111309,6 +113395,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     email?: StringFieldUpdateOperationsInput | string
     phone?: NullableStringFieldUpdateOperationsInput | string | null
+    firebaseUid?: NullableStringFieldUpdateOperationsInput | string | null
     name?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
     isPlatformAdmin?: BoolFieldUpdateOperationsInput | boolean
@@ -111330,12 +113417,14 @@ export namespace Prisma {
     platformBackups?: PlatformBackupUpdateManyWithoutCreatedByNestedInput
     auditLogs?: AuditLogUpdateManyWithoutActorNestedInput
     notifications?: NotificationUpdateManyWithoutUserNestedInput
+    pushSubscriptions?: PushSubscriptionUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutMembershipsInput = {
     id?: StringFieldUpdateOperationsInput | string
     email?: StringFieldUpdateOperationsInput | string
     phone?: NullableStringFieldUpdateOperationsInput | string | null
+    firebaseUid?: NullableStringFieldUpdateOperationsInput | string | null
     name?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
     isPlatformAdmin?: BoolFieldUpdateOperationsInput | boolean
@@ -111357,12 +113446,14 @@ export namespace Prisma {
     platformBackups?: PlatformBackupUncheckedUpdateManyWithoutCreatedByNestedInput
     auditLogs?: AuditLogUncheckedUpdateManyWithoutActorNestedInput
     notifications?: NotificationUncheckedUpdateManyWithoutUserNestedInput
+    pushSubscriptions?: PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type UserCreateWithoutRefreshTokensInput = {
     id?: string
     email: string
     phone?: string | null
+    firebaseUid?: string | null
     name: string
     passwordHash: string
     isPlatformAdmin?: boolean
@@ -111384,12 +113475,14 @@ export namespace Prisma {
     platformBackups?: PlatformBackupCreateNestedManyWithoutCreatedByInput
     auditLogs?: AuditLogCreateNestedManyWithoutActorInput
     notifications?: NotificationCreateNestedManyWithoutUserInput
+    pushSubscriptions?: PushSubscriptionCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutRefreshTokensInput = {
     id?: string
     email: string
     phone?: string | null
+    firebaseUid?: string | null
     name: string
     passwordHash: string
     isPlatformAdmin?: boolean
@@ -111411,6 +113504,7 @@ export namespace Prisma {
     platformBackups?: PlatformBackupUncheckedCreateNestedManyWithoutCreatedByInput
     auditLogs?: AuditLogUncheckedCreateNestedManyWithoutActorInput
     notifications?: NotificationUncheckedCreateNestedManyWithoutUserInput
+    pushSubscriptions?: PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutRefreshTokensInput = {
@@ -111433,6 +113527,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     email?: StringFieldUpdateOperationsInput | string
     phone?: NullableStringFieldUpdateOperationsInput | string | null
+    firebaseUid?: NullableStringFieldUpdateOperationsInput | string | null
     name?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
     isPlatformAdmin?: BoolFieldUpdateOperationsInput | boolean
@@ -111454,12 +113549,14 @@ export namespace Prisma {
     platformBackups?: PlatformBackupUpdateManyWithoutCreatedByNestedInput
     auditLogs?: AuditLogUpdateManyWithoutActorNestedInput
     notifications?: NotificationUpdateManyWithoutUserNestedInput
+    pushSubscriptions?: PushSubscriptionUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutRefreshTokensInput = {
     id?: StringFieldUpdateOperationsInput | string
     email?: StringFieldUpdateOperationsInput | string
     phone?: NullableStringFieldUpdateOperationsInput | string | null
+    firebaseUid?: NullableStringFieldUpdateOperationsInput | string | null
     name?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
     isPlatformAdmin?: BoolFieldUpdateOperationsInput | boolean
@@ -111481,6 +113578,7 @@ export namespace Prisma {
     platformBackups?: PlatformBackupUncheckedUpdateManyWithoutCreatedByNestedInput
     auditLogs?: AuditLogUncheckedUpdateManyWithoutActorNestedInput
     notifications?: NotificationUncheckedUpdateManyWithoutUserNestedInput
+    pushSubscriptions?: PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type ShopCreateWithoutCategoriesInput = {
@@ -111531,6 +113629,7 @@ export namespace Prisma {
     members?: ShopUserCreateNestedManyWithoutShopInput
     subscriptions?: SubscriptionCreateNestedManyWithoutShopInput
     products?: ProductCreateNestedManyWithoutShopInput
+    productPairings?: ProductPairingCreateNestedManyWithoutShopInput
     customers?: CustomerProfileCreateNestedManyWithoutShopInput
     pickupWindows?: PickupWindowCreateNestedManyWithoutShopInput
     pickupReservations?: PickupReservationCreateNestedManyWithoutShopInput
@@ -111616,6 +113715,7 @@ export namespace Prisma {
     members?: ShopUserUncheckedCreateNestedManyWithoutShopInput
     subscriptions?: SubscriptionUncheckedCreateNestedManyWithoutShopInput
     products?: ProductUncheckedCreateNestedManyWithoutShopInput
+    productPairings?: ProductPairingUncheckedCreateNestedManyWithoutShopInput
     customers?: CustomerProfileUncheckedCreateNestedManyWithoutShopInput
     pickupWindows?: PickupWindowUncheckedCreateNestedManyWithoutShopInput
     pickupReservations?: PickupReservationUncheckedCreateNestedManyWithoutShopInput
@@ -111668,6 +113768,7 @@ export namespace Prisma {
     servesMin?: number | null
     servesMax?: number | null
     preparationDays?: number
+    preparationHours?: number | null
     isFeatured?: boolean
     isTrending?: boolean
     isBestseller?: boolean
@@ -111683,6 +113784,8 @@ export namespace Prisma {
     options?: ProductOptionCreateNestedManyWithoutProductInput
     orderItems?: OrderItemCreateNestedManyWithoutProductInput
     recipes?: RecipeCreateNestedManyWithoutProductInput
+    pairings?: ProductPairingCreateNestedManyWithoutProductInput
+    pairedBy?: ProductPairingCreateNestedManyWithoutPairedProductInput
   }
 
   export type ProductUncheckedCreateWithoutCategoryInput = {
@@ -111696,6 +113799,7 @@ export namespace Prisma {
     servesMin?: number | null
     servesMax?: number | null
     preparationDays?: number
+    preparationHours?: number | null
     isFeatured?: boolean
     isTrending?: boolean
     isBestseller?: boolean
@@ -111710,6 +113814,8 @@ export namespace Prisma {
     options?: ProductOptionUncheckedCreateNestedManyWithoutProductInput
     orderItems?: OrderItemUncheckedCreateNestedManyWithoutProductInput
     recipes?: RecipeUncheckedCreateNestedManyWithoutProductInput
+    pairings?: ProductPairingUncheckedCreateNestedManyWithoutProductInput
+    pairedBy?: ProductPairingUncheckedCreateNestedManyWithoutPairedProductInput
   }
 
   export type ProductCreateOrConnectWithoutCategoryInput = {
@@ -111781,6 +113887,7 @@ export namespace Prisma {
     members?: ShopUserUpdateManyWithoutShopNestedInput
     subscriptions?: SubscriptionUpdateManyWithoutShopNestedInput
     products?: ProductUpdateManyWithoutShopNestedInput
+    productPairings?: ProductPairingUpdateManyWithoutShopNestedInput
     customers?: CustomerProfileUpdateManyWithoutShopNestedInput
     pickupWindows?: PickupWindowUpdateManyWithoutShopNestedInput
     pickupReservations?: PickupReservationUpdateManyWithoutShopNestedInput
@@ -111866,6 +113973,7 @@ export namespace Prisma {
     members?: ShopUserUncheckedUpdateManyWithoutShopNestedInput
     subscriptions?: SubscriptionUncheckedUpdateManyWithoutShopNestedInput
     products?: ProductUncheckedUpdateManyWithoutShopNestedInput
+    productPairings?: ProductPairingUncheckedUpdateManyWithoutShopNestedInput
     customers?: CustomerProfileUncheckedUpdateManyWithoutShopNestedInput
     pickupWindows?: PickupWindowUncheckedUpdateManyWithoutShopNestedInput
     pickupReservations?: PickupReservationUncheckedUpdateManyWithoutShopNestedInput
@@ -111967,6 +114075,7 @@ export namespace Prisma {
     members?: ShopUserCreateNestedManyWithoutShopInput
     subscriptions?: SubscriptionCreateNestedManyWithoutShopInput
     categories?: CategoryCreateNestedManyWithoutShopInput
+    productPairings?: ProductPairingCreateNestedManyWithoutShopInput
     customers?: CustomerProfileCreateNestedManyWithoutShopInput
     pickupWindows?: PickupWindowCreateNestedManyWithoutShopInput
     pickupReservations?: PickupReservationCreateNestedManyWithoutShopInput
@@ -112052,6 +114161,7 @@ export namespace Prisma {
     members?: ShopUserUncheckedCreateNestedManyWithoutShopInput
     subscriptions?: SubscriptionUncheckedCreateNestedManyWithoutShopInput
     categories?: CategoryUncheckedCreateNestedManyWithoutShopInput
+    productPairings?: ProductPairingUncheckedCreateNestedManyWithoutShopInput
     customers?: CustomerProfileUncheckedCreateNestedManyWithoutShopInput
     pickupWindows?: PickupWindowUncheckedCreateNestedManyWithoutShopInput
     pickupReservations?: PickupReservationUncheckedCreateNestedManyWithoutShopInput
@@ -112257,6 +114367,58 @@ export namespace Prisma {
     skipDuplicates?: boolean
   }
 
+  export type ProductPairingCreateWithoutProductInput = {
+    id?: string
+    position?: number
+    createdAt?: Date | string
+    shop: ShopCreateNestedOneWithoutProductPairingsInput
+    pairedProduct: ProductCreateNestedOneWithoutPairedByInput
+  }
+
+  export type ProductPairingUncheckedCreateWithoutProductInput = {
+    id?: string
+    shopId: string
+    pairedProductId: string
+    position?: number
+    createdAt?: Date | string
+  }
+
+  export type ProductPairingCreateOrConnectWithoutProductInput = {
+    where: ProductPairingWhereUniqueInput
+    create: XOR<ProductPairingCreateWithoutProductInput, ProductPairingUncheckedCreateWithoutProductInput>
+  }
+
+  export type ProductPairingCreateManyProductInputEnvelope = {
+    data: ProductPairingCreateManyProductInput | ProductPairingCreateManyProductInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type ProductPairingCreateWithoutPairedProductInput = {
+    id?: string
+    position?: number
+    createdAt?: Date | string
+    shop: ShopCreateNestedOneWithoutProductPairingsInput
+    product: ProductCreateNestedOneWithoutPairingsInput
+  }
+
+  export type ProductPairingUncheckedCreateWithoutPairedProductInput = {
+    id?: string
+    shopId: string
+    productId: string
+    position?: number
+    createdAt?: Date | string
+  }
+
+  export type ProductPairingCreateOrConnectWithoutPairedProductInput = {
+    where: ProductPairingWhereUniqueInput
+    create: XOR<ProductPairingCreateWithoutPairedProductInput, ProductPairingUncheckedCreateWithoutPairedProductInput>
+  }
+
+  export type ProductPairingCreateManyPairedProductInputEnvelope = {
+    data: ProductPairingCreateManyPairedProductInput | ProductPairingCreateManyPairedProductInput[]
+    skipDuplicates?: boolean
+  }
+
   export type ShopUpsertWithoutProductsInput = {
     update: XOR<ShopUpdateWithoutProductsInput, ShopUncheckedUpdateWithoutProductsInput>
     create: XOR<ShopCreateWithoutProductsInput, ShopUncheckedCreateWithoutProductsInput>
@@ -112316,6 +114478,7 @@ export namespace Prisma {
     members?: ShopUserUpdateManyWithoutShopNestedInput
     subscriptions?: SubscriptionUpdateManyWithoutShopNestedInput
     categories?: CategoryUpdateManyWithoutShopNestedInput
+    productPairings?: ProductPairingUpdateManyWithoutShopNestedInput
     customers?: CustomerProfileUpdateManyWithoutShopNestedInput
     pickupWindows?: PickupWindowUpdateManyWithoutShopNestedInput
     pickupReservations?: PickupReservationUpdateManyWithoutShopNestedInput
@@ -112401,6 +114564,7 @@ export namespace Prisma {
     members?: ShopUserUncheckedUpdateManyWithoutShopNestedInput
     subscriptions?: SubscriptionUncheckedUpdateManyWithoutShopNestedInput
     categories?: CategoryUncheckedUpdateManyWithoutShopNestedInput
+    productPairings?: ProductPairingUncheckedUpdateManyWithoutShopNestedInput
     customers?: CustomerProfileUncheckedUpdateManyWithoutShopNestedInput
     pickupWindows?: PickupWindowUncheckedUpdateManyWithoutShopNestedInput
     pickupReservations?: PickupReservationUncheckedUpdateManyWithoutShopNestedInput
@@ -112584,6 +114748,38 @@ export namespace Prisma {
     data: XOR<RecipeUpdateManyMutationInput, RecipeUncheckedUpdateManyWithoutProductInput>
   }
 
+  export type ProductPairingUpsertWithWhereUniqueWithoutProductInput = {
+    where: ProductPairingWhereUniqueInput
+    update: XOR<ProductPairingUpdateWithoutProductInput, ProductPairingUncheckedUpdateWithoutProductInput>
+    create: XOR<ProductPairingCreateWithoutProductInput, ProductPairingUncheckedCreateWithoutProductInput>
+  }
+
+  export type ProductPairingUpdateWithWhereUniqueWithoutProductInput = {
+    where: ProductPairingWhereUniqueInput
+    data: XOR<ProductPairingUpdateWithoutProductInput, ProductPairingUncheckedUpdateWithoutProductInput>
+  }
+
+  export type ProductPairingUpdateManyWithWhereWithoutProductInput = {
+    where: ProductPairingScalarWhereInput
+    data: XOR<ProductPairingUpdateManyMutationInput, ProductPairingUncheckedUpdateManyWithoutProductInput>
+  }
+
+  export type ProductPairingUpsertWithWhereUniqueWithoutPairedProductInput = {
+    where: ProductPairingWhereUniqueInput
+    update: XOR<ProductPairingUpdateWithoutPairedProductInput, ProductPairingUncheckedUpdateWithoutPairedProductInput>
+    create: XOR<ProductPairingCreateWithoutPairedProductInput, ProductPairingUncheckedCreateWithoutPairedProductInput>
+  }
+
+  export type ProductPairingUpdateWithWhereUniqueWithoutPairedProductInput = {
+    where: ProductPairingWhereUniqueInput
+    data: XOR<ProductPairingUpdateWithoutPairedProductInput, ProductPairingUncheckedUpdateWithoutPairedProductInput>
+  }
+
+  export type ProductPairingUpdateManyWithWhereWithoutPairedProductInput = {
+    where: ProductPairingScalarWhereInput
+    data: XOR<ProductPairingUpdateManyMutationInput, ProductPairingUncheckedUpdateManyWithoutPairedProductInput>
+  }
+
   export type ProductCreateWithoutImagesInput = {
     id?: string
     name: string
@@ -112594,6 +114790,7 @@ export namespace Prisma {
     servesMin?: number | null
     servesMax?: number | null
     preparationDays?: number
+    preparationHours?: number | null
     isFeatured?: boolean
     isTrending?: boolean
     isBestseller?: boolean
@@ -112609,6 +114806,8 @@ export namespace Prisma {
     options?: ProductOptionCreateNestedManyWithoutProductInput
     orderItems?: OrderItemCreateNestedManyWithoutProductInput
     recipes?: RecipeCreateNestedManyWithoutProductInput
+    pairings?: ProductPairingCreateNestedManyWithoutProductInput
+    pairedBy?: ProductPairingCreateNestedManyWithoutPairedProductInput
   }
 
   export type ProductUncheckedCreateWithoutImagesInput = {
@@ -112623,6 +114822,7 @@ export namespace Prisma {
     servesMin?: number | null
     servesMax?: number | null
     preparationDays?: number
+    preparationHours?: number | null
     isFeatured?: boolean
     isTrending?: boolean
     isBestseller?: boolean
@@ -112636,6 +114836,8 @@ export namespace Prisma {
     options?: ProductOptionUncheckedCreateNestedManyWithoutProductInput
     orderItems?: OrderItemUncheckedCreateNestedManyWithoutProductInput
     recipes?: RecipeUncheckedCreateNestedManyWithoutProductInput
+    pairings?: ProductPairingUncheckedCreateNestedManyWithoutProductInput
+    pairedBy?: ProductPairingUncheckedCreateNestedManyWithoutPairedProductInput
   }
 
   export type ProductCreateOrConnectWithoutImagesInput = {
@@ -112664,6 +114866,7 @@ export namespace Prisma {
     servesMin?: NullableIntFieldUpdateOperationsInput | number | null
     servesMax?: NullableIntFieldUpdateOperationsInput | number | null
     preparationDays?: IntFieldUpdateOperationsInput | number
+    preparationHours?: NullableIntFieldUpdateOperationsInput | number | null
     isFeatured?: BoolFieldUpdateOperationsInput | boolean
     isTrending?: BoolFieldUpdateOperationsInput | boolean
     isBestseller?: BoolFieldUpdateOperationsInput | boolean
@@ -112679,6 +114882,8 @@ export namespace Prisma {
     options?: ProductOptionUpdateManyWithoutProductNestedInput
     orderItems?: OrderItemUpdateManyWithoutProductNestedInput
     recipes?: RecipeUpdateManyWithoutProductNestedInput
+    pairings?: ProductPairingUpdateManyWithoutProductNestedInput
+    pairedBy?: ProductPairingUpdateManyWithoutPairedProductNestedInput
   }
 
   export type ProductUncheckedUpdateWithoutImagesInput = {
@@ -112693,6 +114898,7 @@ export namespace Prisma {
     servesMin?: NullableIntFieldUpdateOperationsInput | number | null
     servesMax?: NullableIntFieldUpdateOperationsInput | number | null
     preparationDays?: IntFieldUpdateOperationsInput | number
+    preparationHours?: NullableIntFieldUpdateOperationsInput | number | null
     isFeatured?: BoolFieldUpdateOperationsInput | boolean
     isTrending?: BoolFieldUpdateOperationsInput | boolean
     isBestseller?: BoolFieldUpdateOperationsInput | boolean
@@ -112706,6 +114912,8 @@ export namespace Prisma {
     options?: ProductOptionUncheckedUpdateManyWithoutProductNestedInput
     orderItems?: OrderItemUncheckedUpdateManyWithoutProductNestedInput
     recipes?: RecipeUncheckedUpdateManyWithoutProductNestedInput
+    pairings?: ProductPairingUncheckedUpdateManyWithoutProductNestedInput
+    pairedBy?: ProductPairingUncheckedUpdateManyWithoutPairedProductNestedInput
   }
 
   export type ProductCreateWithoutOptionsInput = {
@@ -112718,6 +114926,7 @@ export namespace Prisma {
     servesMin?: number | null
     servesMax?: number | null
     preparationDays?: number
+    preparationHours?: number | null
     isFeatured?: boolean
     isTrending?: boolean
     isBestseller?: boolean
@@ -112733,6 +114942,8 @@ export namespace Prisma {
     images?: ProductImageCreateNestedManyWithoutProductInput
     orderItems?: OrderItemCreateNestedManyWithoutProductInput
     recipes?: RecipeCreateNestedManyWithoutProductInput
+    pairings?: ProductPairingCreateNestedManyWithoutProductInput
+    pairedBy?: ProductPairingCreateNestedManyWithoutPairedProductInput
   }
 
   export type ProductUncheckedCreateWithoutOptionsInput = {
@@ -112747,6 +114958,7 @@ export namespace Prisma {
     servesMin?: number | null
     servesMax?: number | null
     preparationDays?: number
+    preparationHours?: number | null
     isFeatured?: boolean
     isTrending?: boolean
     isBestseller?: boolean
@@ -112760,6 +114972,8 @@ export namespace Prisma {
     images?: ProductImageUncheckedCreateNestedManyWithoutProductInput
     orderItems?: OrderItemUncheckedCreateNestedManyWithoutProductInput
     recipes?: RecipeUncheckedCreateNestedManyWithoutProductInput
+    pairings?: ProductPairingUncheckedCreateNestedManyWithoutProductInput
+    pairedBy?: ProductPairingUncheckedCreateNestedManyWithoutPairedProductInput
   }
 
   export type ProductCreateOrConnectWithoutOptionsInput = {
@@ -112818,6 +115032,7 @@ export namespace Prisma {
     servesMin?: NullableIntFieldUpdateOperationsInput | number | null
     servesMax?: NullableIntFieldUpdateOperationsInput | number | null
     preparationDays?: IntFieldUpdateOperationsInput | number
+    preparationHours?: NullableIntFieldUpdateOperationsInput | number | null
     isFeatured?: BoolFieldUpdateOperationsInput | boolean
     isTrending?: BoolFieldUpdateOperationsInput | boolean
     isBestseller?: BoolFieldUpdateOperationsInput | boolean
@@ -112833,6 +115048,8 @@ export namespace Prisma {
     images?: ProductImageUpdateManyWithoutProductNestedInput
     orderItems?: OrderItemUpdateManyWithoutProductNestedInput
     recipes?: RecipeUpdateManyWithoutProductNestedInput
+    pairings?: ProductPairingUpdateManyWithoutProductNestedInput
+    pairedBy?: ProductPairingUpdateManyWithoutPairedProductNestedInput
   }
 
   export type ProductUncheckedUpdateWithoutOptionsInput = {
@@ -112847,6 +115064,7 @@ export namespace Prisma {
     servesMin?: NullableIntFieldUpdateOperationsInput | number | null
     servesMax?: NullableIntFieldUpdateOperationsInput | number | null
     preparationDays?: IntFieldUpdateOperationsInput | number
+    preparationHours?: NullableIntFieldUpdateOperationsInput | number | null
     isFeatured?: BoolFieldUpdateOperationsInput | boolean
     isTrending?: BoolFieldUpdateOperationsInput | boolean
     isBestseller?: BoolFieldUpdateOperationsInput | boolean
@@ -112860,6 +115078,8 @@ export namespace Prisma {
     images?: ProductImageUncheckedUpdateManyWithoutProductNestedInput
     orderItems?: OrderItemUncheckedUpdateManyWithoutProductNestedInput
     recipes?: RecipeUncheckedUpdateManyWithoutProductNestedInput
+    pairings?: ProductPairingUncheckedUpdateManyWithoutProductNestedInput
+    pairedBy?: ProductPairingUncheckedUpdateManyWithoutPairedProductNestedInput
   }
 
   export type ProductOptionValueUpsertWithWhereUniqueWithoutOptionInput = {
@@ -112956,6 +115176,638 @@ export namespace Prisma {
     position?: IntFieldUpdateOperationsInput | number
   }
 
+  export type ShopCreateWithoutProductPairingsInput = {
+    id?: string
+    slug: string
+    name: string
+    legalName?: string | null
+    status?: $Enums.ShopStatus
+    currency?: string
+    timezone?: string
+    phone?: string | null
+    email?: string | null
+    logoUrl?: string | null
+    bannerUrl?: string | null
+    description?: string | null
+    whatsapp?: string | null
+    address?: string | null
+    mapsUrl?: string | null
+    pickupLocation?: string | null
+    pickupInstructions?: string | null
+    socialLinks?: JsonNullValueInput | InputJsonValue
+    checkoutMode?: $Enums.ShopCheckoutMode
+    minimumOrderPaise?: number
+    workingDays?: ShopCreateworkingDaysInput | number[]
+    openingMinute?: number
+    closingMinute?: number
+    cancellationHours?: number
+    cancellationPolicy?: string | null
+    customCakeRequestsEnabled?: boolean
+    subdomain?: string | null
+    customDomain?: string | null
+    customDomainVerifiedAt?: Date | string | null
+    upiId?: string | null
+    upiName?: string | null
+    advancePercent?: number
+    commissionBps?: number | null
+    minAdvancePaise?: number
+    allowFullPayment?: boolean
+    paymentProofRequired?: boolean
+    preparationLeadDays?: number
+    maxAdvanceDays?: number
+    pickupHoldMinutes?: number
+    pickupDailyCapacity?: number | null
+    deliveryDailyCapacity?: number | null
+    settings?: JsonNullValueInput | InputJsonValue
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    members?: ShopUserCreateNestedManyWithoutShopInput
+    subscriptions?: SubscriptionCreateNestedManyWithoutShopInput
+    categories?: CategoryCreateNestedManyWithoutShopInput
+    products?: ProductCreateNestedManyWithoutShopInput
+    customers?: CustomerProfileCreateNestedManyWithoutShopInput
+    pickupWindows?: PickupWindowCreateNestedManyWithoutShopInput
+    pickupReservations?: PickupReservationCreateNestedManyWithoutShopInput
+    deliveryReservations?: DeliveryReservationCreateNestedManyWithoutShopInput
+    rescheduleRequests?: OrderRescheduleRequestCreateNestedManyWithoutShopInput
+    pickupSlotOverrides?: PickupSlotOverrideCreateNestedManyWithoutShopInput
+    deliveryZones?: DeliveryZoneCreateNestedManyWithoutShopInput
+    orders?: OrderCreateNestedManyWithoutShopInput
+    coupons?: CouponCreateNestedManyWithoutShopInput
+    birthdayGreetings?: BirthdayGreetingCreateNestedManyWithoutShopInput
+    customRequests?: CustomCakeRequestCreateNestedManyWithoutShopInput
+    ledgerEntries?: PaymentLedgerEntryCreateNestedManyWithoutShopInput
+    suppliers?: SupplierCreateNestedManyWithoutShopInput
+    ingredients?: IngredientCreateNestedManyWithoutShopInput
+    stockBatches?: StockBatchCreateNestedManyWithoutShopInput
+    stockMovements?: StockMovementCreateNestedManyWithoutShopInput
+    recipes?: RecipeCreateNestedManyWithoutShopInput
+    expenseCategories?: ExpenseCategoryCreateNestedManyWithoutShopInput
+    expenses?: ExpenseCreateNestedManyWithoutShopInput
+    customerConsents?: CustomerConsentCreateNestedManyWithoutShopInput
+    customerAddresses?: CustomerAddressCreateNestedManyWithoutShopInput
+    loyaltyAccounts?: LoyaltyAccountCreateNestedManyWithoutShopInput
+    loyaltyTransactions?: LoyaltyTransactionCreateNestedManyWithoutShopInput
+    referrals?: ReferralCreateNestedManyWithoutShopInput
+    deletionRequests?: CustomerDeletionRequestCreateNestedManyWithoutShopInput
+    invoices?: SubscriptionInvoiceCreateNestedManyWithoutShopInput
+    commissionEntries?: CommissionEntryCreateNestedManyWithoutShopInput
+    settlements?: SettlementCreateNestedManyWithoutShopInput
+    auditLogs?: AuditLogCreateNestedManyWithoutShopInput
+    passwordResetTokens?: PasswordResetTokenCreateNestedManyWithoutShopInput
+    holidays?: ShopHolidayCreateNestedManyWithoutShopInput
+    notifications?: NotificationCreateNestedManyWithoutShopInput
+    notificationPreferences?: NotificationPreferenceCreateNestedManyWithoutShopInput
+    pushSubscriptions?: PushSubscriptionCreateNestedManyWithoutShopInput
+    contactMessages?: ContactMessageCreateNestedManyWithoutShopInput
+  }
+
+  export type ShopUncheckedCreateWithoutProductPairingsInput = {
+    id?: string
+    slug: string
+    name: string
+    legalName?: string | null
+    status?: $Enums.ShopStatus
+    currency?: string
+    timezone?: string
+    phone?: string | null
+    email?: string | null
+    logoUrl?: string | null
+    bannerUrl?: string | null
+    description?: string | null
+    whatsapp?: string | null
+    address?: string | null
+    mapsUrl?: string | null
+    pickupLocation?: string | null
+    pickupInstructions?: string | null
+    socialLinks?: JsonNullValueInput | InputJsonValue
+    checkoutMode?: $Enums.ShopCheckoutMode
+    minimumOrderPaise?: number
+    workingDays?: ShopCreateworkingDaysInput | number[]
+    openingMinute?: number
+    closingMinute?: number
+    cancellationHours?: number
+    cancellationPolicy?: string | null
+    customCakeRequestsEnabled?: boolean
+    subdomain?: string | null
+    customDomain?: string | null
+    customDomainVerifiedAt?: Date | string | null
+    upiId?: string | null
+    upiName?: string | null
+    advancePercent?: number
+    commissionBps?: number | null
+    minAdvancePaise?: number
+    allowFullPayment?: boolean
+    paymentProofRequired?: boolean
+    preparationLeadDays?: number
+    maxAdvanceDays?: number
+    pickupHoldMinutes?: number
+    pickupDailyCapacity?: number | null
+    deliveryDailyCapacity?: number | null
+    settings?: JsonNullValueInput | InputJsonValue
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    members?: ShopUserUncheckedCreateNestedManyWithoutShopInput
+    subscriptions?: SubscriptionUncheckedCreateNestedManyWithoutShopInput
+    categories?: CategoryUncheckedCreateNestedManyWithoutShopInput
+    products?: ProductUncheckedCreateNestedManyWithoutShopInput
+    customers?: CustomerProfileUncheckedCreateNestedManyWithoutShopInput
+    pickupWindows?: PickupWindowUncheckedCreateNestedManyWithoutShopInput
+    pickupReservations?: PickupReservationUncheckedCreateNestedManyWithoutShopInput
+    deliveryReservations?: DeliveryReservationUncheckedCreateNestedManyWithoutShopInput
+    rescheduleRequests?: OrderRescheduleRequestUncheckedCreateNestedManyWithoutShopInput
+    pickupSlotOverrides?: PickupSlotOverrideUncheckedCreateNestedManyWithoutShopInput
+    deliveryZones?: DeliveryZoneUncheckedCreateNestedManyWithoutShopInput
+    orders?: OrderUncheckedCreateNestedManyWithoutShopInput
+    coupons?: CouponUncheckedCreateNestedManyWithoutShopInput
+    birthdayGreetings?: BirthdayGreetingUncheckedCreateNestedManyWithoutShopInput
+    customRequests?: CustomCakeRequestUncheckedCreateNestedManyWithoutShopInput
+    ledgerEntries?: PaymentLedgerEntryUncheckedCreateNestedManyWithoutShopInput
+    suppliers?: SupplierUncheckedCreateNestedManyWithoutShopInput
+    ingredients?: IngredientUncheckedCreateNestedManyWithoutShopInput
+    stockBatches?: StockBatchUncheckedCreateNestedManyWithoutShopInput
+    stockMovements?: StockMovementUncheckedCreateNestedManyWithoutShopInput
+    recipes?: RecipeUncheckedCreateNestedManyWithoutShopInput
+    expenseCategories?: ExpenseCategoryUncheckedCreateNestedManyWithoutShopInput
+    expenses?: ExpenseUncheckedCreateNestedManyWithoutShopInput
+    customerConsents?: CustomerConsentUncheckedCreateNestedManyWithoutShopInput
+    customerAddresses?: CustomerAddressUncheckedCreateNestedManyWithoutShopInput
+    loyaltyAccounts?: LoyaltyAccountUncheckedCreateNestedManyWithoutShopInput
+    loyaltyTransactions?: LoyaltyTransactionUncheckedCreateNestedManyWithoutShopInput
+    referrals?: ReferralUncheckedCreateNestedManyWithoutShopInput
+    deletionRequests?: CustomerDeletionRequestUncheckedCreateNestedManyWithoutShopInput
+    invoices?: SubscriptionInvoiceUncheckedCreateNestedManyWithoutShopInput
+    commissionEntries?: CommissionEntryUncheckedCreateNestedManyWithoutShopInput
+    settlements?: SettlementUncheckedCreateNestedManyWithoutShopInput
+    auditLogs?: AuditLogUncheckedCreateNestedManyWithoutShopInput
+    passwordResetTokens?: PasswordResetTokenUncheckedCreateNestedManyWithoutShopInput
+    holidays?: ShopHolidayUncheckedCreateNestedManyWithoutShopInput
+    notifications?: NotificationUncheckedCreateNestedManyWithoutShopInput
+    notificationPreferences?: NotificationPreferenceUncheckedCreateNestedManyWithoutShopInput
+    pushSubscriptions?: PushSubscriptionUncheckedCreateNestedManyWithoutShopInput
+    contactMessages?: ContactMessageUncheckedCreateNestedManyWithoutShopInput
+  }
+
+  export type ShopCreateOrConnectWithoutProductPairingsInput = {
+    where: ShopWhereUniqueInput
+    create: XOR<ShopCreateWithoutProductPairingsInput, ShopUncheckedCreateWithoutProductPairingsInput>
+  }
+
+  export type ProductCreateWithoutPairingsInput = {
+    id?: string
+    name: string
+    slug: string
+    description?: string | null
+    status?: $Enums.ProductStatus
+    basePricePaise: number
+    servesMin?: number | null
+    servesMax?: number | null
+    preparationDays?: number
+    preparationHours?: number | null
+    isFeatured?: boolean
+    isTrending?: boolean
+    isBestseller?: boolean
+    isNewArrival?: boolean
+    isAvailable?: boolean
+    availableFrom?: Date | string | null
+    availableUntil?: Date | string | null
+    tags?: ProductCreatetagsInput | string[]
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    shop: ShopCreateNestedOneWithoutProductsInput
+    category?: CategoryCreateNestedOneWithoutProductsInput
+    images?: ProductImageCreateNestedManyWithoutProductInput
+    options?: ProductOptionCreateNestedManyWithoutProductInput
+    orderItems?: OrderItemCreateNestedManyWithoutProductInput
+    recipes?: RecipeCreateNestedManyWithoutProductInput
+    pairedBy?: ProductPairingCreateNestedManyWithoutPairedProductInput
+  }
+
+  export type ProductUncheckedCreateWithoutPairingsInput = {
+    id?: string
+    shopId: string
+    categoryId?: string | null
+    name: string
+    slug: string
+    description?: string | null
+    status?: $Enums.ProductStatus
+    basePricePaise: number
+    servesMin?: number | null
+    servesMax?: number | null
+    preparationDays?: number
+    preparationHours?: number | null
+    isFeatured?: boolean
+    isTrending?: boolean
+    isBestseller?: boolean
+    isNewArrival?: boolean
+    isAvailable?: boolean
+    availableFrom?: Date | string | null
+    availableUntil?: Date | string | null
+    tags?: ProductCreatetagsInput | string[]
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    images?: ProductImageUncheckedCreateNestedManyWithoutProductInput
+    options?: ProductOptionUncheckedCreateNestedManyWithoutProductInput
+    orderItems?: OrderItemUncheckedCreateNestedManyWithoutProductInput
+    recipes?: RecipeUncheckedCreateNestedManyWithoutProductInput
+    pairedBy?: ProductPairingUncheckedCreateNestedManyWithoutPairedProductInput
+  }
+
+  export type ProductCreateOrConnectWithoutPairingsInput = {
+    where: ProductWhereUniqueInput
+    create: XOR<ProductCreateWithoutPairingsInput, ProductUncheckedCreateWithoutPairingsInput>
+  }
+
+  export type ProductCreateWithoutPairedByInput = {
+    id?: string
+    name: string
+    slug: string
+    description?: string | null
+    status?: $Enums.ProductStatus
+    basePricePaise: number
+    servesMin?: number | null
+    servesMax?: number | null
+    preparationDays?: number
+    preparationHours?: number | null
+    isFeatured?: boolean
+    isTrending?: boolean
+    isBestseller?: boolean
+    isNewArrival?: boolean
+    isAvailable?: boolean
+    availableFrom?: Date | string | null
+    availableUntil?: Date | string | null
+    tags?: ProductCreatetagsInput | string[]
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    shop: ShopCreateNestedOneWithoutProductsInput
+    category?: CategoryCreateNestedOneWithoutProductsInput
+    images?: ProductImageCreateNestedManyWithoutProductInput
+    options?: ProductOptionCreateNestedManyWithoutProductInput
+    orderItems?: OrderItemCreateNestedManyWithoutProductInput
+    recipes?: RecipeCreateNestedManyWithoutProductInput
+    pairings?: ProductPairingCreateNestedManyWithoutProductInput
+  }
+
+  export type ProductUncheckedCreateWithoutPairedByInput = {
+    id?: string
+    shopId: string
+    categoryId?: string | null
+    name: string
+    slug: string
+    description?: string | null
+    status?: $Enums.ProductStatus
+    basePricePaise: number
+    servesMin?: number | null
+    servesMax?: number | null
+    preparationDays?: number
+    preparationHours?: number | null
+    isFeatured?: boolean
+    isTrending?: boolean
+    isBestseller?: boolean
+    isNewArrival?: boolean
+    isAvailable?: boolean
+    availableFrom?: Date | string | null
+    availableUntil?: Date | string | null
+    tags?: ProductCreatetagsInput | string[]
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    images?: ProductImageUncheckedCreateNestedManyWithoutProductInput
+    options?: ProductOptionUncheckedCreateNestedManyWithoutProductInput
+    orderItems?: OrderItemUncheckedCreateNestedManyWithoutProductInput
+    recipes?: RecipeUncheckedCreateNestedManyWithoutProductInput
+    pairings?: ProductPairingUncheckedCreateNestedManyWithoutProductInput
+  }
+
+  export type ProductCreateOrConnectWithoutPairedByInput = {
+    where: ProductWhereUniqueInput
+    create: XOR<ProductCreateWithoutPairedByInput, ProductUncheckedCreateWithoutPairedByInput>
+  }
+
+  export type ShopUpsertWithoutProductPairingsInput = {
+    update: XOR<ShopUpdateWithoutProductPairingsInput, ShopUncheckedUpdateWithoutProductPairingsInput>
+    create: XOR<ShopCreateWithoutProductPairingsInput, ShopUncheckedCreateWithoutProductPairingsInput>
+    where?: ShopWhereInput
+  }
+
+  export type ShopUpdateToOneWithWhereWithoutProductPairingsInput = {
+    where?: ShopWhereInput
+    data: XOR<ShopUpdateWithoutProductPairingsInput, ShopUncheckedUpdateWithoutProductPairingsInput>
+  }
+
+  export type ShopUpdateWithoutProductPairingsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    slug?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    legalName?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: EnumShopStatusFieldUpdateOperationsInput | $Enums.ShopStatus
+    currency?: StringFieldUpdateOperationsInput | string
+    timezone?: StringFieldUpdateOperationsInput | string
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    logoUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    bannerUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    whatsapp?: NullableStringFieldUpdateOperationsInput | string | null
+    address?: NullableStringFieldUpdateOperationsInput | string | null
+    mapsUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    pickupLocation?: NullableStringFieldUpdateOperationsInput | string | null
+    pickupInstructions?: NullableStringFieldUpdateOperationsInput | string | null
+    socialLinks?: JsonNullValueInput | InputJsonValue
+    checkoutMode?: EnumShopCheckoutModeFieldUpdateOperationsInput | $Enums.ShopCheckoutMode
+    minimumOrderPaise?: IntFieldUpdateOperationsInput | number
+    workingDays?: ShopUpdateworkingDaysInput | number[]
+    openingMinute?: IntFieldUpdateOperationsInput | number
+    closingMinute?: IntFieldUpdateOperationsInput | number
+    cancellationHours?: IntFieldUpdateOperationsInput | number
+    cancellationPolicy?: NullableStringFieldUpdateOperationsInput | string | null
+    customCakeRequestsEnabled?: BoolFieldUpdateOperationsInput | boolean
+    subdomain?: NullableStringFieldUpdateOperationsInput | string | null
+    customDomain?: NullableStringFieldUpdateOperationsInput | string | null
+    customDomainVerifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    upiId?: NullableStringFieldUpdateOperationsInput | string | null
+    upiName?: NullableStringFieldUpdateOperationsInput | string | null
+    advancePercent?: IntFieldUpdateOperationsInput | number
+    commissionBps?: NullableIntFieldUpdateOperationsInput | number | null
+    minAdvancePaise?: IntFieldUpdateOperationsInput | number
+    allowFullPayment?: BoolFieldUpdateOperationsInput | boolean
+    paymentProofRequired?: BoolFieldUpdateOperationsInput | boolean
+    preparationLeadDays?: IntFieldUpdateOperationsInput | number
+    maxAdvanceDays?: IntFieldUpdateOperationsInput | number
+    pickupHoldMinutes?: IntFieldUpdateOperationsInput | number
+    pickupDailyCapacity?: NullableIntFieldUpdateOperationsInput | number | null
+    deliveryDailyCapacity?: NullableIntFieldUpdateOperationsInput | number | null
+    settings?: JsonNullValueInput | InputJsonValue
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    members?: ShopUserUpdateManyWithoutShopNestedInput
+    subscriptions?: SubscriptionUpdateManyWithoutShopNestedInput
+    categories?: CategoryUpdateManyWithoutShopNestedInput
+    products?: ProductUpdateManyWithoutShopNestedInput
+    customers?: CustomerProfileUpdateManyWithoutShopNestedInput
+    pickupWindows?: PickupWindowUpdateManyWithoutShopNestedInput
+    pickupReservations?: PickupReservationUpdateManyWithoutShopNestedInput
+    deliveryReservations?: DeliveryReservationUpdateManyWithoutShopNestedInput
+    rescheduleRequests?: OrderRescheduleRequestUpdateManyWithoutShopNestedInput
+    pickupSlotOverrides?: PickupSlotOverrideUpdateManyWithoutShopNestedInput
+    deliveryZones?: DeliveryZoneUpdateManyWithoutShopNestedInput
+    orders?: OrderUpdateManyWithoutShopNestedInput
+    coupons?: CouponUpdateManyWithoutShopNestedInput
+    birthdayGreetings?: BirthdayGreetingUpdateManyWithoutShopNestedInput
+    customRequests?: CustomCakeRequestUpdateManyWithoutShopNestedInput
+    ledgerEntries?: PaymentLedgerEntryUpdateManyWithoutShopNestedInput
+    suppliers?: SupplierUpdateManyWithoutShopNestedInput
+    ingredients?: IngredientUpdateManyWithoutShopNestedInput
+    stockBatches?: StockBatchUpdateManyWithoutShopNestedInput
+    stockMovements?: StockMovementUpdateManyWithoutShopNestedInput
+    recipes?: RecipeUpdateManyWithoutShopNestedInput
+    expenseCategories?: ExpenseCategoryUpdateManyWithoutShopNestedInput
+    expenses?: ExpenseUpdateManyWithoutShopNestedInput
+    customerConsents?: CustomerConsentUpdateManyWithoutShopNestedInput
+    customerAddresses?: CustomerAddressUpdateManyWithoutShopNestedInput
+    loyaltyAccounts?: LoyaltyAccountUpdateManyWithoutShopNestedInput
+    loyaltyTransactions?: LoyaltyTransactionUpdateManyWithoutShopNestedInput
+    referrals?: ReferralUpdateManyWithoutShopNestedInput
+    deletionRequests?: CustomerDeletionRequestUpdateManyWithoutShopNestedInput
+    invoices?: SubscriptionInvoiceUpdateManyWithoutShopNestedInput
+    commissionEntries?: CommissionEntryUpdateManyWithoutShopNestedInput
+    settlements?: SettlementUpdateManyWithoutShopNestedInput
+    auditLogs?: AuditLogUpdateManyWithoutShopNestedInput
+    passwordResetTokens?: PasswordResetTokenUpdateManyWithoutShopNestedInput
+    holidays?: ShopHolidayUpdateManyWithoutShopNestedInput
+    notifications?: NotificationUpdateManyWithoutShopNestedInput
+    notificationPreferences?: NotificationPreferenceUpdateManyWithoutShopNestedInput
+    pushSubscriptions?: PushSubscriptionUpdateManyWithoutShopNestedInput
+    contactMessages?: ContactMessageUpdateManyWithoutShopNestedInput
+  }
+
+  export type ShopUncheckedUpdateWithoutProductPairingsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    slug?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    legalName?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: EnumShopStatusFieldUpdateOperationsInput | $Enums.ShopStatus
+    currency?: StringFieldUpdateOperationsInput | string
+    timezone?: StringFieldUpdateOperationsInput | string
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    logoUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    bannerUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    whatsapp?: NullableStringFieldUpdateOperationsInput | string | null
+    address?: NullableStringFieldUpdateOperationsInput | string | null
+    mapsUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    pickupLocation?: NullableStringFieldUpdateOperationsInput | string | null
+    pickupInstructions?: NullableStringFieldUpdateOperationsInput | string | null
+    socialLinks?: JsonNullValueInput | InputJsonValue
+    checkoutMode?: EnumShopCheckoutModeFieldUpdateOperationsInput | $Enums.ShopCheckoutMode
+    minimumOrderPaise?: IntFieldUpdateOperationsInput | number
+    workingDays?: ShopUpdateworkingDaysInput | number[]
+    openingMinute?: IntFieldUpdateOperationsInput | number
+    closingMinute?: IntFieldUpdateOperationsInput | number
+    cancellationHours?: IntFieldUpdateOperationsInput | number
+    cancellationPolicy?: NullableStringFieldUpdateOperationsInput | string | null
+    customCakeRequestsEnabled?: BoolFieldUpdateOperationsInput | boolean
+    subdomain?: NullableStringFieldUpdateOperationsInput | string | null
+    customDomain?: NullableStringFieldUpdateOperationsInput | string | null
+    customDomainVerifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    upiId?: NullableStringFieldUpdateOperationsInput | string | null
+    upiName?: NullableStringFieldUpdateOperationsInput | string | null
+    advancePercent?: IntFieldUpdateOperationsInput | number
+    commissionBps?: NullableIntFieldUpdateOperationsInput | number | null
+    minAdvancePaise?: IntFieldUpdateOperationsInput | number
+    allowFullPayment?: BoolFieldUpdateOperationsInput | boolean
+    paymentProofRequired?: BoolFieldUpdateOperationsInput | boolean
+    preparationLeadDays?: IntFieldUpdateOperationsInput | number
+    maxAdvanceDays?: IntFieldUpdateOperationsInput | number
+    pickupHoldMinutes?: IntFieldUpdateOperationsInput | number
+    pickupDailyCapacity?: NullableIntFieldUpdateOperationsInput | number | null
+    deliveryDailyCapacity?: NullableIntFieldUpdateOperationsInput | number | null
+    settings?: JsonNullValueInput | InputJsonValue
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    members?: ShopUserUncheckedUpdateManyWithoutShopNestedInput
+    subscriptions?: SubscriptionUncheckedUpdateManyWithoutShopNestedInput
+    categories?: CategoryUncheckedUpdateManyWithoutShopNestedInput
+    products?: ProductUncheckedUpdateManyWithoutShopNestedInput
+    customers?: CustomerProfileUncheckedUpdateManyWithoutShopNestedInput
+    pickupWindows?: PickupWindowUncheckedUpdateManyWithoutShopNestedInput
+    pickupReservations?: PickupReservationUncheckedUpdateManyWithoutShopNestedInput
+    deliveryReservations?: DeliveryReservationUncheckedUpdateManyWithoutShopNestedInput
+    rescheduleRequests?: OrderRescheduleRequestUncheckedUpdateManyWithoutShopNestedInput
+    pickupSlotOverrides?: PickupSlotOverrideUncheckedUpdateManyWithoutShopNestedInput
+    deliveryZones?: DeliveryZoneUncheckedUpdateManyWithoutShopNestedInput
+    orders?: OrderUncheckedUpdateManyWithoutShopNestedInput
+    coupons?: CouponUncheckedUpdateManyWithoutShopNestedInput
+    birthdayGreetings?: BirthdayGreetingUncheckedUpdateManyWithoutShopNestedInput
+    customRequests?: CustomCakeRequestUncheckedUpdateManyWithoutShopNestedInput
+    ledgerEntries?: PaymentLedgerEntryUncheckedUpdateManyWithoutShopNestedInput
+    suppliers?: SupplierUncheckedUpdateManyWithoutShopNestedInput
+    ingredients?: IngredientUncheckedUpdateManyWithoutShopNestedInput
+    stockBatches?: StockBatchUncheckedUpdateManyWithoutShopNestedInput
+    stockMovements?: StockMovementUncheckedUpdateManyWithoutShopNestedInput
+    recipes?: RecipeUncheckedUpdateManyWithoutShopNestedInput
+    expenseCategories?: ExpenseCategoryUncheckedUpdateManyWithoutShopNestedInput
+    expenses?: ExpenseUncheckedUpdateManyWithoutShopNestedInput
+    customerConsents?: CustomerConsentUncheckedUpdateManyWithoutShopNestedInput
+    customerAddresses?: CustomerAddressUncheckedUpdateManyWithoutShopNestedInput
+    loyaltyAccounts?: LoyaltyAccountUncheckedUpdateManyWithoutShopNestedInput
+    loyaltyTransactions?: LoyaltyTransactionUncheckedUpdateManyWithoutShopNestedInput
+    referrals?: ReferralUncheckedUpdateManyWithoutShopNestedInput
+    deletionRequests?: CustomerDeletionRequestUncheckedUpdateManyWithoutShopNestedInput
+    invoices?: SubscriptionInvoiceUncheckedUpdateManyWithoutShopNestedInput
+    commissionEntries?: CommissionEntryUncheckedUpdateManyWithoutShopNestedInput
+    settlements?: SettlementUncheckedUpdateManyWithoutShopNestedInput
+    auditLogs?: AuditLogUncheckedUpdateManyWithoutShopNestedInput
+    passwordResetTokens?: PasswordResetTokenUncheckedUpdateManyWithoutShopNestedInput
+    holidays?: ShopHolidayUncheckedUpdateManyWithoutShopNestedInput
+    notifications?: NotificationUncheckedUpdateManyWithoutShopNestedInput
+    notificationPreferences?: NotificationPreferenceUncheckedUpdateManyWithoutShopNestedInput
+    pushSubscriptions?: PushSubscriptionUncheckedUpdateManyWithoutShopNestedInput
+    contactMessages?: ContactMessageUncheckedUpdateManyWithoutShopNestedInput
+  }
+
+  export type ProductUpsertWithoutPairingsInput = {
+    update: XOR<ProductUpdateWithoutPairingsInput, ProductUncheckedUpdateWithoutPairingsInput>
+    create: XOR<ProductCreateWithoutPairingsInput, ProductUncheckedCreateWithoutPairingsInput>
+    where?: ProductWhereInput
+  }
+
+  export type ProductUpdateToOneWithWhereWithoutPairingsInput = {
+    where?: ProductWhereInput
+    data: XOR<ProductUpdateWithoutPairingsInput, ProductUncheckedUpdateWithoutPairingsInput>
+  }
+
+  export type ProductUpdateWithoutPairingsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    slug?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: EnumProductStatusFieldUpdateOperationsInput | $Enums.ProductStatus
+    basePricePaise?: IntFieldUpdateOperationsInput | number
+    servesMin?: NullableIntFieldUpdateOperationsInput | number | null
+    servesMax?: NullableIntFieldUpdateOperationsInput | number | null
+    preparationDays?: IntFieldUpdateOperationsInput | number
+    preparationHours?: NullableIntFieldUpdateOperationsInput | number | null
+    isFeatured?: BoolFieldUpdateOperationsInput | boolean
+    isTrending?: BoolFieldUpdateOperationsInput | boolean
+    isBestseller?: BoolFieldUpdateOperationsInput | boolean
+    isNewArrival?: BoolFieldUpdateOperationsInput | boolean
+    isAvailable?: BoolFieldUpdateOperationsInput | boolean
+    availableFrom?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    availableUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    tags?: ProductUpdatetagsInput | string[]
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    shop?: ShopUpdateOneRequiredWithoutProductsNestedInput
+    category?: CategoryUpdateOneWithoutProductsNestedInput
+    images?: ProductImageUpdateManyWithoutProductNestedInput
+    options?: ProductOptionUpdateManyWithoutProductNestedInput
+    orderItems?: OrderItemUpdateManyWithoutProductNestedInput
+    recipes?: RecipeUpdateManyWithoutProductNestedInput
+    pairedBy?: ProductPairingUpdateManyWithoutPairedProductNestedInput
+  }
+
+  export type ProductUncheckedUpdateWithoutPairingsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    shopId?: StringFieldUpdateOperationsInput | string
+    categoryId?: NullableStringFieldUpdateOperationsInput | string | null
+    name?: StringFieldUpdateOperationsInput | string
+    slug?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: EnumProductStatusFieldUpdateOperationsInput | $Enums.ProductStatus
+    basePricePaise?: IntFieldUpdateOperationsInput | number
+    servesMin?: NullableIntFieldUpdateOperationsInput | number | null
+    servesMax?: NullableIntFieldUpdateOperationsInput | number | null
+    preparationDays?: IntFieldUpdateOperationsInput | number
+    preparationHours?: NullableIntFieldUpdateOperationsInput | number | null
+    isFeatured?: BoolFieldUpdateOperationsInput | boolean
+    isTrending?: BoolFieldUpdateOperationsInput | boolean
+    isBestseller?: BoolFieldUpdateOperationsInput | boolean
+    isNewArrival?: BoolFieldUpdateOperationsInput | boolean
+    isAvailable?: BoolFieldUpdateOperationsInput | boolean
+    availableFrom?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    availableUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    tags?: ProductUpdatetagsInput | string[]
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    images?: ProductImageUncheckedUpdateManyWithoutProductNestedInput
+    options?: ProductOptionUncheckedUpdateManyWithoutProductNestedInput
+    orderItems?: OrderItemUncheckedUpdateManyWithoutProductNestedInput
+    recipes?: RecipeUncheckedUpdateManyWithoutProductNestedInput
+    pairedBy?: ProductPairingUncheckedUpdateManyWithoutPairedProductNestedInput
+  }
+
+  export type ProductUpsertWithoutPairedByInput = {
+    update: XOR<ProductUpdateWithoutPairedByInput, ProductUncheckedUpdateWithoutPairedByInput>
+    create: XOR<ProductCreateWithoutPairedByInput, ProductUncheckedCreateWithoutPairedByInput>
+    where?: ProductWhereInput
+  }
+
+  export type ProductUpdateToOneWithWhereWithoutPairedByInput = {
+    where?: ProductWhereInput
+    data: XOR<ProductUpdateWithoutPairedByInput, ProductUncheckedUpdateWithoutPairedByInput>
+  }
+
+  export type ProductUpdateWithoutPairedByInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    slug?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: EnumProductStatusFieldUpdateOperationsInput | $Enums.ProductStatus
+    basePricePaise?: IntFieldUpdateOperationsInput | number
+    servesMin?: NullableIntFieldUpdateOperationsInput | number | null
+    servesMax?: NullableIntFieldUpdateOperationsInput | number | null
+    preparationDays?: IntFieldUpdateOperationsInput | number
+    preparationHours?: NullableIntFieldUpdateOperationsInput | number | null
+    isFeatured?: BoolFieldUpdateOperationsInput | boolean
+    isTrending?: BoolFieldUpdateOperationsInput | boolean
+    isBestseller?: BoolFieldUpdateOperationsInput | boolean
+    isNewArrival?: BoolFieldUpdateOperationsInput | boolean
+    isAvailable?: BoolFieldUpdateOperationsInput | boolean
+    availableFrom?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    availableUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    tags?: ProductUpdatetagsInput | string[]
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    shop?: ShopUpdateOneRequiredWithoutProductsNestedInput
+    category?: CategoryUpdateOneWithoutProductsNestedInput
+    images?: ProductImageUpdateManyWithoutProductNestedInput
+    options?: ProductOptionUpdateManyWithoutProductNestedInput
+    orderItems?: OrderItemUpdateManyWithoutProductNestedInput
+    recipes?: RecipeUpdateManyWithoutProductNestedInput
+    pairings?: ProductPairingUpdateManyWithoutProductNestedInput
+  }
+
+  export type ProductUncheckedUpdateWithoutPairedByInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    shopId?: StringFieldUpdateOperationsInput | string
+    categoryId?: NullableStringFieldUpdateOperationsInput | string | null
+    name?: StringFieldUpdateOperationsInput | string
+    slug?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: EnumProductStatusFieldUpdateOperationsInput | $Enums.ProductStatus
+    basePricePaise?: IntFieldUpdateOperationsInput | number
+    servesMin?: NullableIntFieldUpdateOperationsInput | number | null
+    servesMax?: NullableIntFieldUpdateOperationsInput | number | null
+    preparationDays?: IntFieldUpdateOperationsInput | number
+    preparationHours?: NullableIntFieldUpdateOperationsInput | number | null
+    isFeatured?: BoolFieldUpdateOperationsInput | boolean
+    isTrending?: BoolFieldUpdateOperationsInput | boolean
+    isBestseller?: BoolFieldUpdateOperationsInput | boolean
+    isNewArrival?: BoolFieldUpdateOperationsInput | boolean
+    isAvailable?: BoolFieldUpdateOperationsInput | boolean
+    availableFrom?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    availableUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    tags?: ProductUpdatetagsInput | string[]
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    images?: ProductImageUncheckedUpdateManyWithoutProductNestedInput
+    options?: ProductOptionUncheckedUpdateManyWithoutProductNestedInput
+    orderItems?: OrderItemUncheckedUpdateManyWithoutProductNestedInput
+    recipes?: RecipeUncheckedUpdateManyWithoutProductNestedInput
+    pairings?: ProductPairingUncheckedUpdateManyWithoutProductNestedInput
+  }
+
   export type ShopCreateWithoutCustomersInput = {
     id?: string
     slug: string
@@ -113005,6 +115857,7 @@ export namespace Prisma {
     subscriptions?: SubscriptionCreateNestedManyWithoutShopInput
     categories?: CategoryCreateNestedManyWithoutShopInput
     products?: ProductCreateNestedManyWithoutShopInput
+    productPairings?: ProductPairingCreateNestedManyWithoutShopInput
     pickupWindows?: PickupWindowCreateNestedManyWithoutShopInput
     pickupReservations?: PickupReservationCreateNestedManyWithoutShopInput
     deliveryReservations?: DeliveryReservationCreateNestedManyWithoutShopInput
@@ -113090,6 +115943,7 @@ export namespace Prisma {
     subscriptions?: SubscriptionUncheckedCreateNestedManyWithoutShopInput
     categories?: CategoryUncheckedCreateNestedManyWithoutShopInput
     products?: ProductUncheckedCreateNestedManyWithoutShopInput
+    productPairings?: ProductPairingUncheckedCreateNestedManyWithoutShopInput
     pickupWindows?: PickupWindowUncheckedCreateNestedManyWithoutShopInput
     pickupReservations?: PickupReservationUncheckedCreateNestedManyWithoutShopInput
     deliveryReservations?: DeliveryReservationUncheckedCreateNestedManyWithoutShopInput
@@ -113135,6 +115989,7 @@ export namespace Prisma {
     id?: string
     email: string
     phone?: string | null
+    firebaseUid?: string | null
     name: string
     passwordHash: string
     isPlatformAdmin?: boolean
@@ -113156,12 +116011,14 @@ export namespace Prisma {
     platformBackups?: PlatformBackupCreateNestedManyWithoutCreatedByInput
     auditLogs?: AuditLogCreateNestedManyWithoutActorInput
     notifications?: NotificationCreateNestedManyWithoutUserInput
+    pushSubscriptions?: PushSubscriptionCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutCustomerProfilesInput = {
     id?: string
     email: string
     phone?: string | null
+    firebaseUid?: string | null
     name: string
     passwordHash: string
     isPlatformAdmin?: boolean
@@ -113183,6 +116040,7 @@ export namespace Prisma {
     platformBackups?: PlatformBackupUncheckedCreateNestedManyWithoutCreatedByInput
     auditLogs?: AuditLogUncheckedCreateNestedManyWithoutActorInput
     notifications?: NotificationUncheckedCreateNestedManyWithoutUserInput
+    pushSubscriptions?: PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutCustomerProfilesInput = {
@@ -113193,7 +116051,7 @@ export namespace Prisma {
   export type CustomerProfileCreateWithoutReferredInput = {
     id?: string
     name: string
-    phone: string
+    phone?: string | null
     email?: string | null
     birthday?: Date | string | null
     referralCode?: string | null
@@ -113227,7 +116085,7 @@ export namespace Prisma {
     shopId: string
     userId?: string | null
     name: string
-    phone: string
+    phone?: string | null
     email?: string | null
     birthday?: Date | string | null
     referralCode?: string | null
@@ -113262,7 +116120,7 @@ export namespace Prisma {
   export type CustomerProfileCreateWithoutReferredByInput = {
     id?: string
     name: string
-    phone: string
+    phone?: string | null
     email?: string | null
     birthday?: Date | string | null
     referralCode?: string | null
@@ -113296,7 +116154,7 @@ export namespace Prisma {
     shopId: string
     userId?: string | null
     name: string
-    phone: string
+    phone?: string | null
     email?: string | null
     birthday?: Date | string | null
     referralCode?: string | null
@@ -113905,11 +116763,13 @@ export namespace Prisma {
     lastUsedAt?: Date | string | null
     failures?: number
     shop: ShopCreateNestedOneWithoutPushSubscriptionsInput
+    user?: UserCreateNestedOneWithoutPushSubscriptionsInput
   }
 
   export type PushSubscriptionUncheckedCreateWithoutCustomerInput = {
     id?: string
     shopId: string
+    userId?: string | null
     endpoint: string
     p256dh: string
     auth: string
@@ -113990,6 +116850,7 @@ export namespace Prisma {
     subscriptions?: SubscriptionUpdateManyWithoutShopNestedInput
     categories?: CategoryUpdateManyWithoutShopNestedInput
     products?: ProductUpdateManyWithoutShopNestedInput
+    productPairings?: ProductPairingUpdateManyWithoutShopNestedInput
     pickupWindows?: PickupWindowUpdateManyWithoutShopNestedInput
     pickupReservations?: PickupReservationUpdateManyWithoutShopNestedInput
     deliveryReservations?: DeliveryReservationUpdateManyWithoutShopNestedInput
@@ -114075,6 +116936,7 @@ export namespace Prisma {
     subscriptions?: SubscriptionUncheckedUpdateManyWithoutShopNestedInput
     categories?: CategoryUncheckedUpdateManyWithoutShopNestedInput
     products?: ProductUncheckedUpdateManyWithoutShopNestedInput
+    productPairings?: ProductPairingUncheckedUpdateManyWithoutShopNestedInput
     pickupWindows?: PickupWindowUncheckedUpdateManyWithoutShopNestedInput
     pickupReservations?: PickupReservationUncheckedUpdateManyWithoutShopNestedInput
     deliveryReservations?: DeliveryReservationUncheckedUpdateManyWithoutShopNestedInput
@@ -114126,6 +116988,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     email?: StringFieldUpdateOperationsInput | string
     phone?: NullableStringFieldUpdateOperationsInput | string | null
+    firebaseUid?: NullableStringFieldUpdateOperationsInput | string | null
     name?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
     isPlatformAdmin?: BoolFieldUpdateOperationsInput | boolean
@@ -114147,12 +117010,14 @@ export namespace Prisma {
     platformBackups?: PlatformBackupUpdateManyWithoutCreatedByNestedInput
     auditLogs?: AuditLogUpdateManyWithoutActorNestedInput
     notifications?: NotificationUpdateManyWithoutUserNestedInput
+    pushSubscriptions?: PushSubscriptionUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutCustomerProfilesInput = {
     id?: StringFieldUpdateOperationsInput | string
     email?: StringFieldUpdateOperationsInput | string
     phone?: NullableStringFieldUpdateOperationsInput | string | null
+    firebaseUid?: NullableStringFieldUpdateOperationsInput | string | null
     name?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
     isPlatformAdmin?: BoolFieldUpdateOperationsInput | boolean
@@ -114174,6 +117039,7 @@ export namespace Prisma {
     platformBackups?: PlatformBackupUncheckedUpdateManyWithoutCreatedByNestedInput
     auditLogs?: AuditLogUncheckedUpdateManyWithoutActorNestedInput
     notifications?: NotificationUncheckedUpdateManyWithoutUserNestedInput
+    pushSubscriptions?: PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type CustomerProfileUpsertWithoutReferredInput = {
@@ -114190,7 +117056,7 @@ export namespace Prisma {
   export type CustomerProfileUpdateWithoutReferredInput = {
     id?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
-    phone?: StringFieldUpdateOperationsInput | string
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
     email?: NullableStringFieldUpdateOperationsInput | string | null
     birthday?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     referralCode?: NullableStringFieldUpdateOperationsInput | string | null
@@ -114224,7 +117090,7 @@ export namespace Prisma {
     shopId?: StringFieldUpdateOperationsInput | string
     userId?: NullableStringFieldUpdateOperationsInput | string | null
     name?: StringFieldUpdateOperationsInput | string
-    phone?: StringFieldUpdateOperationsInput | string
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
     email?: NullableStringFieldUpdateOperationsInput | string | null
     birthday?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     referralCode?: NullableStringFieldUpdateOperationsInput | string | null
@@ -114585,6 +117451,7 @@ export namespace Prisma {
     subscriptions?: SubscriptionCreateNestedManyWithoutShopInput
     categories?: CategoryCreateNestedManyWithoutShopInput
     products?: ProductCreateNestedManyWithoutShopInput
+    productPairings?: ProductPairingCreateNestedManyWithoutShopInput
     customers?: CustomerProfileCreateNestedManyWithoutShopInput
     pickupWindows?: PickupWindowCreateNestedManyWithoutShopInput
     pickupReservations?: PickupReservationCreateNestedManyWithoutShopInput
@@ -114670,6 +117537,7 @@ export namespace Prisma {
     subscriptions?: SubscriptionUncheckedCreateNestedManyWithoutShopInput
     categories?: CategoryUncheckedCreateNestedManyWithoutShopInput
     products?: ProductUncheckedCreateNestedManyWithoutShopInput
+    productPairings?: ProductPairingUncheckedCreateNestedManyWithoutShopInput
     customers?: CustomerProfileUncheckedCreateNestedManyWithoutShopInput
     pickupWindows?: PickupWindowUncheckedCreateNestedManyWithoutShopInput
     pickupReservations?: PickupReservationUncheckedCreateNestedManyWithoutShopInput
@@ -114714,7 +117582,7 @@ export namespace Prisma {
   export type CustomerProfileCreateWithoutConsentsInput = {
     id?: string
     name: string
-    phone: string
+    phone?: string | null
     email?: string | null
     birthday?: Date | string | null
     referralCode?: string | null
@@ -114748,7 +117616,7 @@ export namespace Prisma {
     shopId: string
     userId?: string | null
     name: string
-    phone: string
+    phone?: string | null
     email?: string | null
     birthday?: Date | string | null
     referralCode?: string | null
@@ -114840,6 +117708,7 @@ export namespace Prisma {
     subscriptions?: SubscriptionUpdateManyWithoutShopNestedInput
     categories?: CategoryUpdateManyWithoutShopNestedInput
     products?: ProductUpdateManyWithoutShopNestedInput
+    productPairings?: ProductPairingUpdateManyWithoutShopNestedInput
     customers?: CustomerProfileUpdateManyWithoutShopNestedInput
     pickupWindows?: PickupWindowUpdateManyWithoutShopNestedInput
     pickupReservations?: PickupReservationUpdateManyWithoutShopNestedInput
@@ -114925,6 +117794,7 @@ export namespace Prisma {
     subscriptions?: SubscriptionUncheckedUpdateManyWithoutShopNestedInput
     categories?: CategoryUncheckedUpdateManyWithoutShopNestedInput
     products?: ProductUncheckedUpdateManyWithoutShopNestedInput
+    productPairings?: ProductPairingUncheckedUpdateManyWithoutShopNestedInput
     customers?: CustomerProfileUncheckedUpdateManyWithoutShopNestedInput
     pickupWindows?: PickupWindowUncheckedUpdateManyWithoutShopNestedInput
     pickupReservations?: PickupReservationUncheckedUpdateManyWithoutShopNestedInput
@@ -114975,7 +117845,7 @@ export namespace Prisma {
   export type CustomerProfileUpdateWithoutConsentsInput = {
     id?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
-    phone?: StringFieldUpdateOperationsInput | string
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
     email?: NullableStringFieldUpdateOperationsInput | string | null
     birthday?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     referralCode?: NullableStringFieldUpdateOperationsInput | string | null
@@ -115009,7 +117879,7 @@ export namespace Prisma {
     shopId?: StringFieldUpdateOperationsInput | string
     userId?: NullableStringFieldUpdateOperationsInput | string | null
     name?: StringFieldUpdateOperationsInput | string
-    phone?: StringFieldUpdateOperationsInput | string
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
     email?: NullableStringFieldUpdateOperationsInput | string | null
     birthday?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     referralCode?: NullableStringFieldUpdateOperationsInput | string | null
@@ -115085,6 +117955,7 @@ export namespace Prisma {
     subscriptions?: SubscriptionCreateNestedManyWithoutShopInput
     categories?: CategoryCreateNestedManyWithoutShopInput
     products?: ProductCreateNestedManyWithoutShopInput
+    productPairings?: ProductPairingCreateNestedManyWithoutShopInput
     customers?: CustomerProfileCreateNestedManyWithoutShopInput
     pickupWindows?: PickupWindowCreateNestedManyWithoutShopInput
     pickupReservations?: PickupReservationCreateNestedManyWithoutShopInput
@@ -115170,6 +118041,7 @@ export namespace Prisma {
     subscriptions?: SubscriptionUncheckedCreateNestedManyWithoutShopInput
     categories?: CategoryUncheckedCreateNestedManyWithoutShopInput
     products?: ProductUncheckedCreateNestedManyWithoutShopInput
+    productPairings?: ProductPairingUncheckedCreateNestedManyWithoutShopInput
     customers?: CustomerProfileUncheckedCreateNestedManyWithoutShopInput
     pickupWindows?: PickupWindowUncheckedCreateNestedManyWithoutShopInput
     pickupReservations?: PickupReservationUncheckedCreateNestedManyWithoutShopInput
@@ -115214,7 +118086,7 @@ export namespace Prisma {
   export type CustomerProfileCreateWithoutAddressesInput = {
     id?: string
     name: string
-    phone: string
+    phone?: string | null
     email?: string | null
     birthday?: Date | string | null
     referralCode?: string | null
@@ -115248,7 +118120,7 @@ export namespace Prisma {
     shopId: string
     userId?: string | null
     name: string
-    phone: string
+    phone?: string | null
     email?: string | null
     birthday?: Date | string | null
     referralCode?: string | null
@@ -115340,6 +118212,7 @@ export namespace Prisma {
     subscriptions?: SubscriptionUpdateManyWithoutShopNestedInput
     categories?: CategoryUpdateManyWithoutShopNestedInput
     products?: ProductUpdateManyWithoutShopNestedInput
+    productPairings?: ProductPairingUpdateManyWithoutShopNestedInput
     customers?: CustomerProfileUpdateManyWithoutShopNestedInput
     pickupWindows?: PickupWindowUpdateManyWithoutShopNestedInput
     pickupReservations?: PickupReservationUpdateManyWithoutShopNestedInput
@@ -115425,6 +118298,7 @@ export namespace Prisma {
     subscriptions?: SubscriptionUncheckedUpdateManyWithoutShopNestedInput
     categories?: CategoryUncheckedUpdateManyWithoutShopNestedInput
     products?: ProductUncheckedUpdateManyWithoutShopNestedInput
+    productPairings?: ProductPairingUncheckedUpdateManyWithoutShopNestedInput
     customers?: CustomerProfileUncheckedUpdateManyWithoutShopNestedInput
     pickupWindows?: PickupWindowUncheckedUpdateManyWithoutShopNestedInput
     pickupReservations?: PickupReservationUncheckedUpdateManyWithoutShopNestedInput
@@ -115475,7 +118349,7 @@ export namespace Prisma {
   export type CustomerProfileUpdateWithoutAddressesInput = {
     id?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
-    phone?: StringFieldUpdateOperationsInput | string
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
     email?: NullableStringFieldUpdateOperationsInput | string | null
     birthday?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     referralCode?: NullableStringFieldUpdateOperationsInput | string | null
@@ -115509,7 +118383,7 @@ export namespace Prisma {
     shopId?: StringFieldUpdateOperationsInput | string
     userId?: NullableStringFieldUpdateOperationsInput | string | null
     name?: StringFieldUpdateOperationsInput | string
-    phone?: StringFieldUpdateOperationsInput | string
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
     email?: NullableStringFieldUpdateOperationsInput | string | null
     birthday?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     referralCode?: NullableStringFieldUpdateOperationsInput | string | null
@@ -115585,6 +118459,7 @@ export namespace Prisma {
     subscriptions?: SubscriptionCreateNestedManyWithoutShopInput
     categories?: CategoryCreateNestedManyWithoutShopInput
     products?: ProductCreateNestedManyWithoutShopInput
+    productPairings?: ProductPairingCreateNestedManyWithoutShopInput
     customers?: CustomerProfileCreateNestedManyWithoutShopInput
     pickupWindows?: PickupWindowCreateNestedManyWithoutShopInput
     pickupReservations?: PickupReservationCreateNestedManyWithoutShopInput
@@ -115670,6 +118545,7 @@ export namespace Prisma {
     subscriptions?: SubscriptionUncheckedCreateNestedManyWithoutShopInput
     categories?: CategoryUncheckedCreateNestedManyWithoutShopInput
     products?: ProductUncheckedCreateNestedManyWithoutShopInput
+    productPairings?: ProductPairingUncheckedCreateNestedManyWithoutShopInput
     customers?: CustomerProfileUncheckedCreateNestedManyWithoutShopInput
     pickupWindows?: PickupWindowUncheckedCreateNestedManyWithoutShopInput
     pickupReservations?: PickupReservationUncheckedCreateNestedManyWithoutShopInput
@@ -115714,7 +118590,7 @@ export namespace Prisma {
   export type CustomerProfileCreateWithoutLoyaltyAccountInput = {
     id?: string
     name: string
-    phone: string
+    phone?: string | null
     email?: string | null
     birthday?: Date | string | null
     referralCode?: string | null
@@ -115748,7 +118624,7 @@ export namespace Prisma {
     shopId: string
     userId?: string | null
     name: string
-    phone: string
+    phone?: string | null
     email?: string | null
     birthday?: Date | string | null
     referralCode?: string | null
@@ -115878,6 +118754,7 @@ export namespace Prisma {
     subscriptions?: SubscriptionUpdateManyWithoutShopNestedInput
     categories?: CategoryUpdateManyWithoutShopNestedInput
     products?: ProductUpdateManyWithoutShopNestedInput
+    productPairings?: ProductPairingUpdateManyWithoutShopNestedInput
     customers?: CustomerProfileUpdateManyWithoutShopNestedInput
     pickupWindows?: PickupWindowUpdateManyWithoutShopNestedInput
     pickupReservations?: PickupReservationUpdateManyWithoutShopNestedInput
@@ -115963,6 +118840,7 @@ export namespace Prisma {
     subscriptions?: SubscriptionUncheckedUpdateManyWithoutShopNestedInput
     categories?: CategoryUncheckedUpdateManyWithoutShopNestedInput
     products?: ProductUncheckedUpdateManyWithoutShopNestedInput
+    productPairings?: ProductPairingUncheckedUpdateManyWithoutShopNestedInput
     customers?: CustomerProfileUncheckedUpdateManyWithoutShopNestedInput
     pickupWindows?: PickupWindowUncheckedUpdateManyWithoutShopNestedInput
     pickupReservations?: PickupReservationUncheckedUpdateManyWithoutShopNestedInput
@@ -116013,7 +118891,7 @@ export namespace Prisma {
   export type CustomerProfileUpdateWithoutLoyaltyAccountInput = {
     id?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
-    phone?: StringFieldUpdateOperationsInput | string
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
     email?: NullableStringFieldUpdateOperationsInput | string | null
     birthday?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     referralCode?: NullableStringFieldUpdateOperationsInput | string | null
@@ -116047,7 +118925,7 @@ export namespace Prisma {
     shopId?: StringFieldUpdateOperationsInput | string
     userId?: NullableStringFieldUpdateOperationsInput | string | null
     name?: StringFieldUpdateOperationsInput | string
-    phone?: StringFieldUpdateOperationsInput | string
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
     email?: NullableStringFieldUpdateOperationsInput | string | null
     birthday?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     referralCode?: NullableStringFieldUpdateOperationsInput | string | null
@@ -116139,6 +119017,7 @@ export namespace Prisma {
     subscriptions?: SubscriptionCreateNestedManyWithoutShopInput
     categories?: CategoryCreateNestedManyWithoutShopInput
     products?: ProductCreateNestedManyWithoutShopInput
+    productPairings?: ProductPairingCreateNestedManyWithoutShopInput
     customers?: CustomerProfileCreateNestedManyWithoutShopInput
     pickupWindows?: PickupWindowCreateNestedManyWithoutShopInput
     pickupReservations?: PickupReservationCreateNestedManyWithoutShopInput
@@ -116224,6 +119103,7 @@ export namespace Prisma {
     subscriptions?: SubscriptionUncheckedCreateNestedManyWithoutShopInput
     categories?: CategoryUncheckedCreateNestedManyWithoutShopInput
     products?: ProductUncheckedCreateNestedManyWithoutShopInput
+    productPairings?: ProductPairingUncheckedCreateNestedManyWithoutShopInput
     customers?: CustomerProfileUncheckedCreateNestedManyWithoutShopInput
     pickupWindows?: PickupWindowUncheckedCreateNestedManyWithoutShopInput
     pickupReservations?: PickupReservationUncheckedCreateNestedManyWithoutShopInput
@@ -116295,7 +119175,7 @@ export namespace Prisma {
   export type CustomerProfileCreateWithoutLoyaltyTransactionsInput = {
     id?: string
     name: string
-    phone: string
+    phone?: string | null
     email?: string | null
     birthday?: Date | string | null
     referralCode?: string | null
@@ -116329,7 +119209,7 @@ export namespace Prisma {
     shopId: string
     userId?: string | null
     name: string
-    phone: string
+    phone?: string | null
     email?: string | null
     birthday?: Date | string | null
     referralCode?: string | null
@@ -116421,6 +119301,7 @@ export namespace Prisma {
     subscriptions?: SubscriptionUpdateManyWithoutShopNestedInput
     categories?: CategoryUpdateManyWithoutShopNestedInput
     products?: ProductUpdateManyWithoutShopNestedInput
+    productPairings?: ProductPairingUpdateManyWithoutShopNestedInput
     customers?: CustomerProfileUpdateManyWithoutShopNestedInput
     pickupWindows?: PickupWindowUpdateManyWithoutShopNestedInput
     pickupReservations?: PickupReservationUpdateManyWithoutShopNestedInput
@@ -116506,6 +119387,7 @@ export namespace Prisma {
     subscriptions?: SubscriptionUncheckedUpdateManyWithoutShopNestedInput
     categories?: CategoryUncheckedUpdateManyWithoutShopNestedInput
     products?: ProductUncheckedUpdateManyWithoutShopNestedInput
+    productPairings?: ProductPairingUncheckedUpdateManyWithoutShopNestedInput
     customers?: CustomerProfileUncheckedUpdateManyWithoutShopNestedInput
     pickupWindows?: PickupWindowUncheckedUpdateManyWithoutShopNestedInput
     pickupReservations?: PickupReservationUncheckedUpdateManyWithoutShopNestedInput
@@ -116589,7 +119471,7 @@ export namespace Prisma {
   export type CustomerProfileUpdateWithoutLoyaltyTransactionsInput = {
     id?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
-    phone?: StringFieldUpdateOperationsInput | string
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
     email?: NullableStringFieldUpdateOperationsInput | string | null
     birthday?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     referralCode?: NullableStringFieldUpdateOperationsInput | string | null
@@ -116623,7 +119505,7 @@ export namespace Prisma {
     shopId?: StringFieldUpdateOperationsInput | string
     userId?: NullableStringFieldUpdateOperationsInput | string | null
     name?: StringFieldUpdateOperationsInput | string
-    phone?: StringFieldUpdateOperationsInput | string
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
     email?: NullableStringFieldUpdateOperationsInput | string | null
     birthday?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     referralCode?: NullableStringFieldUpdateOperationsInput | string | null
@@ -116699,6 +119581,7 @@ export namespace Prisma {
     subscriptions?: SubscriptionCreateNestedManyWithoutShopInput
     categories?: CategoryCreateNestedManyWithoutShopInput
     products?: ProductCreateNestedManyWithoutShopInput
+    productPairings?: ProductPairingCreateNestedManyWithoutShopInput
     customers?: CustomerProfileCreateNestedManyWithoutShopInput
     pickupWindows?: PickupWindowCreateNestedManyWithoutShopInput
     pickupReservations?: PickupReservationCreateNestedManyWithoutShopInput
@@ -116784,6 +119667,7 @@ export namespace Prisma {
     subscriptions?: SubscriptionUncheckedCreateNestedManyWithoutShopInput
     categories?: CategoryUncheckedCreateNestedManyWithoutShopInput
     products?: ProductUncheckedCreateNestedManyWithoutShopInput
+    productPairings?: ProductPairingUncheckedCreateNestedManyWithoutShopInput
     customers?: CustomerProfileUncheckedCreateNestedManyWithoutShopInput
     pickupWindows?: PickupWindowUncheckedCreateNestedManyWithoutShopInput
     pickupReservations?: PickupReservationUncheckedCreateNestedManyWithoutShopInput
@@ -116828,7 +119712,7 @@ export namespace Prisma {
   export type CustomerProfileCreateWithoutReferralsMadeInput = {
     id?: string
     name: string
-    phone: string
+    phone?: string | null
     email?: string | null
     birthday?: Date | string | null
     referralCode?: string | null
@@ -116862,7 +119746,7 @@ export namespace Prisma {
     shopId: string
     userId?: string | null
     name: string
-    phone: string
+    phone?: string | null
     email?: string | null
     birthday?: Date | string | null
     referralCode?: string | null
@@ -116897,7 +119781,7 @@ export namespace Prisma {
   export type CustomerProfileCreateWithoutReferralReceivedInput = {
     id?: string
     name: string
-    phone: string
+    phone?: string | null
     email?: string | null
     birthday?: Date | string | null
     referralCode?: string | null
@@ -116931,7 +119815,7 @@ export namespace Prisma {
     shopId: string
     userId?: string | null
     name: string
-    phone: string
+    phone?: string | null
     email?: string | null
     birthday?: Date | string | null
     referralCode?: string | null
@@ -117023,6 +119907,7 @@ export namespace Prisma {
     subscriptions?: SubscriptionUpdateManyWithoutShopNestedInput
     categories?: CategoryUpdateManyWithoutShopNestedInput
     products?: ProductUpdateManyWithoutShopNestedInput
+    productPairings?: ProductPairingUpdateManyWithoutShopNestedInput
     customers?: CustomerProfileUpdateManyWithoutShopNestedInput
     pickupWindows?: PickupWindowUpdateManyWithoutShopNestedInput
     pickupReservations?: PickupReservationUpdateManyWithoutShopNestedInput
@@ -117108,6 +119993,7 @@ export namespace Prisma {
     subscriptions?: SubscriptionUncheckedUpdateManyWithoutShopNestedInput
     categories?: CategoryUncheckedUpdateManyWithoutShopNestedInput
     products?: ProductUncheckedUpdateManyWithoutShopNestedInput
+    productPairings?: ProductPairingUncheckedUpdateManyWithoutShopNestedInput
     customers?: CustomerProfileUncheckedUpdateManyWithoutShopNestedInput
     pickupWindows?: PickupWindowUncheckedUpdateManyWithoutShopNestedInput
     pickupReservations?: PickupReservationUncheckedUpdateManyWithoutShopNestedInput
@@ -117158,7 +120044,7 @@ export namespace Prisma {
   export type CustomerProfileUpdateWithoutReferralsMadeInput = {
     id?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
-    phone?: StringFieldUpdateOperationsInput | string
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
     email?: NullableStringFieldUpdateOperationsInput | string | null
     birthday?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     referralCode?: NullableStringFieldUpdateOperationsInput | string | null
@@ -117192,7 +120078,7 @@ export namespace Prisma {
     shopId?: StringFieldUpdateOperationsInput | string
     userId?: NullableStringFieldUpdateOperationsInput | string | null
     name?: StringFieldUpdateOperationsInput | string
-    phone?: StringFieldUpdateOperationsInput | string
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
     email?: NullableStringFieldUpdateOperationsInput | string | null
     birthday?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     referralCode?: NullableStringFieldUpdateOperationsInput | string | null
@@ -117233,7 +120119,7 @@ export namespace Prisma {
   export type CustomerProfileUpdateWithoutReferralReceivedInput = {
     id?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
-    phone?: StringFieldUpdateOperationsInput | string
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
     email?: NullableStringFieldUpdateOperationsInput | string | null
     birthday?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     referralCode?: NullableStringFieldUpdateOperationsInput | string | null
@@ -117267,7 +120153,7 @@ export namespace Prisma {
     shopId?: StringFieldUpdateOperationsInput | string
     userId?: NullableStringFieldUpdateOperationsInput | string | null
     name?: StringFieldUpdateOperationsInput | string
-    phone?: StringFieldUpdateOperationsInput | string
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
     email?: NullableStringFieldUpdateOperationsInput | string | null
     birthday?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     referralCode?: NullableStringFieldUpdateOperationsInput | string | null
@@ -117343,6 +120229,7 @@ export namespace Prisma {
     subscriptions?: SubscriptionCreateNestedManyWithoutShopInput
     categories?: CategoryCreateNestedManyWithoutShopInput
     products?: ProductCreateNestedManyWithoutShopInput
+    productPairings?: ProductPairingCreateNestedManyWithoutShopInput
     customers?: CustomerProfileCreateNestedManyWithoutShopInput
     pickupWindows?: PickupWindowCreateNestedManyWithoutShopInput
     pickupReservations?: PickupReservationCreateNestedManyWithoutShopInput
@@ -117428,6 +120315,7 @@ export namespace Prisma {
     subscriptions?: SubscriptionUncheckedCreateNestedManyWithoutShopInput
     categories?: CategoryUncheckedCreateNestedManyWithoutShopInput
     products?: ProductUncheckedCreateNestedManyWithoutShopInput
+    productPairings?: ProductPairingUncheckedCreateNestedManyWithoutShopInput
     customers?: CustomerProfileUncheckedCreateNestedManyWithoutShopInput
     pickupWindows?: PickupWindowUncheckedCreateNestedManyWithoutShopInput
     pickupReservations?: PickupReservationUncheckedCreateNestedManyWithoutShopInput
@@ -117472,7 +120360,7 @@ export namespace Prisma {
   export type CustomerProfileCreateWithoutDeletionRequestsInput = {
     id?: string
     name: string
-    phone: string
+    phone?: string | null
     email?: string | null
     birthday?: Date | string | null
     referralCode?: string | null
@@ -117506,7 +120394,7 @@ export namespace Prisma {
     shopId: string
     userId?: string | null
     name: string
-    phone: string
+    phone?: string | null
     email?: string | null
     birthday?: Date | string | null
     referralCode?: string | null
@@ -117598,6 +120486,7 @@ export namespace Prisma {
     subscriptions?: SubscriptionUpdateManyWithoutShopNestedInput
     categories?: CategoryUpdateManyWithoutShopNestedInput
     products?: ProductUpdateManyWithoutShopNestedInput
+    productPairings?: ProductPairingUpdateManyWithoutShopNestedInput
     customers?: CustomerProfileUpdateManyWithoutShopNestedInput
     pickupWindows?: PickupWindowUpdateManyWithoutShopNestedInput
     pickupReservations?: PickupReservationUpdateManyWithoutShopNestedInput
@@ -117683,6 +120572,7 @@ export namespace Prisma {
     subscriptions?: SubscriptionUncheckedUpdateManyWithoutShopNestedInput
     categories?: CategoryUncheckedUpdateManyWithoutShopNestedInput
     products?: ProductUncheckedUpdateManyWithoutShopNestedInput
+    productPairings?: ProductPairingUncheckedUpdateManyWithoutShopNestedInput
     customers?: CustomerProfileUncheckedUpdateManyWithoutShopNestedInput
     pickupWindows?: PickupWindowUncheckedUpdateManyWithoutShopNestedInput
     pickupReservations?: PickupReservationUncheckedUpdateManyWithoutShopNestedInput
@@ -117733,7 +120623,7 @@ export namespace Prisma {
   export type CustomerProfileUpdateWithoutDeletionRequestsInput = {
     id?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
-    phone?: StringFieldUpdateOperationsInput | string
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
     email?: NullableStringFieldUpdateOperationsInput | string | null
     birthday?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     referralCode?: NullableStringFieldUpdateOperationsInput | string | null
@@ -117767,7 +120657,7 @@ export namespace Prisma {
     shopId?: StringFieldUpdateOperationsInput | string
     userId?: NullableStringFieldUpdateOperationsInput | string | null
     name?: StringFieldUpdateOperationsInput | string
-    phone?: StringFieldUpdateOperationsInput | string
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
     email?: NullableStringFieldUpdateOperationsInput | string | null
     birthday?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     referralCode?: NullableStringFieldUpdateOperationsInput | string | null
@@ -117843,6 +120733,7 @@ export namespace Prisma {
     subscriptions?: SubscriptionCreateNestedManyWithoutShopInput
     categories?: CategoryCreateNestedManyWithoutShopInput
     products?: ProductCreateNestedManyWithoutShopInput
+    productPairings?: ProductPairingCreateNestedManyWithoutShopInput
     customers?: CustomerProfileCreateNestedManyWithoutShopInput
     pickupWindows?: PickupWindowCreateNestedManyWithoutShopInput
     pickupReservations?: PickupReservationCreateNestedManyWithoutShopInput
@@ -117928,6 +120819,7 @@ export namespace Prisma {
     subscriptions?: SubscriptionUncheckedCreateNestedManyWithoutShopInput
     categories?: CategoryUncheckedCreateNestedManyWithoutShopInput
     products?: ProductUncheckedCreateNestedManyWithoutShopInput
+    productPairings?: ProductPairingUncheckedCreateNestedManyWithoutShopInput
     customers?: CustomerProfileUncheckedCreateNestedManyWithoutShopInput
     pickupWindows?: PickupWindowUncheckedCreateNestedManyWithoutShopInput
     pickupReservations?: PickupReservationUncheckedCreateNestedManyWithoutShopInput
@@ -117972,7 +120864,7 @@ export namespace Prisma {
   export type CustomerProfileCreateWithoutNotificationsInput = {
     id?: string
     name: string
-    phone: string
+    phone?: string | null
     email?: string | null
     birthday?: Date | string | null
     referralCode?: string | null
@@ -118006,7 +120898,7 @@ export namespace Prisma {
     shopId: string
     userId?: string | null
     name: string
-    phone: string
+    phone?: string | null
     email?: string | null
     birthday?: Date | string | null
     referralCode?: string | null
@@ -118042,6 +120934,7 @@ export namespace Prisma {
     id?: string
     email: string
     phone?: string | null
+    firebaseUid?: string | null
     name: string
     passwordHash: string
     isPlatformAdmin?: boolean
@@ -118063,12 +120956,14 @@ export namespace Prisma {
     verifiedInvoicePayments?: InvoicePaymentCreateNestedManyWithoutVerifiedByInput
     platformBackups?: PlatformBackupCreateNestedManyWithoutCreatedByInput
     auditLogs?: AuditLogCreateNestedManyWithoutActorInput
+    pushSubscriptions?: PushSubscriptionCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutNotificationsInput = {
     id?: string
     email: string
     phone?: string | null
+    firebaseUid?: string | null
     name: string
     passwordHash: string
     isPlatformAdmin?: boolean
@@ -118090,6 +120985,7 @@ export namespace Prisma {
     verifiedInvoicePayments?: InvoicePaymentUncheckedCreateNestedManyWithoutVerifiedByInput
     platformBackups?: PlatformBackupUncheckedCreateNestedManyWithoutCreatedByInput
     auditLogs?: AuditLogUncheckedCreateNestedManyWithoutActorInput
+    pushSubscriptions?: PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutNotificationsInput = {
@@ -118157,6 +121053,7 @@ export namespace Prisma {
     subscriptions?: SubscriptionUpdateManyWithoutShopNestedInput
     categories?: CategoryUpdateManyWithoutShopNestedInput
     products?: ProductUpdateManyWithoutShopNestedInput
+    productPairings?: ProductPairingUpdateManyWithoutShopNestedInput
     customers?: CustomerProfileUpdateManyWithoutShopNestedInput
     pickupWindows?: PickupWindowUpdateManyWithoutShopNestedInput
     pickupReservations?: PickupReservationUpdateManyWithoutShopNestedInput
@@ -118242,6 +121139,7 @@ export namespace Prisma {
     subscriptions?: SubscriptionUncheckedUpdateManyWithoutShopNestedInput
     categories?: CategoryUncheckedUpdateManyWithoutShopNestedInput
     products?: ProductUncheckedUpdateManyWithoutShopNestedInput
+    productPairings?: ProductPairingUncheckedUpdateManyWithoutShopNestedInput
     customers?: CustomerProfileUncheckedUpdateManyWithoutShopNestedInput
     pickupWindows?: PickupWindowUncheckedUpdateManyWithoutShopNestedInput
     pickupReservations?: PickupReservationUncheckedUpdateManyWithoutShopNestedInput
@@ -118292,7 +121190,7 @@ export namespace Prisma {
   export type CustomerProfileUpdateWithoutNotificationsInput = {
     id?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
-    phone?: StringFieldUpdateOperationsInput | string
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
     email?: NullableStringFieldUpdateOperationsInput | string | null
     birthday?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     referralCode?: NullableStringFieldUpdateOperationsInput | string | null
@@ -118326,7 +121224,7 @@ export namespace Prisma {
     shopId?: StringFieldUpdateOperationsInput | string
     userId?: NullableStringFieldUpdateOperationsInput | string | null
     name?: StringFieldUpdateOperationsInput | string
-    phone?: StringFieldUpdateOperationsInput | string
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
     email?: NullableStringFieldUpdateOperationsInput | string | null
     birthday?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     referralCode?: NullableStringFieldUpdateOperationsInput | string | null
@@ -118368,6 +121266,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     email?: StringFieldUpdateOperationsInput | string
     phone?: NullableStringFieldUpdateOperationsInput | string | null
+    firebaseUid?: NullableStringFieldUpdateOperationsInput | string | null
     name?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
     isPlatformAdmin?: BoolFieldUpdateOperationsInput | boolean
@@ -118389,12 +121288,14 @@ export namespace Prisma {
     verifiedInvoicePayments?: InvoicePaymentUpdateManyWithoutVerifiedByNestedInput
     platformBackups?: PlatformBackupUpdateManyWithoutCreatedByNestedInput
     auditLogs?: AuditLogUpdateManyWithoutActorNestedInput
+    pushSubscriptions?: PushSubscriptionUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutNotificationsInput = {
     id?: StringFieldUpdateOperationsInput | string
     email?: StringFieldUpdateOperationsInput | string
     phone?: NullableStringFieldUpdateOperationsInput | string | null
+    firebaseUid?: NullableStringFieldUpdateOperationsInput | string | null
     name?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
     isPlatformAdmin?: BoolFieldUpdateOperationsInput | boolean
@@ -118416,6 +121317,7 @@ export namespace Prisma {
     verifiedInvoicePayments?: InvoicePaymentUncheckedUpdateManyWithoutVerifiedByNestedInput
     platformBackups?: PlatformBackupUncheckedUpdateManyWithoutCreatedByNestedInput
     auditLogs?: AuditLogUncheckedUpdateManyWithoutActorNestedInput
+    pushSubscriptions?: PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type ShopCreateWithoutNotificationPreferencesInput = {
@@ -118467,6 +121369,7 @@ export namespace Prisma {
     subscriptions?: SubscriptionCreateNestedManyWithoutShopInput
     categories?: CategoryCreateNestedManyWithoutShopInput
     products?: ProductCreateNestedManyWithoutShopInput
+    productPairings?: ProductPairingCreateNestedManyWithoutShopInput
     customers?: CustomerProfileCreateNestedManyWithoutShopInput
     pickupWindows?: PickupWindowCreateNestedManyWithoutShopInput
     pickupReservations?: PickupReservationCreateNestedManyWithoutShopInput
@@ -118552,6 +121455,7 @@ export namespace Prisma {
     subscriptions?: SubscriptionUncheckedCreateNestedManyWithoutShopInput
     categories?: CategoryUncheckedCreateNestedManyWithoutShopInput
     products?: ProductUncheckedCreateNestedManyWithoutShopInput
+    productPairings?: ProductPairingUncheckedCreateNestedManyWithoutShopInput
     customers?: CustomerProfileUncheckedCreateNestedManyWithoutShopInput
     pickupWindows?: PickupWindowUncheckedCreateNestedManyWithoutShopInput
     pickupReservations?: PickupReservationUncheckedCreateNestedManyWithoutShopInput
@@ -118596,7 +121500,7 @@ export namespace Prisma {
   export type CustomerProfileCreateWithoutNotificationPreferenceInput = {
     id?: string
     name: string
-    phone: string
+    phone?: string | null
     email?: string | null
     birthday?: Date | string | null
     referralCode?: string | null
@@ -118630,7 +121534,7 @@ export namespace Prisma {
     shopId: string
     userId?: string | null
     name: string
-    phone: string
+    phone?: string | null
     email?: string | null
     birthday?: Date | string | null
     referralCode?: string | null
@@ -118722,6 +121626,7 @@ export namespace Prisma {
     subscriptions?: SubscriptionUpdateManyWithoutShopNestedInput
     categories?: CategoryUpdateManyWithoutShopNestedInput
     products?: ProductUpdateManyWithoutShopNestedInput
+    productPairings?: ProductPairingUpdateManyWithoutShopNestedInput
     customers?: CustomerProfileUpdateManyWithoutShopNestedInput
     pickupWindows?: PickupWindowUpdateManyWithoutShopNestedInput
     pickupReservations?: PickupReservationUpdateManyWithoutShopNestedInput
@@ -118807,6 +121712,7 @@ export namespace Prisma {
     subscriptions?: SubscriptionUncheckedUpdateManyWithoutShopNestedInput
     categories?: CategoryUncheckedUpdateManyWithoutShopNestedInput
     products?: ProductUncheckedUpdateManyWithoutShopNestedInput
+    productPairings?: ProductPairingUncheckedUpdateManyWithoutShopNestedInput
     customers?: CustomerProfileUncheckedUpdateManyWithoutShopNestedInput
     pickupWindows?: PickupWindowUncheckedUpdateManyWithoutShopNestedInput
     pickupReservations?: PickupReservationUncheckedUpdateManyWithoutShopNestedInput
@@ -118857,7 +121763,7 @@ export namespace Prisma {
   export type CustomerProfileUpdateWithoutNotificationPreferenceInput = {
     id?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
-    phone?: StringFieldUpdateOperationsInput | string
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
     email?: NullableStringFieldUpdateOperationsInput | string | null
     birthday?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     referralCode?: NullableStringFieldUpdateOperationsInput | string | null
@@ -118891,7 +121797,7 @@ export namespace Prisma {
     shopId?: StringFieldUpdateOperationsInput | string
     userId?: NullableStringFieldUpdateOperationsInput | string | null
     name?: StringFieldUpdateOperationsInput | string
-    phone?: StringFieldUpdateOperationsInput | string
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
     email?: NullableStringFieldUpdateOperationsInput | string | null
     birthday?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     referralCode?: NullableStringFieldUpdateOperationsInput | string | null
@@ -118967,6 +121873,7 @@ export namespace Prisma {
     subscriptions?: SubscriptionCreateNestedManyWithoutShopInput
     categories?: CategoryCreateNestedManyWithoutShopInput
     products?: ProductCreateNestedManyWithoutShopInput
+    productPairings?: ProductPairingCreateNestedManyWithoutShopInput
     customers?: CustomerProfileCreateNestedManyWithoutShopInput
     pickupWindows?: PickupWindowCreateNestedManyWithoutShopInput
     pickupReservations?: PickupReservationCreateNestedManyWithoutShopInput
@@ -119052,6 +121959,7 @@ export namespace Prisma {
     subscriptions?: SubscriptionUncheckedCreateNestedManyWithoutShopInput
     categories?: CategoryUncheckedCreateNestedManyWithoutShopInput
     products?: ProductUncheckedCreateNestedManyWithoutShopInput
+    productPairings?: ProductPairingUncheckedCreateNestedManyWithoutShopInput
     customers?: CustomerProfileUncheckedCreateNestedManyWithoutShopInput
     pickupWindows?: PickupWindowUncheckedCreateNestedManyWithoutShopInput
     pickupReservations?: PickupReservationUncheckedCreateNestedManyWithoutShopInput
@@ -119096,7 +122004,7 @@ export namespace Prisma {
   export type CustomerProfileCreateWithoutPushSubscriptionsInput = {
     id?: string
     name: string
-    phone: string
+    phone?: string | null
     email?: string | null
     birthday?: Date | string | null
     referralCode?: string | null
@@ -119130,7 +122038,7 @@ export namespace Prisma {
     shopId: string
     userId?: string | null
     name: string
-    phone: string
+    phone?: string | null
     email?: string | null
     birthday?: Date | string | null
     referralCode?: string | null
@@ -119160,6 +122068,69 @@ export namespace Prisma {
   export type CustomerProfileCreateOrConnectWithoutPushSubscriptionsInput = {
     where: CustomerProfileWhereUniqueInput
     create: XOR<CustomerProfileCreateWithoutPushSubscriptionsInput, CustomerProfileUncheckedCreateWithoutPushSubscriptionsInput>
+  }
+
+  export type UserCreateWithoutPushSubscriptionsInput = {
+    id?: string
+    email: string
+    phone?: string | null
+    firebaseUid?: string | null
+    name: string
+    passwordHash: string
+    isPlatformAdmin?: boolean
+    platformRole?: $Enums.PlatformRole | null
+    isActive?: boolean
+    lastLoginAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    memberships?: ShopUserCreateNestedManyWithoutUserInput
+    refreshTokens?: RefreshTokenCreateNestedManyWithoutUserInput
+    customerProfiles?: CustomerProfileCreateNestedManyWithoutUserInput
+    passwordResetTokens?: PasswordResetTokenCreateNestedManyWithoutUserInput
+    reviewedPayments?: PaymentCreateNestedManyWithoutReviewedByInput
+    orderStatusChanges?: OrderStatusHistoryCreateNestedManyWithoutChangedByInput
+    customRequestEvents?: CustomRequestEventCreateNestedManyWithoutActorInput
+    stockMovements?: StockMovementCreateNestedManyWithoutCreatedByInput
+    expenses?: ExpenseCreateNestedManyWithoutCreatedByInput
+    recordedInvoicePayments?: InvoicePaymentCreateNestedManyWithoutRecordedByInput
+    verifiedInvoicePayments?: InvoicePaymentCreateNestedManyWithoutVerifiedByInput
+    platformBackups?: PlatformBackupCreateNestedManyWithoutCreatedByInput
+    auditLogs?: AuditLogCreateNestedManyWithoutActorInput
+    notifications?: NotificationCreateNestedManyWithoutUserInput
+  }
+
+  export type UserUncheckedCreateWithoutPushSubscriptionsInput = {
+    id?: string
+    email: string
+    phone?: string | null
+    firebaseUid?: string | null
+    name: string
+    passwordHash: string
+    isPlatformAdmin?: boolean
+    platformRole?: $Enums.PlatformRole | null
+    isActive?: boolean
+    lastLoginAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    memberships?: ShopUserUncheckedCreateNestedManyWithoutUserInput
+    refreshTokens?: RefreshTokenUncheckedCreateNestedManyWithoutUserInput
+    customerProfiles?: CustomerProfileUncheckedCreateNestedManyWithoutUserInput
+    passwordResetTokens?: PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
+    reviewedPayments?: PaymentUncheckedCreateNestedManyWithoutReviewedByInput
+    orderStatusChanges?: OrderStatusHistoryUncheckedCreateNestedManyWithoutChangedByInput
+    customRequestEvents?: CustomRequestEventUncheckedCreateNestedManyWithoutActorInput
+    stockMovements?: StockMovementUncheckedCreateNestedManyWithoutCreatedByInput
+    expenses?: ExpenseUncheckedCreateNestedManyWithoutCreatedByInput
+    recordedInvoicePayments?: InvoicePaymentUncheckedCreateNestedManyWithoutRecordedByInput
+    verifiedInvoicePayments?: InvoicePaymentUncheckedCreateNestedManyWithoutVerifiedByInput
+    platformBackups?: PlatformBackupUncheckedCreateNestedManyWithoutCreatedByInput
+    auditLogs?: AuditLogUncheckedCreateNestedManyWithoutActorInput
+    notifications?: NotificationUncheckedCreateNestedManyWithoutUserInput
+  }
+
+  export type UserCreateOrConnectWithoutPushSubscriptionsInput = {
+    where: UserWhereUniqueInput
+    create: XOR<UserCreateWithoutPushSubscriptionsInput, UserUncheckedCreateWithoutPushSubscriptionsInput>
   }
 
   export type ShopUpsertWithoutPushSubscriptionsInput = {
@@ -119222,6 +122193,7 @@ export namespace Prisma {
     subscriptions?: SubscriptionUpdateManyWithoutShopNestedInput
     categories?: CategoryUpdateManyWithoutShopNestedInput
     products?: ProductUpdateManyWithoutShopNestedInput
+    productPairings?: ProductPairingUpdateManyWithoutShopNestedInput
     customers?: CustomerProfileUpdateManyWithoutShopNestedInput
     pickupWindows?: PickupWindowUpdateManyWithoutShopNestedInput
     pickupReservations?: PickupReservationUpdateManyWithoutShopNestedInput
@@ -119307,6 +122279,7 @@ export namespace Prisma {
     subscriptions?: SubscriptionUncheckedUpdateManyWithoutShopNestedInput
     categories?: CategoryUncheckedUpdateManyWithoutShopNestedInput
     products?: ProductUncheckedUpdateManyWithoutShopNestedInput
+    productPairings?: ProductPairingUncheckedUpdateManyWithoutShopNestedInput
     customers?: CustomerProfileUncheckedUpdateManyWithoutShopNestedInput
     pickupWindows?: PickupWindowUncheckedUpdateManyWithoutShopNestedInput
     pickupReservations?: PickupReservationUncheckedUpdateManyWithoutShopNestedInput
@@ -119357,7 +122330,7 @@ export namespace Prisma {
   export type CustomerProfileUpdateWithoutPushSubscriptionsInput = {
     id?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
-    phone?: StringFieldUpdateOperationsInput | string
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
     email?: NullableStringFieldUpdateOperationsInput | string | null
     birthday?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     referralCode?: NullableStringFieldUpdateOperationsInput | string | null
@@ -119391,7 +122364,7 @@ export namespace Prisma {
     shopId?: StringFieldUpdateOperationsInput | string
     userId?: NullableStringFieldUpdateOperationsInput | string | null
     name?: StringFieldUpdateOperationsInput | string
-    phone?: StringFieldUpdateOperationsInput | string
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
     email?: NullableStringFieldUpdateOperationsInput | string | null
     birthday?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     referralCode?: NullableStringFieldUpdateOperationsInput | string | null
@@ -119416,6 +122389,75 @@ export namespace Prisma {
     birthdayGreetings?: BirthdayGreetingUncheckedUpdateManyWithoutCustomerNestedInput
     notifications?: NotificationUncheckedUpdateManyWithoutCustomerNestedInput
     notificationPreference?: NotificationPreferenceUncheckedUpdateOneWithoutCustomerNestedInput
+  }
+
+  export type UserUpsertWithoutPushSubscriptionsInput = {
+    update: XOR<UserUpdateWithoutPushSubscriptionsInput, UserUncheckedUpdateWithoutPushSubscriptionsInput>
+    create: XOR<UserCreateWithoutPushSubscriptionsInput, UserUncheckedCreateWithoutPushSubscriptionsInput>
+    where?: UserWhereInput
+  }
+
+  export type UserUpdateToOneWithWhereWithoutPushSubscriptionsInput = {
+    where?: UserWhereInput
+    data: XOR<UserUpdateWithoutPushSubscriptionsInput, UserUncheckedUpdateWithoutPushSubscriptionsInput>
+  }
+
+  export type UserUpdateWithoutPushSubscriptionsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    email?: StringFieldUpdateOperationsInput | string
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    firebaseUid?: NullableStringFieldUpdateOperationsInput | string | null
+    name?: StringFieldUpdateOperationsInput | string
+    passwordHash?: StringFieldUpdateOperationsInput | string
+    isPlatformAdmin?: BoolFieldUpdateOperationsInput | boolean
+    platformRole?: NullableEnumPlatformRoleFieldUpdateOperationsInput | $Enums.PlatformRole | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    lastLoginAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    memberships?: ShopUserUpdateManyWithoutUserNestedInput
+    refreshTokens?: RefreshTokenUpdateManyWithoutUserNestedInput
+    customerProfiles?: CustomerProfileUpdateManyWithoutUserNestedInput
+    passwordResetTokens?: PasswordResetTokenUpdateManyWithoutUserNestedInput
+    reviewedPayments?: PaymentUpdateManyWithoutReviewedByNestedInput
+    orderStatusChanges?: OrderStatusHistoryUpdateManyWithoutChangedByNestedInput
+    customRequestEvents?: CustomRequestEventUpdateManyWithoutActorNestedInput
+    stockMovements?: StockMovementUpdateManyWithoutCreatedByNestedInput
+    expenses?: ExpenseUpdateManyWithoutCreatedByNestedInput
+    recordedInvoicePayments?: InvoicePaymentUpdateManyWithoutRecordedByNestedInput
+    verifiedInvoicePayments?: InvoicePaymentUpdateManyWithoutVerifiedByNestedInput
+    platformBackups?: PlatformBackupUpdateManyWithoutCreatedByNestedInput
+    auditLogs?: AuditLogUpdateManyWithoutActorNestedInput
+    notifications?: NotificationUpdateManyWithoutUserNestedInput
+  }
+
+  export type UserUncheckedUpdateWithoutPushSubscriptionsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    email?: StringFieldUpdateOperationsInput | string
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    firebaseUid?: NullableStringFieldUpdateOperationsInput | string | null
+    name?: StringFieldUpdateOperationsInput | string
+    passwordHash?: StringFieldUpdateOperationsInput | string
+    isPlatformAdmin?: BoolFieldUpdateOperationsInput | boolean
+    platformRole?: NullableEnumPlatformRoleFieldUpdateOperationsInput | $Enums.PlatformRole | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    lastLoginAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    memberships?: ShopUserUncheckedUpdateManyWithoutUserNestedInput
+    refreshTokens?: RefreshTokenUncheckedUpdateManyWithoutUserNestedInput
+    customerProfiles?: CustomerProfileUncheckedUpdateManyWithoutUserNestedInput
+    passwordResetTokens?: PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
+    reviewedPayments?: PaymentUncheckedUpdateManyWithoutReviewedByNestedInput
+    orderStatusChanges?: OrderStatusHistoryUncheckedUpdateManyWithoutChangedByNestedInput
+    customRequestEvents?: CustomRequestEventUncheckedUpdateManyWithoutActorNestedInput
+    stockMovements?: StockMovementUncheckedUpdateManyWithoutCreatedByNestedInput
+    expenses?: ExpenseUncheckedUpdateManyWithoutCreatedByNestedInput
+    recordedInvoicePayments?: InvoicePaymentUncheckedUpdateManyWithoutRecordedByNestedInput
+    verifiedInvoicePayments?: InvoicePaymentUncheckedUpdateManyWithoutVerifiedByNestedInput
+    platformBackups?: PlatformBackupUncheckedUpdateManyWithoutCreatedByNestedInput
+    auditLogs?: AuditLogUncheckedUpdateManyWithoutActorNestedInput
+    notifications?: NotificationUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type ShopCreateWithoutBirthdayGreetingsInput = {
@@ -119467,6 +122509,7 @@ export namespace Prisma {
     subscriptions?: SubscriptionCreateNestedManyWithoutShopInput
     categories?: CategoryCreateNestedManyWithoutShopInput
     products?: ProductCreateNestedManyWithoutShopInput
+    productPairings?: ProductPairingCreateNestedManyWithoutShopInput
     customers?: CustomerProfileCreateNestedManyWithoutShopInput
     pickupWindows?: PickupWindowCreateNestedManyWithoutShopInput
     pickupReservations?: PickupReservationCreateNestedManyWithoutShopInput
@@ -119552,6 +122595,7 @@ export namespace Prisma {
     subscriptions?: SubscriptionUncheckedCreateNestedManyWithoutShopInput
     categories?: CategoryUncheckedCreateNestedManyWithoutShopInput
     products?: ProductUncheckedCreateNestedManyWithoutShopInput
+    productPairings?: ProductPairingUncheckedCreateNestedManyWithoutShopInput
     customers?: CustomerProfileUncheckedCreateNestedManyWithoutShopInput
     pickupWindows?: PickupWindowUncheckedCreateNestedManyWithoutShopInput
     pickupReservations?: PickupReservationUncheckedCreateNestedManyWithoutShopInput
@@ -119596,7 +122640,7 @@ export namespace Prisma {
   export type CustomerProfileCreateWithoutBirthdayGreetingsInput = {
     id?: string
     name: string
-    phone: string
+    phone?: string | null
     email?: string | null
     birthday?: Date | string | null
     referralCode?: string | null
@@ -119630,7 +122674,7 @@ export namespace Prisma {
     shopId: string
     userId?: string | null
     name: string
-    phone: string
+    phone?: string | null
     email?: string | null
     birthday?: Date | string | null
     referralCode?: string | null
@@ -119781,6 +122825,7 @@ export namespace Prisma {
     subscriptions?: SubscriptionUpdateManyWithoutShopNestedInput
     categories?: CategoryUpdateManyWithoutShopNestedInput
     products?: ProductUpdateManyWithoutShopNestedInput
+    productPairings?: ProductPairingUpdateManyWithoutShopNestedInput
     customers?: CustomerProfileUpdateManyWithoutShopNestedInput
     pickupWindows?: PickupWindowUpdateManyWithoutShopNestedInput
     pickupReservations?: PickupReservationUpdateManyWithoutShopNestedInput
@@ -119866,6 +122911,7 @@ export namespace Prisma {
     subscriptions?: SubscriptionUncheckedUpdateManyWithoutShopNestedInput
     categories?: CategoryUncheckedUpdateManyWithoutShopNestedInput
     products?: ProductUncheckedUpdateManyWithoutShopNestedInput
+    productPairings?: ProductPairingUncheckedUpdateManyWithoutShopNestedInput
     customers?: CustomerProfileUncheckedUpdateManyWithoutShopNestedInput
     pickupWindows?: PickupWindowUncheckedUpdateManyWithoutShopNestedInput
     pickupReservations?: PickupReservationUncheckedUpdateManyWithoutShopNestedInput
@@ -119916,7 +122962,7 @@ export namespace Prisma {
   export type CustomerProfileUpdateWithoutBirthdayGreetingsInput = {
     id?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
-    phone?: StringFieldUpdateOperationsInput | string
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
     email?: NullableStringFieldUpdateOperationsInput | string | null
     birthday?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     referralCode?: NullableStringFieldUpdateOperationsInput | string | null
@@ -119950,7 +122996,7 @@ export namespace Prisma {
     shopId?: StringFieldUpdateOperationsInput | string
     userId?: NullableStringFieldUpdateOperationsInput | string | null
     name?: StringFieldUpdateOperationsInput | string
-    phone?: StringFieldUpdateOperationsInput | string
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
     email?: NullableStringFieldUpdateOperationsInput | string | null
     birthday?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     referralCode?: NullableStringFieldUpdateOperationsInput | string | null
@@ -120091,6 +123137,7 @@ export namespace Prisma {
     subscriptions?: SubscriptionCreateNestedManyWithoutShopInput
     categories?: CategoryCreateNestedManyWithoutShopInput
     products?: ProductCreateNestedManyWithoutShopInput
+    productPairings?: ProductPairingCreateNestedManyWithoutShopInput
     customers?: CustomerProfileCreateNestedManyWithoutShopInput
     pickupWindows?: PickupWindowCreateNestedManyWithoutShopInput
     pickupReservations?: PickupReservationCreateNestedManyWithoutShopInput
@@ -120176,6 +123223,7 @@ export namespace Prisma {
     subscriptions?: SubscriptionUncheckedCreateNestedManyWithoutShopInput
     categories?: CategoryUncheckedCreateNestedManyWithoutShopInput
     products?: ProductUncheckedCreateNestedManyWithoutShopInput
+    productPairings?: ProductPairingUncheckedCreateNestedManyWithoutShopInput
     customers?: CustomerProfileUncheckedCreateNestedManyWithoutShopInput
     pickupWindows?: PickupWindowUncheckedCreateNestedManyWithoutShopInput
     pickupReservations?: PickupReservationUncheckedCreateNestedManyWithoutShopInput
@@ -120277,6 +123325,7 @@ export namespace Prisma {
     subscriptions?: SubscriptionUpdateManyWithoutShopNestedInput
     categories?: CategoryUpdateManyWithoutShopNestedInput
     products?: ProductUpdateManyWithoutShopNestedInput
+    productPairings?: ProductPairingUpdateManyWithoutShopNestedInput
     customers?: CustomerProfileUpdateManyWithoutShopNestedInput
     pickupWindows?: PickupWindowUpdateManyWithoutShopNestedInput
     pickupReservations?: PickupReservationUpdateManyWithoutShopNestedInput
@@ -120362,6 +123411,7 @@ export namespace Prisma {
     subscriptions?: SubscriptionUncheckedUpdateManyWithoutShopNestedInput
     categories?: CategoryUncheckedUpdateManyWithoutShopNestedInput
     products?: ProductUncheckedUpdateManyWithoutShopNestedInput
+    productPairings?: ProductPairingUncheckedUpdateManyWithoutShopNestedInput
     customers?: CustomerProfileUncheckedUpdateManyWithoutShopNestedInput
     pickupWindows?: PickupWindowUncheckedUpdateManyWithoutShopNestedInput
     pickupReservations?: PickupReservationUncheckedUpdateManyWithoutShopNestedInput
@@ -120402,6 +123452,7 @@ export namespace Prisma {
     id?: string
     email: string
     phone?: string | null
+    firebaseUid?: string | null
     name: string
     passwordHash: string
     isPlatformAdmin?: boolean
@@ -120423,12 +123474,14 @@ export namespace Prisma {
     platformBackups?: PlatformBackupCreateNestedManyWithoutCreatedByInput
     auditLogs?: AuditLogCreateNestedManyWithoutActorInput
     notifications?: NotificationCreateNestedManyWithoutUserInput
+    pushSubscriptions?: PushSubscriptionCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutPasswordResetTokensInput = {
     id?: string
     email: string
     phone?: string | null
+    firebaseUid?: string | null
     name: string
     passwordHash: string
     isPlatformAdmin?: boolean
@@ -120450,6 +123503,7 @@ export namespace Prisma {
     platformBackups?: PlatformBackupUncheckedCreateNestedManyWithoutCreatedByInput
     auditLogs?: AuditLogUncheckedCreateNestedManyWithoutActorInput
     notifications?: NotificationUncheckedCreateNestedManyWithoutUserInput
+    pushSubscriptions?: PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutPasswordResetTokensInput = {
@@ -120506,6 +123560,7 @@ export namespace Prisma {
     subscriptions?: SubscriptionCreateNestedManyWithoutShopInput
     categories?: CategoryCreateNestedManyWithoutShopInput
     products?: ProductCreateNestedManyWithoutShopInput
+    productPairings?: ProductPairingCreateNestedManyWithoutShopInput
     customers?: CustomerProfileCreateNestedManyWithoutShopInput
     pickupWindows?: PickupWindowCreateNestedManyWithoutShopInput
     pickupReservations?: PickupReservationCreateNestedManyWithoutShopInput
@@ -120591,6 +123646,7 @@ export namespace Prisma {
     subscriptions?: SubscriptionUncheckedCreateNestedManyWithoutShopInput
     categories?: CategoryUncheckedCreateNestedManyWithoutShopInput
     products?: ProductUncheckedCreateNestedManyWithoutShopInput
+    productPairings?: ProductPairingUncheckedCreateNestedManyWithoutShopInput
     customers?: CustomerProfileUncheckedCreateNestedManyWithoutShopInput
     pickupWindows?: PickupWindowUncheckedCreateNestedManyWithoutShopInput
     pickupReservations?: PickupReservationUncheckedCreateNestedManyWithoutShopInput
@@ -120647,6 +123703,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     email?: StringFieldUpdateOperationsInput | string
     phone?: NullableStringFieldUpdateOperationsInput | string | null
+    firebaseUid?: NullableStringFieldUpdateOperationsInput | string | null
     name?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
     isPlatformAdmin?: BoolFieldUpdateOperationsInput | boolean
@@ -120668,12 +123725,14 @@ export namespace Prisma {
     platformBackups?: PlatformBackupUpdateManyWithoutCreatedByNestedInput
     auditLogs?: AuditLogUpdateManyWithoutActorNestedInput
     notifications?: NotificationUpdateManyWithoutUserNestedInput
+    pushSubscriptions?: PushSubscriptionUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutPasswordResetTokensInput = {
     id?: StringFieldUpdateOperationsInput | string
     email?: StringFieldUpdateOperationsInput | string
     phone?: NullableStringFieldUpdateOperationsInput | string | null
+    firebaseUid?: NullableStringFieldUpdateOperationsInput | string | null
     name?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
     isPlatformAdmin?: BoolFieldUpdateOperationsInput | boolean
@@ -120695,6 +123754,7 @@ export namespace Prisma {
     platformBackups?: PlatformBackupUncheckedUpdateManyWithoutCreatedByNestedInput
     auditLogs?: AuditLogUncheckedUpdateManyWithoutActorNestedInput
     notifications?: NotificationUncheckedUpdateManyWithoutUserNestedInput
+    pushSubscriptions?: PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type ShopUpsertWithoutPasswordResetTokensInput = {
@@ -120757,6 +123817,7 @@ export namespace Prisma {
     subscriptions?: SubscriptionUpdateManyWithoutShopNestedInput
     categories?: CategoryUpdateManyWithoutShopNestedInput
     products?: ProductUpdateManyWithoutShopNestedInput
+    productPairings?: ProductPairingUpdateManyWithoutShopNestedInput
     customers?: CustomerProfileUpdateManyWithoutShopNestedInput
     pickupWindows?: PickupWindowUpdateManyWithoutShopNestedInput
     pickupReservations?: PickupReservationUpdateManyWithoutShopNestedInput
@@ -120842,6 +123903,7 @@ export namespace Prisma {
     subscriptions?: SubscriptionUncheckedUpdateManyWithoutShopNestedInput
     categories?: CategoryUncheckedUpdateManyWithoutShopNestedInput
     products?: ProductUncheckedUpdateManyWithoutShopNestedInput
+    productPairings?: ProductPairingUncheckedUpdateManyWithoutShopNestedInput
     customers?: CustomerProfileUncheckedUpdateManyWithoutShopNestedInput
     pickupWindows?: PickupWindowUncheckedUpdateManyWithoutShopNestedInput
     pickupReservations?: PickupReservationUncheckedUpdateManyWithoutShopNestedInput
@@ -120927,6 +123989,7 @@ export namespace Prisma {
     subscriptions?: SubscriptionCreateNestedManyWithoutShopInput
     categories?: CategoryCreateNestedManyWithoutShopInput
     products?: ProductCreateNestedManyWithoutShopInput
+    productPairings?: ProductPairingCreateNestedManyWithoutShopInput
     customers?: CustomerProfileCreateNestedManyWithoutShopInput
     pickupReservations?: PickupReservationCreateNestedManyWithoutShopInput
     deliveryReservations?: DeliveryReservationCreateNestedManyWithoutShopInput
@@ -121012,6 +124075,7 @@ export namespace Prisma {
     subscriptions?: SubscriptionUncheckedCreateNestedManyWithoutShopInput
     categories?: CategoryUncheckedCreateNestedManyWithoutShopInput
     products?: ProductUncheckedCreateNestedManyWithoutShopInput
+    productPairings?: ProductPairingUncheckedCreateNestedManyWithoutShopInput
     customers?: CustomerProfileUncheckedCreateNestedManyWithoutShopInput
     pickupReservations?: PickupReservationUncheckedCreateNestedManyWithoutShopInput
     deliveryReservations?: DeliveryReservationUncheckedCreateNestedManyWithoutShopInput
@@ -121451,6 +124515,7 @@ export namespace Prisma {
     subscriptions?: SubscriptionUpdateManyWithoutShopNestedInput
     categories?: CategoryUpdateManyWithoutShopNestedInput
     products?: ProductUpdateManyWithoutShopNestedInput
+    productPairings?: ProductPairingUpdateManyWithoutShopNestedInput
     customers?: CustomerProfileUpdateManyWithoutShopNestedInput
     pickupReservations?: PickupReservationUpdateManyWithoutShopNestedInput
     deliveryReservations?: DeliveryReservationUpdateManyWithoutShopNestedInput
@@ -121536,6 +124601,7 @@ export namespace Prisma {
     subscriptions?: SubscriptionUncheckedUpdateManyWithoutShopNestedInput
     categories?: CategoryUncheckedUpdateManyWithoutShopNestedInput
     products?: ProductUncheckedUpdateManyWithoutShopNestedInput
+    productPairings?: ProductPairingUncheckedUpdateManyWithoutShopNestedInput
     customers?: CustomerProfileUncheckedUpdateManyWithoutShopNestedInput
     pickupReservations?: PickupReservationUncheckedUpdateManyWithoutShopNestedInput
     deliveryReservations?: DeliveryReservationUncheckedUpdateManyWithoutShopNestedInput
@@ -121701,6 +124767,7 @@ export namespace Prisma {
     subscriptions?: SubscriptionCreateNestedManyWithoutShopInput
     categories?: CategoryCreateNestedManyWithoutShopInput
     products?: ProductCreateNestedManyWithoutShopInput
+    productPairings?: ProductPairingCreateNestedManyWithoutShopInput
     customers?: CustomerProfileCreateNestedManyWithoutShopInput
     pickupWindows?: PickupWindowCreateNestedManyWithoutShopInput
     pickupReservations?: PickupReservationCreateNestedManyWithoutShopInput
@@ -121786,6 +124853,7 @@ export namespace Prisma {
     subscriptions?: SubscriptionUncheckedCreateNestedManyWithoutShopInput
     categories?: CategoryUncheckedCreateNestedManyWithoutShopInput
     products?: ProductUncheckedCreateNestedManyWithoutShopInput
+    productPairings?: ProductPairingUncheckedCreateNestedManyWithoutShopInput
     customers?: CustomerProfileUncheckedCreateNestedManyWithoutShopInput
     pickupWindows?: PickupWindowUncheckedCreateNestedManyWithoutShopInput
     pickupReservations?: PickupReservationUncheckedCreateNestedManyWithoutShopInput
@@ -121930,6 +124998,7 @@ export namespace Prisma {
     subscriptions?: SubscriptionUpdateManyWithoutShopNestedInput
     categories?: CategoryUpdateManyWithoutShopNestedInput
     products?: ProductUpdateManyWithoutShopNestedInput
+    productPairings?: ProductPairingUpdateManyWithoutShopNestedInput
     customers?: CustomerProfileUpdateManyWithoutShopNestedInput
     pickupWindows?: PickupWindowUpdateManyWithoutShopNestedInput
     pickupReservations?: PickupReservationUpdateManyWithoutShopNestedInput
@@ -122015,6 +125084,7 @@ export namespace Prisma {
     subscriptions?: SubscriptionUncheckedUpdateManyWithoutShopNestedInput
     categories?: CategoryUncheckedUpdateManyWithoutShopNestedInput
     products?: ProductUncheckedUpdateManyWithoutShopNestedInput
+    productPairings?: ProductPairingUncheckedUpdateManyWithoutShopNestedInput
     customers?: CustomerProfileUncheckedUpdateManyWithoutShopNestedInput
     pickupWindows?: PickupWindowUncheckedUpdateManyWithoutShopNestedInput
     pickupReservations?: PickupReservationUncheckedUpdateManyWithoutShopNestedInput
@@ -122149,6 +125219,7 @@ export namespace Prisma {
     subscriptions?: SubscriptionCreateNestedManyWithoutShopInput
     categories?: CategoryCreateNestedManyWithoutShopInput
     products?: ProductCreateNestedManyWithoutShopInput
+    productPairings?: ProductPairingCreateNestedManyWithoutShopInput
     customers?: CustomerProfileCreateNestedManyWithoutShopInput
     pickupWindows?: PickupWindowCreateNestedManyWithoutShopInput
     deliveryReservations?: DeliveryReservationCreateNestedManyWithoutShopInput
@@ -122234,6 +125305,7 @@ export namespace Prisma {
     subscriptions?: SubscriptionUncheckedCreateNestedManyWithoutShopInput
     categories?: CategoryUncheckedCreateNestedManyWithoutShopInput
     products?: ProductUncheckedCreateNestedManyWithoutShopInput
+    productPairings?: ProductPairingUncheckedCreateNestedManyWithoutShopInput
     customers?: CustomerProfileUncheckedCreateNestedManyWithoutShopInput
     pickupWindows?: PickupWindowUncheckedCreateNestedManyWithoutShopInput
     deliveryReservations?: DeliveryReservationUncheckedCreateNestedManyWithoutShopInput
@@ -122497,6 +125569,7 @@ export namespace Prisma {
     subscriptions?: SubscriptionUpdateManyWithoutShopNestedInput
     categories?: CategoryUpdateManyWithoutShopNestedInput
     products?: ProductUpdateManyWithoutShopNestedInput
+    productPairings?: ProductPairingUpdateManyWithoutShopNestedInput
     customers?: CustomerProfileUpdateManyWithoutShopNestedInput
     pickupWindows?: PickupWindowUpdateManyWithoutShopNestedInput
     deliveryReservations?: DeliveryReservationUpdateManyWithoutShopNestedInput
@@ -122582,6 +125655,7 @@ export namespace Prisma {
     subscriptions?: SubscriptionUncheckedUpdateManyWithoutShopNestedInput
     categories?: CategoryUncheckedUpdateManyWithoutShopNestedInput
     products?: ProductUncheckedUpdateManyWithoutShopNestedInput
+    productPairings?: ProductPairingUncheckedUpdateManyWithoutShopNestedInput
     customers?: CustomerProfileUncheckedUpdateManyWithoutShopNestedInput
     pickupWindows?: PickupWindowUncheckedUpdateManyWithoutShopNestedInput
     deliveryReservations?: DeliveryReservationUncheckedUpdateManyWithoutShopNestedInput
@@ -122841,6 +125915,7 @@ export namespace Prisma {
     subscriptions?: SubscriptionCreateNestedManyWithoutShopInput
     categories?: CategoryCreateNestedManyWithoutShopInput
     products?: ProductCreateNestedManyWithoutShopInput
+    productPairings?: ProductPairingCreateNestedManyWithoutShopInput
     customers?: CustomerProfileCreateNestedManyWithoutShopInput
     pickupWindows?: PickupWindowCreateNestedManyWithoutShopInput
     pickupReservations?: PickupReservationCreateNestedManyWithoutShopInput
@@ -122926,6 +126001,7 @@ export namespace Prisma {
     subscriptions?: SubscriptionUncheckedCreateNestedManyWithoutShopInput
     categories?: CategoryUncheckedCreateNestedManyWithoutShopInput
     products?: ProductUncheckedCreateNestedManyWithoutShopInput
+    productPairings?: ProductPairingUncheckedCreateNestedManyWithoutShopInput
     customers?: CustomerProfileUncheckedCreateNestedManyWithoutShopInput
     pickupWindows?: PickupWindowUncheckedCreateNestedManyWithoutShopInput
     pickupReservations?: PickupReservationUncheckedCreateNestedManyWithoutShopInput
@@ -123189,6 +126265,7 @@ export namespace Prisma {
     subscriptions?: SubscriptionUpdateManyWithoutShopNestedInput
     categories?: CategoryUpdateManyWithoutShopNestedInput
     products?: ProductUpdateManyWithoutShopNestedInput
+    productPairings?: ProductPairingUpdateManyWithoutShopNestedInput
     customers?: CustomerProfileUpdateManyWithoutShopNestedInput
     pickupWindows?: PickupWindowUpdateManyWithoutShopNestedInput
     pickupReservations?: PickupReservationUpdateManyWithoutShopNestedInput
@@ -123274,6 +126351,7 @@ export namespace Prisma {
     subscriptions?: SubscriptionUncheckedUpdateManyWithoutShopNestedInput
     categories?: CategoryUncheckedUpdateManyWithoutShopNestedInput
     products?: ProductUncheckedUpdateManyWithoutShopNestedInput
+    productPairings?: ProductPairingUncheckedUpdateManyWithoutShopNestedInput
     customers?: CustomerProfileUncheckedUpdateManyWithoutShopNestedInput
     pickupWindows?: PickupWindowUncheckedUpdateManyWithoutShopNestedInput
     pickupReservations?: PickupReservationUncheckedUpdateManyWithoutShopNestedInput
@@ -123533,6 +126611,7 @@ export namespace Prisma {
     subscriptions?: SubscriptionCreateNestedManyWithoutShopInput
     categories?: CategoryCreateNestedManyWithoutShopInput
     products?: ProductCreateNestedManyWithoutShopInput
+    productPairings?: ProductPairingCreateNestedManyWithoutShopInput
     customers?: CustomerProfileCreateNestedManyWithoutShopInput
     pickupWindows?: PickupWindowCreateNestedManyWithoutShopInput
     pickupReservations?: PickupReservationCreateNestedManyWithoutShopInput
@@ -123618,6 +126697,7 @@ export namespace Prisma {
     subscriptions?: SubscriptionUncheckedCreateNestedManyWithoutShopInput
     categories?: CategoryUncheckedCreateNestedManyWithoutShopInput
     products?: ProductUncheckedCreateNestedManyWithoutShopInput
+    productPairings?: ProductPairingUncheckedCreateNestedManyWithoutShopInput
     customers?: CustomerProfileUncheckedCreateNestedManyWithoutShopInput
     pickupWindows?: PickupWindowUncheckedCreateNestedManyWithoutShopInput
     pickupReservations?: PickupReservationUncheckedCreateNestedManyWithoutShopInput
@@ -123838,6 +126918,7 @@ export namespace Prisma {
     subscriptions?: SubscriptionUpdateManyWithoutShopNestedInput
     categories?: CategoryUpdateManyWithoutShopNestedInput
     products?: ProductUpdateManyWithoutShopNestedInput
+    productPairings?: ProductPairingUpdateManyWithoutShopNestedInput
     customers?: CustomerProfileUpdateManyWithoutShopNestedInput
     pickupWindows?: PickupWindowUpdateManyWithoutShopNestedInput
     pickupReservations?: PickupReservationUpdateManyWithoutShopNestedInput
@@ -123923,6 +127004,7 @@ export namespace Prisma {
     subscriptions?: SubscriptionUncheckedUpdateManyWithoutShopNestedInput
     categories?: CategoryUncheckedUpdateManyWithoutShopNestedInput
     products?: ProductUncheckedUpdateManyWithoutShopNestedInput
+    productPairings?: ProductPairingUncheckedUpdateManyWithoutShopNestedInput
     customers?: CustomerProfileUncheckedUpdateManyWithoutShopNestedInput
     pickupWindows?: PickupWindowUncheckedUpdateManyWithoutShopNestedInput
     pickupReservations?: PickupReservationUncheckedUpdateManyWithoutShopNestedInput
@@ -124133,6 +127215,7 @@ export namespace Prisma {
     subscriptions?: SubscriptionCreateNestedManyWithoutShopInput
     categories?: CategoryCreateNestedManyWithoutShopInput
     products?: ProductCreateNestedManyWithoutShopInput
+    productPairings?: ProductPairingCreateNestedManyWithoutShopInput
     customers?: CustomerProfileCreateNestedManyWithoutShopInput
     pickupWindows?: PickupWindowCreateNestedManyWithoutShopInput
     pickupReservations?: PickupReservationCreateNestedManyWithoutShopInput
@@ -124218,6 +127301,7 @@ export namespace Prisma {
     subscriptions?: SubscriptionUncheckedCreateNestedManyWithoutShopInput
     categories?: CategoryUncheckedCreateNestedManyWithoutShopInput
     products?: ProductUncheckedCreateNestedManyWithoutShopInput
+    productPairings?: ProductPairingUncheckedCreateNestedManyWithoutShopInput
     customers?: CustomerProfileUncheckedCreateNestedManyWithoutShopInput
     pickupWindows?: PickupWindowUncheckedCreateNestedManyWithoutShopInput
     pickupReservations?: PickupReservationUncheckedCreateNestedManyWithoutShopInput
@@ -124319,6 +127403,7 @@ export namespace Prisma {
     subscriptions?: SubscriptionUpdateManyWithoutShopNestedInput
     categories?: CategoryUpdateManyWithoutShopNestedInput
     products?: ProductUpdateManyWithoutShopNestedInput
+    productPairings?: ProductPairingUpdateManyWithoutShopNestedInput
     customers?: CustomerProfileUpdateManyWithoutShopNestedInput
     pickupWindows?: PickupWindowUpdateManyWithoutShopNestedInput
     pickupReservations?: PickupReservationUpdateManyWithoutShopNestedInput
@@ -124404,6 +127489,7 @@ export namespace Prisma {
     subscriptions?: SubscriptionUncheckedUpdateManyWithoutShopNestedInput
     categories?: CategoryUncheckedUpdateManyWithoutShopNestedInput
     products?: ProductUncheckedUpdateManyWithoutShopNestedInput
+    productPairings?: ProductPairingUncheckedUpdateManyWithoutShopNestedInput
     customers?: CustomerProfileUncheckedUpdateManyWithoutShopNestedInput
     pickupWindows?: PickupWindowUncheckedUpdateManyWithoutShopNestedInput
     pickupReservations?: PickupReservationUncheckedUpdateManyWithoutShopNestedInput
@@ -124489,6 +127575,7 @@ export namespace Prisma {
     subscriptions?: SubscriptionCreateNestedManyWithoutShopInput
     categories?: CategoryCreateNestedManyWithoutShopInput
     products?: ProductCreateNestedManyWithoutShopInput
+    productPairings?: ProductPairingCreateNestedManyWithoutShopInput
     customers?: CustomerProfileCreateNestedManyWithoutShopInput
     pickupWindows?: PickupWindowCreateNestedManyWithoutShopInput
     pickupReservations?: PickupReservationCreateNestedManyWithoutShopInput
@@ -124574,6 +127661,7 @@ export namespace Prisma {
     subscriptions?: SubscriptionUncheckedCreateNestedManyWithoutShopInput
     categories?: CategoryUncheckedCreateNestedManyWithoutShopInput
     products?: ProductUncheckedCreateNestedManyWithoutShopInput
+    productPairings?: ProductPairingUncheckedCreateNestedManyWithoutShopInput
     customers?: CustomerProfileUncheckedCreateNestedManyWithoutShopInput
     pickupWindows?: PickupWindowUncheckedCreateNestedManyWithoutShopInput
     pickupReservations?: PickupReservationUncheckedCreateNestedManyWithoutShopInput
@@ -124618,7 +127706,7 @@ export namespace Prisma {
   export type CustomerProfileCreateWithoutOrdersInput = {
     id?: string
     name: string
-    phone: string
+    phone?: string | null
     email?: string | null
     birthday?: Date | string | null
     referralCode?: string | null
@@ -124652,7 +127740,7 @@ export namespace Prisma {
     shopId: string
     userId?: string | null
     name: string
-    phone: string
+    phone?: string | null
     email?: string | null
     birthday?: Date | string | null
     referralCode?: string | null
@@ -125284,6 +128372,7 @@ export namespace Prisma {
     subscriptions?: SubscriptionUpdateManyWithoutShopNestedInput
     categories?: CategoryUpdateManyWithoutShopNestedInput
     products?: ProductUpdateManyWithoutShopNestedInput
+    productPairings?: ProductPairingUpdateManyWithoutShopNestedInput
     customers?: CustomerProfileUpdateManyWithoutShopNestedInput
     pickupWindows?: PickupWindowUpdateManyWithoutShopNestedInput
     pickupReservations?: PickupReservationUpdateManyWithoutShopNestedInput
@@ -125369,6 +128458,7 @@ export namespace Prisma {
     subscriptions?: SubscriptionUncheckedUpdateManyWithoutShopNestedInput
     categories?: CategoryUncheckedUpdateManyWithoutShopNestedInput
     products?: ProductUncheckedUpdateManyWithoutShopNestedInput
+    productPairings?: ProductPairingUncheckedUpdateManyWithoutShopNestedInput
     customers?: CustomerProfileUncheckedUpdateManyWithoutShopNestedInput
     pickupWindows?: PickupWindowUncheckedUpdateManyWithoutShopNestedInput
     pickupReservations?: PickupReservationUncheckedUpdateManyWithoutShopNestedInput
@@ -125419,7 +128509,7 @@ export namespace Prisma {
   export type CustomerProfileUpdateWithoutOrdersInput = {
     id?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
-    phone?: StringFieldUpdateOperationsInput | string
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
     email?: NullableStringFieldUpdateOperationsInput | string | null
     birthday?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     referralCode?: NullableStringFieldUpdateOperationsInput | string | null
@@ -125453,7 +128543,7 @@ export namespace Prisma {
     shopId?: StringFieldUpdateOperationsInput | string
     userId?: NullableStringFieldUpdateOperationsInput | string | null
     name?: StringFieldUpdateOperationsInput | string
-    phone?: StringFieldUpdateOperationsInput | string
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
     email?: NullableStringFieldUpdateOperationsInput | string | null
     birthday?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     referralCode?: NullableStringFieldUpdateOperationsInput | string | null
@@ -126023,6 +129113,7 @@ export namespace Prisma {
     servesMin?: number | null
     servesMax?: number | null
     preparationDays?: number
+    preparationHours?: number | null
     isFeatured?: boolean
     isTrending?: boolean
     isBestseller?: boolean
@@ -126038,6 +129129,8 @@ export namespace Prisma {
     images?: ProductImageCreateNestedManyWithoutProductInput
     options?: ProductOptionCreateNestedManyWithoutProductInput
     recipes?: RecipeCreateNestedManyWithoutProductInput
+    pairings?: ProductPairingCreateNestedManyWithoutProductInput
+    pairedBy?: ProductPairingCreateNestedManyWithoutPairedProductInput
   }
 
   export type ProductUncheckedCreateWithoutOrderItemsInput = {
@@ -126052,6 +129145,7 @@ export namespace Prisma {
     servesMin?: number | null
     servesMax?: number | null
     preparationDays?: number
+    preparationHours?: number | null
     isFeatured?: boolean
     isTrending?: boolean
     isBestseller?: boolean
@@ -126065,6 +129159,8 @@ export namespace Prisma {
     images?: ProductImageUncheckedCreateNestedManyWithoutProductInput
     options?: ProductOptionUncheckedCreateNestedManyWithoutProductInput
     recipes?: RecipeUncheckedCreateNestedManyWithoutProductInput
+    pairings?: ProductPairingUncheckedCreateNestedManyWithoutProductInput
+    pairedBy?: ProductPairingUncheckedCreateNestedManyWithoutPairedProductInput
   }
 
   export type ProductCreateOrConnectWithoutOrderItemsInput = {
@@ -126218,6 +129314,7 @@ export namespace Prisma {
     servesMin?: NullableIntFieldUpdateOperationsInput | number | null
     servesMax?: NullableIntFieldUpdateOperationsInput | number | null
     preparationDays?: IntFieldUpdateOperationsInput | number
+    preparationHours?: NullableIntFieldUpdateOperationsInput | number | null
     isFeatured?: BoolFieldUpdateOperationsInput | boolean
     isTrending?: BoolFieldUpdateOperationsInput | boolean
     isBestseller?: BoolFieldUpdateOperationsInput | boolean
@@ -126233,6 +129330,8 @@ export namespace Prisma {
     images?: ProductImageUpdateManyWithoutProductNestedInput
     options?: ProductOptionUpdateManyWithoutProductNestedInput
     recipes?: RecipeUpdateManyWithoutProductNestedInput
+    pairings?: ProductPairingUpdateManyWithoutProductNestedInput
+    pairedBy?: ProductPairingUpdateManyWithoutPairedProductNestedInput
   }
 
   export type ProductUncheckedUpdateWithoutOrderItemsInput = {
@@ -126247,6 +129346,7 @@ export namespace Prisma {
     servesMin?: NullableIntFieldUpdateOperationsInput | number | null
     servesMax?: NullableIntFieldUpdateOperationsInput | number | null
     preparationDays?: IntFieldUpdateOperationsInput | number
+    preparationHours?: NullableIntFieldUpdateOperationsInput | number | null
     isFeatured?: BoolFieldUpdateOperationsInput | boolean
     isTrending?: BoolFieldUpdateOperationsInput | boolean
     isBestseller?: BoolFieldUpdateOperationsInput | boolean
@@ -126260,6 +129360,8 @@ export namespace Prisma {
     images?: ProductImageUncheckedUpdateManyWithoutProductNestedInput
     options?: ProductOptionUncheckedUpdateManyWithoutProductNestedInput
     recipes?: RecipeUncheckedUpdateManyWithoutProductNestedInput
+    pairings?: ProductPairingUncheckedUpdateManyWithoutProductNestedInput
+    pairedBy?: ProductPairingUncheckedUpdateManyWithoutPairedProductNestedInput
   }
 
   export type OrderCreateWithoutStatusHistoryInput = {
@@ -126385,6 +129487,7 @@ export namespace Prisma {
     id?: string
     email: string
     phone?: string | null
+    firebaseUid?: string | null
     name: string
     passwordHash: string
     isPlatformAdmin?: boolean
@@ -126406,12 +129509,14 @@ export namespace Prisma {
     platformBackups?: PlatformBackupCreateNestedManyWithoutCreatedByInput
     auditLogs?: AuditLogCreateNestedManyWithoutActorInput
     notifications?: NotificationCreateNestedManyWithoutUserInput
+    pushSubscriptions?: PushSubscriptionCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutOrderStatusChangesInput = {
     id?: string
     email: string
     phone?: string | null
+    firebaseUid?: string | null
     name: string
     passwordHash: string
     isPlatformAdmin?: boolean
@@ -126433,6 +129538,7 @@ export namespace Prisma {
     platformBackups?: PlatformBackupUncheckedCreateNestedManyWithoutCreatedByInput
     auditLogs?: AuditLogUncheckedCreateNestedManyWithoutActorInput
     notifications?: NotificationUncheckedCreateNestedManyWithoutUserInput
+    pushSubscriptions?: PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutOrderStatusChangesInput = {
@@ -126580,6 +129686,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     email?: StringFieldUpdateOperationsInput | string
     phone?: NullableStringFieldUpdateOperationsInput | string | null
+    firebaseUid?: NullableStringFieldUpdateOperationsInput | string | null
     name?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
     isPlatformAdmin?: BoolFieldUpdateOperationsInput | boolean
@@ -126601,12 +129708,14 @@ export namespace Prisma {
     platformBackups?: PlatformBackupUpdateManyWithoutCreatedByNestedInput
     auditLogs?: AuditLogUpdateManyWithoutActorNestedInput
     notifications?: NotificationUpdateManyWithoutUserNestedInput
+    pushSubscriptions?: PushSubscriptionUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutOrderStatusChangesInput = {
     id?: StringFieldUpdateOperationsInput | string
     email?: StringFieldUpdateOperationsInput | string
     phone?: NullableStringFieldUpdateOperationsInput | string | null
+    firebaseUid?: NullableStringFieldUpdateOperationsInput | string | null
     name?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
     isPlatformAdmin?: BoolFieldUpdateOperationsInput | boolean
@@ -126628,6 +129737,7 @@ export namespace Prisma {
     platformBackups?: PlatformBackupUncheckedUpdateManyWithoutCreatedByNestedInput
     auditLogs?: AuditLogUncheckedUpdateManyWithoutActorNestedInput
     notifications?: NotificationUncheckedUpdateManyWithoutUserNestedInput
+    pushSubscriptions?: PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type OrderCreateWithoutPaymentsInput = {
@@ -126753,6 +129863,7 @@ export namespace Prisma {
     id?: string
     email: string
     phone?: string | null
+    firebaseUid?: string | null
     name: string
     passwordHash: string
     isPlatformAdmin?: boolean
@@ -126774,12 +129885,14 @@ export namespace Prisma {
     platformBackups?: PlatformBackupCreateNestedManyWithoutCreatedByInput
     auditLogs?: AuditLogCreateNestedManyWithoutActorInput
     notifications?: NotificationCreateNestedManyWithoutUserInput
+    pushSubscriptions?: PushSubscriptionCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutReviewedPaymentsInput = {
     id?: string
     email: string
     phone?: string | null
+    firebaseUid?: string | null
     name: string
     passwordHash: string
     isPlatformAdmin?: boolean
@@ -126801,6 +129914,7 @@ export namespace Prisma {
     platformBackups?: PlatformBackupUncheckedCreateNestedManyWithoutCreatedByInput
     auditLogs?: AuditLogUncheckedCreateNestedManyWithoutActorInput
     notifications?: NotificationUncheckedCreateNestedManyWithoutUserInput
+    pushSubscriptions?: PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutReviewedPaymentsInput = {
@@ -126973,6 +130087,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     email?: StringFieldUpdateOperationsInput | string
     phone?: NullableStringFieldUpdateOperationsInput | string | null
+    firebaseUid?: NullableStringFieldUpdateOperationsInput | string | null
     name?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
     isPlatformAdmin?: BoolFieldUpdateOperationsInput | boolean
@@ -126994,12 +130109,14 @@ export namespace Prisma {
     platformBackups?: PlatformBackupUpdateManyWithoutCreatedByNestedInput
     auditLogs?: AuditLogUpdateManyWithoutActorNestedInput
     notifications?: NotificationUpdateManyWithoutUserNestedInput
+    pushSubscriptions?: PushSubscriptionUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutReviewedPaymentsInput = {
     id?: StringFieldUpdateOperationsInput | string
     email?: StringFieldUpdateOperationsInput | string
     phone?: NullableStringFieldUpdateOperationsInput | string | null
+    firebaseUid?: NullableStringFieldUpdateOperationsInput | string | null
     name?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
     isPlatformAdmin?: BoolFieldUpdateOperationsInput | boolean
@@ -127021,6 +130138,7 @@ export namespace Prisma {
     platformBackups?: PlatformBackupUncheckedUpdateManyWithoutCreatedByNestedInput
     auditLogs?: AuditLogUncheckedUpdateManyWithoutActorNestedInput
     notifications?: NotificationUncheckedUpdateManyWithoutUserNestedInput
+    pushSubscriptions?: PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type PaymentLedgerEntryUpsertWithoutPaymentInput = {
@@ -127103,6 +130221,7 @@ export namespace Prisma {
     subscriptions?: SubscriptionCreateNestedManyWithoutShopInput
     categories?: CategoryCreateNestedManyWithoutShopInput
     products?: ProductCreateNestedManyWithoutShopInput
+    productPairings?: ProductPairingCreateNestedManyWithoutShopInput
     customers?: CustomerProfileCreateNestedManyWithoutShopInput
     pickupWindows?: PickupWindowCreateNestedManyWithoutShopInput
     pickupReservations?: PickupReservationCreateNestedManyWithoutShopInput
@@ -127188,6 +130307,7 @@ export namespace Prisma {
     subscriptions?: SubscriptionUncheckedCreateNestedManyWithoutShopInput
     categories?: CategoryUncheckedCreateNestedManyWithoutShopInput
     products?: ProductUncheckedCreateNestedManyWithoutShopInput
+    productPairings?: ProductPairingUncheckedCreateNestedManyWithoutShopInput
     customers?: CustomerProfileUncheckedCreateNestedManyWithoutShopInput
     pickupWindows?: PickupWindowUncheckedCreateNestedManyWithoutShopInput
     pickupReservations?: PickupReservationUncheckedCreateNestedManyWithoutShopInput
@@ -127451,6 +130571,7 @@ export namespace Prisma {
     subscriptions?: SubscriptionUpdateManyWithoutShopNestedInput
     categories?: CategoryUpdateManyWithoutShopNestedInput
     products?: ProductUpdateManyWithoutShopNestedInput
+    productPairings?: ProductPairingUpdateManyWithoutShopNestedInput
     customers?: CustomerProfileUpdateManyWithoutShopNestedInput
     pickupWindows?: PickupWindowUpdateManyWithoutShopNestedInput
     pickupReservations?: PickupReservationUpdateManyWithoutShopNestedInput
@@ -127536,6 +130657,7 @@ export namespace Prisma {
     subscriptions?: SubscriptionUncheckedUpdateManyWithoutShopNestedInput
     categories?: CategoryUncheckedUpdateManyWithoutShopNestedInput
     products?: ProductUncheckedUpdateManyWithoutShopNestedInput
+    productPairings?: ProductPairingUncheckedUpdateManyWithoutShopNestedInput
     customers?: CustomerProfileUncheckedUpdateManyWithoutShopNestedInput
     pickupWindows?: PickupWindowUncheckedUpdateManyWithoutShopNestedInput
     pickupReservations?: PickupReservationUncheckedUpdateManyWithoutShopNestedInput
@@ -127795,6 +130917,7 @@ export namespace Prisma {
     subscriptions?: SubscriptionCreateNestedManyWithoutShopInput
     categories?: CategoryCreateNestedManyWithoutShopInput
     products?: ProductCreateNestedManyWithoutShopInput
+    productPairings?: ProductPairingCreateNestedManyWithoutShopInput
     customers?: CustomerProfileCreateNestedManyWithoutShopInput
     pickupWindows?: PickupWindowCreateNestedManyWithoutShopInput
     pickupReservations?: PickupReservationCreateNestedManyWithoutShopInput
@@ -127880,6 +131003,7 @@ export namespace Prisma {
     subscriptions?: SubscriptionUncheckedCreateNestedManyWithoutShopInput
     categories?: CategoryUncheckedCreateNestedManyWithoutShopInput
     products?: ProductUncheckedCreateNestedManyWithoutShopInput
+    productPairings?: ProductPairingUncheckedCreateNestedManyWithoutShopInput
     customers?: CustomerProfileUncheckedCreateNestedManyWithoutShopInput
     pickupWindows?: PickupWindowUncheckedCreateNestedManyWithoutShopInput
     pickupReservations?: PickupReservationUncheckedCreateNestedManyWithoutShopInput
@@ -128147,6 +131271,7 @@ export namespace Prisma {
     subscriptions?: SubscriptionUpdateManyWithoutShopNestedInput
     categories?: CategoryUpdateManyWithoutShopNestedInput
     products?: ProductUpdateManyWithoutShopNestedInput
+    productPairings?: ProductPairingUpdateManyWithoutShopNestedInput
     customers?: CustomerProfileUpdateManyWithoutShopNestedInput
     pickupWindows?: PickupWindowUpdateManyWithoutShopNestedInput
     pickupReservations?: PickupReservationUpdateManyWithoutShopNestedInput
@@ -128232,6 +131357,7 @@ export namespace Prisma {
     subscriptions?: SubscriptionUncheckedUpdateManyWithoutShopNestedInput
     categories?: CategoryUncheckedUpdateManyWithoutShopNestedInput
     products?: ProductUncheckedUpdateManyWithoutShopNestedInput
+    productPairings?: ProductPairingUncheckedUpdateManyWithoutShopNestedInput
     customers?: CustomerProfileUncheckedUpdateManyWithoutShopNestedInput
     pickupWindows?: PickupWindowUncheckedUpdateManyWithoutShopNestedInput
     pickupReservations?: PickupReservationUncheckedUpdateManyWithoutShopNestedInput
@@ -128349,6 +131475,7 @@ export namespace Prisma {
     subscriptions?: SubscriptionCreateNestedManyWithoutShopInput
     categories?: CategoryCreateNestedManyWithoutShopInput
     products?: ProductCreateNestedManyWithoutShopInput
+    productPairings?: ProductPairingCreateNestedManyWithoutShopInput
     customers?: CustomerProfileCreateNestedManyWithoutShopInput
     pickupWindows?: PickupWindowCreateNestedManyWithoutShopInput
     pickupReservations?: PickupReservationCreateNestedManyWithoutShopInput
@@ -128434,6 +131561,7 @@ export namespace Prisma {
     subscriptions?: SubscriptionUncheckedCreateNestedManyWithoutShopInput
     categories?: CategoryUncheckedCreateNestedManyWithoutShopInput
     products?: ProductUncheckedCreateNestedManyWithoutShopInput
+    productPairings?: ProductPairingUncheckedCreateNestedManyWithoutShopInput
     customers?: CustomerProfileUncheckedCreateNestedManyWithoutShopInput
     pickupWindows?: PickupWindowUncheckedCreateNestedManyWithoutShopInput
     pickupReservations?: PickupReservationUncheckedCreateNestedManyWithoutShopInput
@@ -128478,7 +131606,7 @@ export namespace Prisma {
   export type CustomerProfileCreateWithoutCustomRequestsInput = {
     id?: string
     name: string
-    phone: string
+    phone?: string | null
     email?: string | null
     birthday?: Date | string | null
     referralCode?: string | null
@@ -128512,7 +131640,7 @@ export namespace Prisma {
     shopId: string
     userId?: string | null
     name: string
-    phone: string
+    phone?: string | null
     email?: string | null
     birthday?: Date | string | null
     referralCode?: string | null
@@ -128819,6 +131947,7 @@ export namespace Prisma {
     subscriptions?: SubscriptionUpdateManyWithoutShopNestedInput
     categories?: CategoryUpdateManyWithoutShopNestedInput
     products?: ProductUpdateManyWithoutShopNestedInput
+    productPairings?: ProductPairingUpdateManyWithoutShopNestedInput
     customers?: CustomerProfileUpdateManyWithoutShopNestedInput
     pickupWindows?: PickupWindowUpdateManyWithoutShopNestedInput
     pickupReservations?: PickupReservationUpdateManyWithoutShopNestedInput
@@ -128904,6 +132033,7 @@ export namespace Prisma {
     subscriptions?: SubscriptionUncheckedUpdateManyWithoutShopNestedInput
     categories?: CategoryUncheckedUpdateManyWithoutShopNestedInput
     products?: ProductUncheckedUpdateManyWithoutShopNestedInput
+    productPairings?: ProductPairingUncheckedUpdateManyWithoutShopNestedInput
     customers?: CustomerProfileUncheckedUpdateManyWithoutShopNestedInput
     pickupWindows?: PickupWindowUncheckedUpdateManyWithoutShopNestedInput
     pickupReservations?: PickupReservationUncheckedUpdateManyWithoutShopNestedInput
@@ -128954,7 +132084,7 @@ export namespace Prisma {
   export type CustomerProfileUpdateWithoutCustomRequestsInput = {
     id?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
-    phone?: StringFieldUpdateOperationsInput | string
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
     email?: NullableStringFieldUpdateOperationsInput | string | null
     birthday?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     referralCode?: NullableStringFieldUpdateOperationsInput | string | null
@@ -128988,7 +132118,7 @@ export namespace Prisma {
     shopId?: StringFieldUpdateOperationsInput | string
     userId?: NullableStringFieldUpdateOperationsInput | string | null
     name?: StringFieldUpdateOperationsInput | string
-    phone?: StringFieldUpdateOperationsInput | string
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
     email?: NullableStringFieldUpdateOperationsInput | string | null
     birthday?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     referralCode?: NullableStringFieldUpdateOperationsInput | string | null
@@ -129295,6 +132425,7 @@ export namespace Prisma {
     id?: string
     email: string
     phone?: string | null
+    firebaseUid?: string | null
     name: string
     passwordHash: string
     isPlatformAdmin?: boolean
@@ -129316,12 +132447,14 @@ export namespace Prisma {
     platformBackups?: PlatformBackupCreateNestedManyWithoutCreatedByInput
     auditLogs?: AuditLogCreateNestedManyWithoutActorInput
     notifications?: NotificationCreateNestedManyWithoutUserInput
+    pushSubscriptions?: PushSubscriptionCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutCustomRequestEventsInput = {
     id?: string
     email: string
     phone?: string | null
+    firebaseUid?: string | null
     name: string
     passwordHash: string
     isPlatformAdmin?: boolean
@@ -129343,6 +132476,7 @@ export namespace Prisma {
     platformBackups?: PlatformBackupUncheckedCreateNestedManyWithoutCreatedByInput
     auditLogs?: AuditLogUncheckedCreateNestedManyWithoutActorInput
     notifications?: NotificationUncheckedCreateNestedManyWithoutUserInput
+    pushSubscriptions?: PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutCustomRequestEventsInput = {
@@ -129442,6 +132576,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     email?: StringFieldUpdateOperationsInput | string
     phone?: NullableStringFieldUpdateOperationsInput | string | null
+    firebaseUid?: NullableStringFieldUpdateOperationsInput | string | null
     name?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
     isPlatformAdmin?: BoolFieldUpdateOperationsInput | boolean
@@ -129463,12 +132598,14 @@ export namespace Prisma {
     platformBackups?: PlatformBackupUpdateManyWithoutCreatedByNestedInput
     auditLogs?: AuditLogUpdateManyWithoutActorNestedInput
     notifications?: NotificationUpdateManyWithoutUserNestedInput
+    pushSubscriptions?: PushSubscriptionUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutCustomRequestEventsInput = {
     id?: StringFieldUpdateOperationsInput | string
     email?: StringFieldUpdateOperationsInput | string
     phone?: NullableStringFieldUpdateOperationsInput | string | null
+    firebaseUid?: NullableStringFieldUpdateOperationsInput | string | null
     name?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
     isPlatformAdmin?: BoolFieldUpdateOperationsInput | boolean
@@ -129490,6 +132627,7 @@ export namespace Prisma {
     platformBackups?: PlatformBackupUncheckedUpdateManyWithoutCreatedByNestedInput
     auditLogs?: AuditLogUncheckedUpdateManyWithoutActorNestedInput
     notifications?: NotificationUncheckedUpdateManyWithoutUserNestedInput
+    pushSubscriptions?: PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type CustomCakeRequestCreateWithoutImagesInput = {
@@ -129964,6 +133102,7 @@ export namespace Prisma {
     subscriptions?: SubscriptionCreateNestedManyWithoutShopInput
     categories?: CategoryCreateNestedManyWithoutShopInput
     products?: ProductCreateNestedManyWithoutShopInput
+    productPairings?: ProductPairingCreateNestedManyWithoutShopInput
     customers?: CustomerProfileCreateNestedManyWithoutShopInput
     pickupWindows?: PickupWindowCreateNestedManyWithoutShopInput
     pickupReservations?: PickupReservationCreateNestedManyWithoutShopInput
@@ -130049,6 +133188,7 @@ export namespace Prisma {
     subscriptions?: SubscriptionUncheckedCreateNestedManyWithoutShopInput
     categories?: CategoryUncheckedCreateNestedManyWithoutShopInput
     products?: ProductUncheckedCreateNestedManyWithoutShopInput
+    productPairings?: ProductPairingUncheckedCreateNestedManyWithoutShopInput
     customers?: CustomerProfileUncheckedCreateNestedManyWithoutShopInput
     pickupWindows?: PickupWindowUncheckedCreateNestedManyWithoutShopInput
     pickupReservations?: PickupReservationUncheckedCreateNestedManyWithoutShopInput
@@ -130228,6 +133368,7 @@ export namespace Prisma {
     subscriptions?: SubscriptionUpdateManyWithoutShopNestedInput
     categories?: CategoryUpdateManyWithoutShopNestedInput
     products?: ProductUpdateManyWithoutShopNestedInput
+    productPairings?: ProductPairingUpdateManyWithoutShopNestedInput
     customers?: CustomerProfileUpdateManyWithoutShopNestedInput
     pickupWindows?: PickupWindowUpdateManyWithoutShopNestedInput
     pickupReservations?: PickupReservationUpdateManyWithoutShopNestedInput
@@ -130313,6 +133454,7 @@ export namespace Prisma {
     subscriptions?: SubscriptionUncheckedUpdateManyWithoutShopNestedInput
     categories?: CategoryUncheckedUpdateManyWithoutShopNestedInput
     products?: ProductUncheckedUpdateManyWithoutShopNestedInput
+    productPairings?: ProductPairingUncheckedUpdateManyWithoutShopNestedInput
     customers?: CustomerProfileUncheckedUpdateManyWithoutShopNestedInput
     pickupWindows?: PickupWindowUncheckedUpdateManyWithoutShopNestedInput
     pickupReservations?: PickupReservationUncheckedUpdateManyWithoutShopNestedInput
@@ -130430,6 +133572,7 @@ export namespace Prisma {
     subscriptions?: SubscriptionCreateNestedManyWithoutShopInput
     categories?: CategoryCreateNestedManyWithoutShopInput
     products?: ProductCreateNestedManyWithoutShopInput
+    productPairings?: ProductPairingCreateNestedManyWithoutShopInput
     customers?: CustomerProfileCreateNestedManyWithoutShopInput
     pickupWindows?: PickupWindowCreateNestedManyWithoutShopInput
     pickupReservations?: PickupReservationCreateNestedManyWithoutShopInput
@@ -130515,6 +133658,7 @@ export namespace Prisma {
     subscriptions?: SubscriptionUncheckedCreateNestedManyWithoutShopInput
     categories?: CategoryUncheckedCreateNestedManyWithoutShopInput
     products?: ProductUncheckedCreateNestedManyWithoutShopInput
+    productPairings?: ProductPairingUncheckedCreateNestedManyWithoutShopInput
     customers?: CustomerProfileUncheckedCreateNestedManyWithoutShopInput
     pickupWindows?: PickupWindowUncheckedCreateNestedManyWithoutShopInput
     pickupReservations?: PickupReservationUncheckedCreateNestedManyWithoutShopInput
@@ -130718,6 +133862,7 @@ export namespace Prisma {
     subscriptions?: SubscriptionUpdateManyWithoutShopNestedInput
     categories?: CategoryUpdateManyWithoutShopNestedInput
     products?: ProductUpdateManyWithoutShopNestedInput
+    productPairings?: ProductPairingUpdateManyWithoutShopNestedInput
     customers?: CustomerProfileUpdateManyWithoutShopNestedInput
     pickupWindows?: PickupWindowUpdateManyWithoutShopNestedInput
     pickupReservations?: PickupReservationUpdateManyWithoutShopNestedInput
@@ -130803,6 +133948,7 @@ export namespace Prisma {
     subscriptions?: SubscriptionUncheckedUpdateManyWithoutShopNestedInput
     categories?: CategoryUncheckedUpdateManyWithoutShopNestedInput
     products?: ProductUncheckedUpdateManyWithoutShopNestedInput
+    productPairings?: ProductPairingUncheckedUpdateManyWithoutShopNestedInput
     customers?: CustomerProfileUncheckedUpdateManyWithoutShopNestedInput
     pickupWindows?: PickupWindowUncheckedUpdateManyWithoutShopNestedInput
     pickupReservations?: PickupReservationUncheckedUpdateManyWithoutShopNestedInput
@@ -130947,6 +134093,7 @@ export namespace Prisma {
     subscriptions?: SubscriptionCreateNestedManyWithoutShopInput
     categories?: CategoryCreateNestedManyWithoutShopInput
     products?: ProductCreateNestedManyWithoutShopInput
+    productPairings?: ProductPairingCreateNestedManyWithoutShopInput
     customers?: CustomerProfileCreateNestedManyWithoutShopInput
     pickupWindows?: PickupWindowCreateNestedManyWithoutShopInput
     pickupReservations?: PickupReservationCreateNestedManyWithoutShopInput
@@ -131032,6 +134179,7 @@ export namespace Prisma {
     subscriptions?: SubscriptionUncheckedCreateNestedManyWithoutShopInput
     categories?: CategoryUncheckedCreateNestedManyWithoutShopInput
     products?: ProductUncheckedCreateNestedManyWithoutShopInput
+    productPairings?: ProductPairingUncheckedCreateNestedManyWithoutShopInput
     customers?: CustomerProfileUncheckedCreateNestedManyWithoutShopInput
     pickupWindows?: PickupWindowUncheckedCreateNestedManyWithoutShopInput
     pickupReservations?: PickupReservationUncheckedCreateNestedManyWithoutShopInput
@@ -131247,6 +134395,7 @@ export namespace Prisma {
     subscriptions?: SubscriptionUpdateManyWithoutShopNestedInput
     categories?: CategoryUpdateManyWithoutShopNestedInput
     products?: ProductUpdateManyWithoutShopNestedInput
+    productPairings?: ProductPairingUpdateManyWithoutShopNestedInput
     customers?: CustomerProfileUpdateManyWithoutShopNestedInput
     pickupWindows?: PickupWindowUpdateManyWithoutShopNestedInput
     pickupReservations?: PickupReservationUpdateManyWithoutShopNestedInput
@@ -131332,6 +134481,7 @@ export namespace Prisma {
     subscriptions?: SubscriptionUncheckedUpdateManyWithoutShopNestedInput
     categories?: CategoryUncheckedUpdateManyWithoutShopNestedInput
     products?: ProductUncheckedUpdateManyWithoutShopNestedInput
+    productPairings?: ProductPairingUncheckedUpdateManyWithoutShopNestedInput
     customers?: CustomerProfileUncheckedUpdateManyWithoutShopNestedInput
     pickupWindows?: PickupWindowUncheckedUpdateManyWithoutShopNestedInput
     pickupReservations?: PickupReservationUncheckedUpdateManyWithoutShopNestedInput
@@ -131517,6 +134667,7 @@ export namespace Prisma {
     subscriptions?: SubscriptionCreateNestedManyWithoutShopInput
     categories?: CategoryCreateNestedManyWithoutShopInput
     products?: ProductCreateNestedManyWithoutShopInput
+    productPairings?: ProductPairingCreateNestedManyWithoutShopInput
     customers?: CustomerProfileCreateNestedManyWithoutShopInput
     pickupWindows?: PickupWindowCreateNestedManyWithoutShopInput
     pickupReservations?: PickupReservationCreateNestedManyWithoutShopInput
@@ -131602,6 +134753,7 @@ export namespace Prisma {
     subscriptions?: SubscriptionUncheckedCreateNestedManyWithoutShopInput
     categories?: CategoryUncheckedCreateNestedManyWithoutShopInput
     products?: ProductUncheckedCreateNestedManyWithoutShopInput
+    productPairings?: ProductPairingUncheckedCreateNestedManyWithoutShopInput
     customers?: CustomerProfileUncheckedCreateNestedManyWithoutShopInput
     pickupWindows?: PickupWindowUncheckedCreateNestedManyWithoutShopInput
     pickupReservations?: PickupReservationUncheckedCreateNestedManyWithoutShopInput
@@ -131869,6 +135021,7 @@ export namespace Prisma {
     id?: string
     email: string
     phone?: string | null
+    firebaseUid?: string | null
     name: string
     passwordHash: string
     isPlatformAdmin?: boolean
@@ -131890,12 +135043,14 @@ export namespace Prisma {
     platformBackups?: PlatformBackupCreateNestedManyWithoutCreatedByInput
     auditLogs?: AuditLogCreateNestedManyWithoutActorInput
     notifications?: NotificationCreateNestedManyWithoutUserInput
+    pushSubscriptions?: PushSubscriptionCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutStockMovementsInput = {
     id?: string
     email: string
     phone?: string | null
+    firebaseUid?: string | null
     name: string
     passwordHash: string
     isPlatformAdmin?: boolean
@@ -131917,6 +135072,7 @@ export namespace Prisma {
     platformBackups?: PlatformBackupUncheckedCreateNestedManyWithoutCreatedByInput
     auditLogs?: AuditLogUncheckedCreateNestedManyWithoutActorInput
     notifications?: NotificationUncheckedCreateNestedManyWithoutUserInput
+    pushSubscriptions?: PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutStockMovementsInput = {
@@ -131984,6 +135140,7 @@ export namespace Prisma {
     subscriptions?: SubscriptionUpdateManyWithoutShopNestedInput
     categories?: CategoryUpdateManyWithoutShopNestedInput
     products?: ProductUpdateManyWithoutShopNestedInput
+    productPairings?: ProductPairingUpdateManyWithoutShopNestedInput
     customers?: CustomerProfileUpdateManyWithoutShopNestedInput
     pickupWindows?: PickupWindowUpdateManyWithoutShopNestedInput
     pickupReservations?: PickupReservationUpdateManyWithoutShopNestedInput
@@ -132069,6 +135226,7 @@ export namespace Prisma {
     subscriptions?: SubscriptionUncheckedUpdateManyWithoutShopNestedInput
     categories?: CategoryUncheckedUpdateManyWithoutShopNestedInput
     products?: ProductUncheckedUpdateManyWithoutShopNestedInput
+    productPairings?: ProductPairingUncheckedUpdateManyWithoutShopNestedInput
     customers?: CustomerProfileUncheckedUpdateManyWithoutShopNestedInput
     pickupWindows?: PickupWindowUncheckedUpdateManyWithoutShopNestedInput
     pickupReservations?: PickupReservationUncheckedUpdateManyWithoutShopNestedInput
@@ -132366,6 +135524,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     email?: StringFieldUpdateOperationsInput | string
     phone?: NullableStringFieldUpdateOperationsInput | string | null
+    firebaseUid?: NullableStringFieldUpdateOperationsInput | string | null
     name?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
     isPlatformAdmin?: BoolFieldUpdateOperationsInput | boolean
@@ -132387,12 +135546,14 @@ export namespace Prisma {
     platformBackups?: PlatformBackupUpdateManyWithoutCreatedByNestedInput
     auditLogs?: AuditLogUpdateManyWithoutActorNestedInput
     notifications?: NotificationUpdateManyWithoutUserNestedInput
+    pushSubscriptions?: PushSubscriptionUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutStockMovementsInput = {
     id?: StringFieldUpdateOperationsInput | string
     email?: StringFieldUpdateOperationsInput | string
     phone?: NullableStringFieldUpdateOperationsInput | string | null
+    firebaseUid?: NullableStringFieldUpdateOperationsInput | string | null
     name?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
     isPlatformAdmin?: BoolFieldUpdateOperationsInput | boolean
@@ -132414,6 +135575,7 @@ export namespace Prisma {
     platformBackups?: PlatformBackupUncheckedUpdateManyWithoutCreatedByNestedInput
     auditLogs?: AuditLogUncheckedUpdateManyWithoutActorNestedInput
     notifications?: NotificationUncheckedUpdateManyWithoutUserNestedInput
+    pushSubscriptions?: PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type ShopCreateWithoutRecipesInput = {
@@ -132465,6 +135627,7 @@ export namespace Prisma {
     subscriptions?: SubscriptionCreateNestedManyWithoutShopInput
     categories?: CategoryCreateNestedManyWithoutShopInput
     products?: ProductCreateNestedManyWithoutShopInput
+    productPairings?: ProductPairingCreateNestedManyWithoutShopInput
     customers?: CustomerProfileCreateNestedManyWithoutShopInput
     pickupWindows?: PickupWindowCreateNestedManyWithoutShopInput
     pickupReservations?: PickupReservationCreateNestedManyWithoutShopInput
@@ -132550,6 +135713,7 @@ export namespace Prisma {
     subscriptions?: SubscriptionUncheckedCreateNestedManyWithoutShopInput
     categories?: CategoryUncheckedCreateNestedManyWithoutShopInput
     products?: ProductUncheckedCreateNestedManyWithoutShopInput
+    productPairings?: ProductPairingUncheckedCreateNestedManyWithoutShopInput
     customers?: CustomerProfileUncheckedCreateNestedManyWithoutShopInput
     pickupWindows?: PickupWindowUncheckedCreateNestedManyWithoutShopInput
     pickupReservations?: PickupReservationUncheckedCreateNestedManyWithoutShopInput
@@ -132601,6 +135765,7 @@ export namespace Prisma {
     servesMin?: number | null
     servesMax?: number | null
     preparationDays?: number
+    preparationHours?: number | null
     isFeatured?: boolean
     isTrending?: boolean
     isBestseller?: boolean
@@ -132616,6 +135781,8 @@ export namespace Prisma {
     images?: ProductImageCreateNestedManyWithoutProductInput
     options?: ProductOptionCreateNestedManyWithoutProductInput
     orderItems?: OrderItemCreateNestedManyWithoutProductInput
+    pairings?: ProductPairingCreateNestedManyWithoutProductInput
+    pairedBy?: ProductPairingCreateNestedManyWithoutPairedProductInput
   }
 
   export type ProductUncheckedCreateWithoutRecipesInput = {
@@ -132630,6 +135797,7 @@ export namespace Prisma {
     servesMin?: number | null
     servesMax?: number | null
     preparationDays?: number
+    preparationHours?: number | null
     isFeatured?: boolean
     isTrending?: boolean
     isBestseller?: boolean
@@ -132643,6 +135811,8 @@ export namespace Prisma {
     images?: ProductImageUncheckedCreateNestedManyWithoutProductInput
     options?: ProductOptionUncheckedCreateNestedManyWithoutProductInput
     orderItems?: OrderItemUncheckedCreateNestedManyWithoutProductInput
+    pairings?: ProductPairingUncheckedCreateNestedManyWithoutProductInput
+    pairedBy?: ProductPairingUncheckedCreateNestedManyWithoutPairedProductInput
   }
 
   export type ProductCreateOrConnectWithoutRecipesInput = {
@@ -132734,6 +135904,7 @@ export namespace Prisma {
     subscriptions?: SubscriptionUpdateManyWithoutShopNestedInput
     categories?: CategoryUpdateManyWithoutShopNestedInput
     products?: ProductUpdateManyWithoutShopNestedInput
+    productPairings?: ProductPairingUpdateManyWithoutShopNestedInput
     customers?: CustomerProfileUpdateManyWithoutShopNestedInput
     pickupWindows?: PickupWindowUpdateManyWithoutShopNestedInput
     pickupReservations?: PickupReservationUpdateManyWithoutShopNestedInput
@@ -132819,6 +135990,7 @@ export namespace Prisma {
     subscriptions?: SubscriptionUncheckedUpdateManyWithoutShopNestedInput
     categories?: CategoryUncheckedUpdateManyWithoutShopNestedInput
     products?: ProductUncheckedUpdateManyWithoutShopNestedInput
+    productPairings?: ProductPairingUncheckedUpdateManyWithoutShopNestedInput
     customers?: CustomerProfileUncheckedUpdateManyWithoutShopNestedInput
     pickupWindows?: PickupWindowUncheckedUpdateManyWithoutShopNestedInput
     pickupReservations?: PickupReservationUncheckedUpdateManyWithoutShopNestedInput
@@ -132876,6 +136048,7 @@ export namespace Prisma {
     servesMin?: NullableIntFieldUpdateOperationsInput | number | null
     servesMax?: NullableIntFieldUpdateOperationsInput | number | null
     preparationDays?: IntFieldUpdateOperationsInput | number
+    preparationHours?: NullableIntFieldUpdateOperationsInput | number | null
     isFeatured?: BoolFieldUpdateOperationsInput | boolean
     isTrending?: BoolFieldUpdateOperationsInput | boolean
     isBestseller?: BoolFieldUpdateOperationsInput | boolean
@@ -132891,6 +136064,8 @@ export namespace Prisma {
     images?: ProductImageUpdateManyWithoutProductNestedInput
     options?: ProductOptionUpdateManyWithoutProductNestedInput
     orderItems?: OrderItemUpdateManyWithoutProductNestedInput
+    pairings?: ProductPairingUpdateManyWithoutProductNestedInput
+    pairedBy?: ProductPairingUpdateManyWithoutPairedProductNestedInput
   }
 
   export type ProductUncheckedUpdateWithoutRecipesInput = {
@@ -132905,6 +136080,7 @@ export namespace Prisma {
     servesMin?: NullableIntFieldUpdateOperationsInput | number | null
     servesMax?: NullableIntFieldUpdateOperationsInput | number | null
     preparationDays?: IntFieldUpdateOperationsInput | number
+    preparationHours?: NullableIntFieldUpdateOperationsInput | number | null
     isFeatured?: BoolFieldUpdateOperationsInput | boolean
     isTrending?: BoolFieldUpdateOperationsInput | boolean
     isBestseller?: BoolFieldUpdateOperationsInput | boolean
@@ -132918,6 +136094,8 @@ export namespace Prisma {
     images?: ProductImageUncheckedUpdateManyWithoutProductNestedInput
     options?: ProductOptionUncheckedUpdateManyWithoutProductNestedInput
     orderItems?: OrderItemUncheckedUpdateManyWithoutProductNestedInput
+    pairings?: ProductPairingUncheckedUpdateManyWithoutProductNestedInput
+    pairedBy?: ProductPairingUncheckedUpdateManyWithoutPairedProductNestedInput
   }
 
   export type RecipeIngredientUpsertWithWhereUniqueWithoutRecipeInput = {
@@ -133133,6 +136311,7 @@ export namespace Prisma {
     subscriptions?: SubscriptionCreateNestedManyWithoutShopInput
     categories?: CategoryCreateNestedManyWithoutShopInput
     products?: ProductCreateNestedManyWithoutShopInput
+    productPairings?: ProductPairingCreateNestedManyWithoutShopInput
     customers?: CustomerProfileCreateNestedManyWithoutShopInput
     pickupWindows?: PickupWindowCreateNestedManyWithoutShopInput
     pickupReservations?: PickupReservationCreateNestedManyWithoutShopInput
@@ -133218,6 +136397,7 @@ export namespace Prisma {
     subscriptions?: SubscriptionUncheckedCreateNestedManyWithoutShopInput
     categories?: CategoryUncheckedCreateNestedManyWithoutShopInput
     products?: ProductUncheckedCreateNestedManyWithoutShopInput
+    productPairings?: ProductPairingUncheckedCreateNestedManyWithoutShopInput
     customers?: CustomerProfileUncheckedCreateNestedManyWithoutShopInput
     pickupWindows?: PickupWindowUncheckedCreateNestedManyWithoutShopInput
     pickupReservations?: PickupReservationUncheckedCreateNestedManyWithoutShopInput
@@ -133353,6 +136533,7 @@ export namespace Prisma {
     subscriptions?: SubscriptionUpdateManyWithoutShopNestedInput
     categories?: CategoryUpdateManyWithoutShopNestedInput
     products?: ProductUpdateManyWithoutShopNestedInput
+    productPairings?: ProductPairingUpdateManyWithoutShopNestedInput
     customers?: CustomerProfileUpdateManyWithoutShopNestedInput
     pickupWindows?: PickupWindowUpdateManyWithoutShopNestedInput
     pickupReservations?: PickupReservationUpdateManyWithoutShopNestedInput
@@ -133438,6 +136619,7 @@ export namespace Prisma {
     subscriptions?: SubscriptionUncheckedUpdateManyWithoutShopNestedInput
     categories?: CategoryUncheckedUpdateManyWithoutShopNestedInput
     products?: ProductUncheckedUpdateManyWithoutShopNestedInput
+    productPairings?: ProductPairingUncheckedUpdateManyWithoutShopNestedInput
     customers?: CustomerProfileUncheckedUpdateManyWithoutShopNestedInput
     pickupWindows?: PickupWindowUncheckedUpdateManyWithoutShopNestedInput
     pickupReservations?: PickupReservationUncheckedUpdateManyWithoutShopNestedInput
@@ -133539,6 +136721,7 @@ export namespace Prisma {
     subscriptions?: SubscriptionCreateNestedManyWithoutShopInput
     categories?: CategoryCreateNestedManyWithoutShopInput
     products?: ProductCreateNestedManyWithoutShopInput
+    productPairings?: ProductPairingCreateNestedManyWithoutShopInput
     customers?: CustomerProfileCreateNestedManyWithoutShopInput
     pickupWindows?: PickupWindowCreateNestedManyWithoutShopInput
     pickupReservations?: PickupReservationCreateNestedManyWithoutShopInput
@@ -133624,6 +136807,7 @@ export namespace Prisma {
     subscriptions?: SubscriptionUncheckedCreateNestedManyWithoutShopInput
     categories?: CategoryUncheckedCreateNestedManyWithoutShopInput
     products?: ProductUncheckedCreateNestedManyWithoutShopInput
+    productPairings?: ProductPairingUncheckedCreateNestedManyWithoutShopInput
     customers?: CustomerProfileUncheckedCreateNestedManyWithoutShopInput
     pickupWindows?: PickupWindowUncheckedCreateNestedManyWithoutShopInput
     pickupReservations?: PickupReservationUncheckedCreateNestedManyWithoutShopInput
@@ -133694,6 +136878,7 @@ export namespace Prisma {
     id?: string
     email: string
     phone?: string | null
+    firebaseUid?: string | null
     name: string
     passwordHash: string
     isPlatformAdmin?: boolean
@@ -133715,12 +136900,14 @@ export namespace Prisma {
     platformBackups?: PlatformBackupCreateNestedManyWithoutCreatedByInput
     auditLogs?: AuditLogCreateNestedManyWithoutActorInput
     notifications?: NotificationCreateNestedManyWithoutUserInput
+    pushSubscriptions?: PushSubscriptionCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutExpensesInput = {
     id?: string
     email: string
     phone?: string | null
+    firebaseUid?: string | null
     name: string
     passwordHash: string
     isPlatformAdmin?: boolean
@@ -133742,6 +136929,7 @@ export namespace Prisma {
     platformBackups?: PlatformBackupUncheckedCreateNestedManyWithoutCreatedByInput
     auditLogs?: AuditLogUncheckedCreateNestedManyWithoutActorInput
     notifications?: NotificationUncheckedCreateNestedManyWithoutUserInput
+    pushSubscriptions?: PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutExpensesInput = {
@@ -133809,6 +136997,7 @@ export namespace Prisma {
     subscriptions?: SubscriptionUpdateManyWithoutShopNestedInput
     categories?: CategoryUpdateManyWithoutShopNestedInput
     products?: ProductUpdateManyWithoutShopNestedInput
+    productPairings?: ProductPairingUpdateManyWithoutShopNestedInput
     customers?: CustomerProfileUpdateManyWithoutShopNestedInput
     pickupWindows?: PickupWindowUpdateManyWithoutShopNestedInput
     pickupReservations?: PickupReservationUpdateManyWithoutShopNestedInput
@@ -133894,6 +137083,7 @@ export namespace Prisma {
     subscriptions?: SubscriptionUncheckedUpdateManyWithoutShopNestedInput
     categories?: CategoryUncheckedUpdateManyWithoutShopNestedInput
     products?: ProductUncheckedUpdateManyWithoutShopNestedInput
+    productPairings?: ProductPairingUncheckedUpdateManyWithoutShopNestedInput
     customers?: CustomerProfileUncheckedUpdateManyWithoutShopNestedInput
     pickupWindows?: PickupWindowUncheckedUpdateManyWithoutShopNestedInput
     pickupReservations?: PickupReservationUncheckedUpdateManyWithoutShopNestedInput
@@ -133976,6 +137166,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     email?: StringFieldUpdateOperationsInput | string
     phone?: NullableStringFieldUpdateOperationsInput | string | null
+    firebaseUid?: NullableStringFieldUpdateOperationsInput | string | null
     name?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
     isPlatformAdmin?: BoolFieldUpdateOperationsInput | boolean
@@ -133997,12 +137188,14 @@ export namespace Prisma {
     platformBackups?: PlatformBackupUpdateManyWithoutCreatedByNestedInput
     auditLogs?: AuditLogUpdateManyWithoutActorNestedInput
     notifications?: NotificationUpdateManyWithoutUserNestedInput
+    pushSubscriptions?: PushSubscriptionUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutExpensesInput = {
     id?: StringFieldUpdateOperationsInput | string
     email?: StringFieldUpdateOperationsInput | string
     phone?: NullableStringFieldUpdateOperationsInput | string | null
+    firebaseUid?: NullableStringFieldUpdateOperationsInput | string | null
     name?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
     isPlatformAdmin?: BoolFieldUpdateOperationsInput | boolean
@@ -134024,6 +137217,7 @@ export namespace Prisma {
     platformBackups?: PlatformBackupUncheckedUpdateManyWithoutCreatedByNestedInput
     auditLogs?: AuditLogUncheckedUpdateManyWithoutActorNestedInput
     notifications?: NotificationUncheckedUpdateManyWithoutUserNestedInput
+    pushSubscriptions?: PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type ShopCreateWithoutInvoicesInput = {
@@ -134075,6 +137269,7 @@ export namespace Prisma {
     subscriptions?: SubscriptionCreateNestedManyWithoutShopInput
     categories?: CategoryCreateNestedManyWithoutShopInput
     products?: ProductCreateNestedManyWithoutShopInput
+    productPairings?: ProductPairingCreateNestedManyWithoutShopInput
     customers?: CustomerProfileCreateNestedManyWithoutShopInput
     pickupWindows?: PickupWindowCreateNestedManyWithoutShopInput
     pickupReservations?: PickupReservationCreateNestedManyWithoutShopInput
@@ -134160,6 +137355,7 @@ export namespace Prisma {
     subscriptions?: SubscriptionUncheckedCreateNestedManyWithoutShopInput
     categories?: CategoryUncheckedCreateNestedManyWithoutShopInput
     products?: ProductUncheckedCreateNestedManyWithoutShopInput
+    productPairings?: ProductPairingUncheckedCreateNestedManyWithoutShopInput
     customers?: CustomerProfileUncheckedCreateNestedManyWithoutShopInput
     pickupWindows?: PickupWindowUncheckedCreateNestedManyWithoutShopInput
     pickupReservations?: PickupReservationUncheckedCreateNestedManyWithoutShopInput
@@ -134367,6 +137563,7 @@ export namespace Prisma {
     subscriptions?: SubscriptionUpdateManyWithoutShopNestedInput
     categories?: CategoryUpdateManyWithoutShopNestedInput
     products?: ProductUpdateManyWithoutShopNestedInput
+    productPairings?: ProductPairingUpdateManyWithoutShopNestedInput
     customers?: CustomerProfileUpdateManyWithoutShopNestedInput
     pickupWindows?: PickupWindowUpdateManyWithoutShopNestedInput
     pickupReservations?: PickupReservationUpdateManyWithoutShopNestedInput
@@ -134452,6 +137649,7 @@ export namespace Prisma {
     subscriptions?: SubscriptionUncheckedUpdateManyWithoutShopNestedInput
     categories?: CategoryUncheckedUpdateManyWithoutShopNestedInput
     products?: ProductUncheckedUpdateManyWithoutShopNestedInput
+    productPairings?: ProductPairingUncheckedUpdateManyWithoutShopNestedInput
     customers?: CustomerProfileUncheckedUpdateManyWithoutShopNestedInput
     pickupWindows?: PickupWindowUncheckedUpdateManyWithoutShopNestedInput
     pickupReservations?: PickupReservationUncheckedUpdateManyWithoutShopNestedInput
@@ -134641,6 +137839,7 @@ export namespace Prisma {
     id?: string
     email: string
     phone?: string | null
+    firebaseUid?: string | null
     name: string
     passwordHash: string
     isPlatformAdmin?: boolean
@@ -134662,12 +137861,14 @@ export namespace Prisma {
     platformBackups?: PlatformBackupCreateNestedManyWithoutCreatedByInput
     auditLogs?: AuditLogCreateNestedManyWithoutActorInput
     notifications?: NotificationCreateNestedManyWithoutUserInput
+    pushSubscriptions?: PushSubscriptionCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutRecordedInvoicePaymentsInput = {
     id?: string
     email: string
     phone?: string | null
+    firebaseUid?: string | null
     name: string
     passwordHash: string
     isPlatformAdmin?: boolean
@@ -134689,6 +137890,7 @@ export namespace Prisma {
     platformBackups?: PlatformBackupUncheckedCreateNestedManyWithoutCreatedByInput
     auditLogs?: AuditLogUncheckedCreateNestedManyWithoutActorInput
     notifications?: NotificationUncheckedCreateNestedManyWithoutUserInput
+    pushSubscriptions?: PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutRecordedInvoicePaymentsInput = {
@@ -134700,6 +137902,7 @@ export namespace Prisma {
     id?: string
     email: string
     phone?: string | null
+    firebaseUid?: string | null
     name: string
     passwordHash: string
     isPlatformAdmin?: boolean
@@ -134721,12 +137924,14 @@ export namespace Prisma {
     platformBackups?: PlatformBackupCreateNestedManyWithoutCreatedByInput
     auditLogs?: AuditLogCreateNestedManyWithoutActorInput
     notifications?: NotificationCreateNestedManyWithoutUserInput
+    pushSubscriptions?: PushSubscriptionCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutVerifiedInvoicePaymentsInput = {
     id?: string
     email: string
     phone?: string | null
+    firebaseUid?: string | null
     name: string
     passwordHash: string
     isPlatformAdmin?: boolean
@@ -134748,6 +137953,7 @@ export namespace Prisma {
     platformBackups?: PlatformBackupUncheckedCreateNestedManyWithoutCreatedByInput
     auditLogs?: AuditLogUncheckedCreateNestedManyWithoutActorInput
     notifications?: NotificationUncheckedCreateNestedManyWithoutUserInput
+    pushSubscriptions?: PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutVerifiedInvoicePaymentsInput = {
@@ -134829,6 +138035,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     email?: StringFieldUpdateOperationsInput | string
     phone?: NullableStringFieldUpdateOperationsInput | string | null
+    firebaseUid?: NullableStringFieldUpdateOperationsInput | string | null
     name?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
     isPlatformAdmin?: BoolFieldUpdateOperationsInput | boolean
@@ -134850,12 +138057,14 @@ export namespace Prisma {
     platformBackups?: PlatformBackupUpdateManyWithoutCreatedByNestedInput
     auditLogs?: AuditLogUpdateManyWithoutActorNestedInput
     notifications?: NotificationUpdateManyWithoutUserNestedInput
+    pushSubscriptions?: PushSubscriptionUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutRecordedInvoicePaymentsInput = {
     id?: StringFieldUpdateOperationsInput | string
     email?: StringFieldUpdateOperationsInput | string
     phone?: NullableStringFieldUpdateOperationsInput | string | null
+    firebaseUid?: NullableStringFieldUpdateOperationsInput | string | null
     name?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
     isPlatformAdmin?: BoolFieldUpdateOperationsInput | boolean
@@ -134877,6 +138086,7 @@ export namespace Prisma {
     platformBackups?: PlatformBackupUncheckedUpdateManyWithoutCreatedByNestedInput
     auditLogs?: AuditLogUncheckedUpdateManyWithoutActorNestedInput
     notifications?: NotificationUncheckedUpdateManyWithoutUserNestedInput
+    pushSubscriptions?: PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type UserUpsertWithoutVerifiedInvoicePaymentsInput = {
@@ -134894,6 +138104,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     email?: StringFieldUpdateOperationsInput | string
     phone?: NullableStringFieldUpdateOperationsInput | string | null
+    firebaseUid?: NullableStringFieldUpdateOperationsInput | string | null
     name?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
     isPlatformAdmin?: BoolFieldUpdateOperationsInput | boolean
@@ -134915,12 +138126,14 @@ export namespace Prisma {
     platformBackups?: PlatformBackupUpdateManyWithoutCreatedByNestedInput
     auditLogs?: AuditLogUpdateManyWithoutActorNestedInput
     notifications?: NotificationUpdateManyWithoutUserNestedInput
+    pushSubscriptions?: PushSubscriptionUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutVerifiedInvoicePaymentsInput = {
     id?: StringFieldUpdateOperationsInput | string
     email?: StringFieldUpdateOperationsInput | string
     phone?: NullableStringFieldUpdateOperationsInput | string | null
+    firebaseUid?: NullableStringFieldUpdateOperationsInput | string | null
     name?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
     isPlatformAdmin?: BoolFieldUpdateOperationsInput | boolean
@@ -134942,6 +138155,7 @@ export namespace Prisma {
     platformBackups?: PlatformBackupUncheckedUpdateManyWithoutCreatedByNestedInput
     auditLogs?: AuditLogUncheckedUpdateManyWithoutActorNestedInput
     notifications?: NotificationUncheckedUpdateManyWithoutUserNestedInput
+    pushSubscriptions?: PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type ShopCreateWithoutCommissionEntriesInput = {
@@ -134993,6 +138207,7 @@ export namespace Prisma {
     subscriptions?: SubscriptionCreateNestedManyWithoutShopInput
     categories?: CategoryCreateNestedManyWithoutShopInput
     products?: ProductCreateNestedManyWithoutShopInput
+    productPairings?: ProductPairingCreateNestedManyWithoutShopInput
     customers?: CustomerProfileCreateNestedManyWithoutShopInput
     pickupWindows?: PickupWindowCreateNestedManyWithoutShopInput
     pickupReservations?: PickupReservationCreateNestedManyWithoutShopInput
@@ -135078,6 +138293,7 @@ export namespace Prisma {
     subscriptions?: SubscriptionUncheckedCreateNestedManyWithoutShopInput
     categories?: CategoryUncheckedCreateNestedManyWithoutShopInput
     products?: ProductUncheckedCreateNestedManyWithoutShopInput
+    productPairings?: ProductPairingUncheckedCreateNestedManyWithoutShopInput
     customers?: CustomerProfileUncheckedCreateNestedManyWithoutShopInput
     pickupWindows?: PickupWindowUncheckedCreateNestedManyWithoutShopInput
     pickupReservations?: PickupReservationUncheckedCreateNestedManyWithoutShopInput
@@ -135423,6 +138639,7 @@ export namespace Prisma {
     subscriptions?: SubscriptionUpdateManyWithoutShopNestedInput
     categories?: CategoryUpdateManyWithoutShopNestedInput
     products?: ProductUpdateManyWithoutShopNestedInput
+    productPairings?: ProductPairingUpdateManyWithoutShopNestedInput
     customers?: CustomerProfileUpdateManyWithoutShopNestedInput
     pickupWindows?: PickupWindowUpdateManyWithoutShopNestedInput
     pickupReservations?: PickupReservationUpdateManyWithoutShopNestedInput
@@ -135508,6 +138725,7 @@ export namespace Prisma {
     subscriptions?: SubscriptionUncheckedUpdateManyWithoutShopNestedInput
     categories?: CategoryUncheckedUpdateManyWithoutShopNestedInput
     products?: ProductUncheckedUpdateManyWithoutShopNestedInput
+    productPairings?: ProductPairingUncheckedUpdateManyWithoutShopNestedInput
     customers?: CustomerProfileUncheckedUpdateManyWithoutShopNestedInput
     pickupWindows?: PickupWindowUncheckedUpdateManyWithoutShopNestedInput
     pickupReservations?: PickupReservationUncheckedUpdateManyWithoutShopNestedInput
@@ -135861,6 +139079,7 @@ export namespace Prisma {
     subscriptions?: SubscriptionCreateNestedManyWithoutShopInput
     categories?: CategoryCreateNestedManyWithoutShopInput
     products?: ProductCreateNestedManyWithoutShopInput
+    productPairings?: ProductPairingCreateNestedManyWithoutShopInput
     customers?: CustomerProfileCreateNestedManyWithoutShopInput
     pickupWindows?: PickupWindowCreateNestedManyWithoutShopInput
     pickupReservations?: PickupReservationCreateNestedManyWithoutShopInput
@@ -135946,6 +139165,7 @@ export namespace Prisma {
     subscriptions?: SubscriptionUncheckedCreateNestedManyWithoutShopInput
     categories?: CategoryUncheckedCreateNestedManyWithoutShopInput
     products?: ProductUncheckedCreateNestedManyWithoutShopInput
+    productPairings?: ProductPairingUncheckedCreateNestedManyWithoutShopInput
     customers?: CustomerProfileUncheckedCreateNestedManyWithoutShopInput
     pickupWindows?: PickupWindowUncheckedCreateNestedManyWithoutShopInput
     pickupReservations?: PickupReservationUncheckedCreateNestedManyWithoutShopInput
@@ -136095,6 +139315,7 @@ export namespace Prisma {
     subscriptions?: SubscriptionUpdateManyWithoutShopNestedInput
     categories?: CategoryUpdateManyWithoutShopNestedInput
     products?: ProductUpdateManyWithoutShopNestedInput
+    productPairings?: ProductPairingUpdateManyWithoutShopNestedInput
     customers?: CustomerProfileUpdateManyWithoutShopNestedInput
     pickupWindows?: PickupWindowUpdateManyWithoutShopNestedInput
     pickupReservations?: PickupReservationUpdateManyWithoutShopNestedInput
@@ -136180,6 +139401,7 @@ export namespace Prisma {
     subscriptions?: SubscriptionUncheckedUpdateManyWithoutShopNestedInput
     categories?: CategoryUncheckedUpdateManyWithoutShopNestedInput
     products?: ProductUncheckedUpdateManyWithoutShopNestedInput
+    productPairings?: ProductPairingUncheckedUpdateManyWithoutShopNestedInput
     customers?: CustomerProfileUncheckedUpdateManyWithoutShopNestedInput
     pickupWindows?: PickupWindowUncheckedUpdateManyWithoutShopNestedInput
     pickupReservations?: PickupReservationUncheckedUpdateManyWithoutShopNestedInput
@@ -136236,6 +139458,7 @@ export namespace Prisma {
     id?: string
     email: string
     phone?: string | null
+    firebaseUid?: string | null
     name: string
     passwordHash: string
     isPlatformAdmin?: boolean
@@ -136257,12 +139480,14 @@ export namespace Prisma {
     verifiedInvoicePayments?: InvoicePaymentCreateNestedManyWithoutVerifiedByInput
     auditLogs?: AuditLogCreateNestedManyWithoutActorInput
     notifications?: NotificationCreateNestedManyWithoutUserInput
+    pushSubscriptions?: PushSubscriptionCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutPlatformBackupsInput = {
     id?: string
     email: string
     phone?: string | null
+    firebaseUid?: string | null
     name: string
     passwordHash: string
     isPlatformAdmin?: boolean
@@ -136284,6 +139509,7 @@ export namespace Prisma {
     verifiedInvoicePayments?: InvoicePaymentUncheckedCreateNestedManyWithoutVerifiedByInput
     auditLogs?: AuditLogUncheckedCreateNestedManyWithoutActorInput
     notifications?: NotificationUncheckedCreateNestedManyWithoutUserInput
+    pushSubscriptions?: PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutPlatformBackupsInput = {
@@ -136334,6 +139560,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     email?: StringFieldUpdateOperationsInput | string
     phone?: NullableStringFieldUpdateOperationsInput | string | null
+    firebaseUid?: NullableStringFieldUpdateOperationsInput | string | null
     name?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
     isPlatformAdmin?: BoolFieldUpdateOperationsInput | boolean
@@ -136355,12 +139582,14 @@ export namespace Prisma {
     verifiedInvoicePayments?: InvoicePaymentUpdateManyWithoutVerifiedByNestedInput
     auditLogs?: AuditLogUpdateManyWithoutActorNestedInput
     notifications?: NotificationUpdateManyWithoutUserNestedInput
+    pushSubscriptions?: PushSubscriptionUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutPlatformBackupsInput = {
     id?: StringFieldUpdateOperationsInput | string
     email?: StringFieldUpdateOperationsInput | string
     phone?: NullableStringFieldUpdateOperationsInput | string | null
+    firebaseUid?: NullableStringFieldUpdateOperationsInput | string | null
     name?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
     isPlatformAdmin?: BoolFieldUpdateOperationsInput | boolean
@@ -136382,6 +139611,7 @@ export namespace Prisma {
     verifiedInvoicePayments?: InvoicePaymentUncheckedUpdateManyWithoutVerifiedByNestedInput
     auditLogs?: AuditLogUncheckedUpdateManyWithoutActorNestedInput
     notifications?: NotificationUncheckedUpdateManyWithoutUserNestedInput
+    pushSubscriptions?: PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type BackupLogUpsertWithWhereUniqueWithoutBackupInput = {
@@ -136545,6 +139775,7 @@ export namespace Prisma {
     id?: string
     email: string
     phone?: string | null
+    firebaseUid?: string | null
     name: string
     passwordHash: string
     isPlatformAdmin?: boolean
@@ -136566,12 +139797,14 @@ export namespace Prisma {
     verifiedInvoicePayments?: InvoicePaymentCreateNestedManyWithoutVerifiedByInput
     platformBackups?: PlatformBackupCreateNestedManyWithoutCreatedByInput
     notifications?: NotificationCreateNestedManyWithoutUserInput
+    pushSubscriptions?: PushSubscriptionCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutAuditLogsInput = {
     id?: string
     email: string
     phone?: string | null
+    firebaseUid?: string | null
     name: string
     passwordHash: string
     isPlatformAdmin?: boolean
@@ -136593,6 +139826,7 @@ export namespace Prisma {
     verifiedInvoicePayments?: InvoicePaymentUncheckedCreateNestedManyWithoutVerifiedByInput
     platformBackups?: PlatformBackupUncheckedCreateNestedManyWithoutCreatedByInput
     notifications?: NotificationUncheckedCreateNestedManyWithoutUserInput
+    pushSubscriptions?: PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutAuditLogsInput = {
@@ -136649,6 +139883,7 @@ export namespace Prisma {
     subscriptions?: SubscriptionCreateNestedManyWithoutShopInput
     categories?: CategoryCreateNestedManyWithoutShopInput
     products?: ProductCreateNestedManyWithoutShopInput
+    productPairings?: ProductPairingCreateNestedManyWithoutShopInput
     customers?: CustomerProfileCreateNestedManyWithoutShopInput
     pickupWindows?: PickupWindowCreateNestedManyWithoutShopInput
     pickupReservations?: PickupReservationCreateNestedManyWithoutShopInput
@@ -136734,6 +139969,7 @@ export namespace Prisma {
     subscriptions?: SubscriptionUncheckedCreateNestedManyWithoutShopInput
     categories?: CategoryUncheckedCreateNestedManyWithoutShopInput
     products?: ProductUncheckedCreateNestedManyWithoutShopInput
+    productPairings?: ProductPairingUncheckedCreateNestedManyWithoutShopInput
     customers?: CustomerProfileUncheckedCreateNestedManyWithoutShopInput
     pickupWindows?: PickupWindowUncheckedCreateNestedManyWithoutShopInput
     pickupReservations?: PickupReservationUncheckedCreateNestedManyWithoutShopInput
@@ -136790,6 +140026,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     email?: StringFieldUpdateOperationsInput | string
     phone?: NullableStringFieldUpdateOperationsInput | string | null
+    firebaseUid?: NullableStringFieldUpdateOperationsInput | string | null
     name?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
     isPlatformAdmin?: BoolFieldUpdateOperationsInput | boolean
@@ -136811,12 +140048,14 @@ export namespace Prisma {
     verifiedInvoicePayments?: InvoicePaymentUpdateManyWithoutVerifiedByNestedInput
     platformBackups?: PlatformBackupUpdateManyWithoutCreatedByNestedInput
     notifications?: NotificationUpdateManyWithoutUserNestedInput
+    pushSubscriptions?: PushSubscriptionUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutAuditLogsInput = {
     id?: StringFieldUpdateOperationsInput | string
     email?: StringFieldUpdateOperationsInput | string
     phone?: NullableStringFieldUpdateOperationsInput | string | null
+    firebaseUid?: NullableStringFieldUpdateOperationsInput | string | null
     name?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
     isPlatformAdmin?: BoolFieldUpdateOperationsInput | boolean
@@ -136838,6 +140077,7 @@ export namespace Prisma {
     verifiedInvoicePayments?: InvoicePaymentUncheckedUpdateManyWithoutVerifiedByNestedInput
     platformBackups?: PlatformBackupUncheckedUpdateManyWithoutCreatedByNestedInput
     notifications?: NotificationUncheckedUpdateManyWithoutUserNestedInput
+    pushSubscriptions?: PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type ShopUpsertWithoutAuditLogsInput = {
@@ -136900,6 +140140,7 @@ export namespace Prisma {
     subscriptions?: SubscriptionUpdateManyWithoutShopNestedInput
     categories?: CategoryUpdateManyWithoutShopNestedInput
     products?: ProductUpdateManyWithoutShopNestedInput
+    productPairings?: ProductPairingUpdateManyWithoutShopNestedInput
     customers?: CustomerProfileUpdateManyWithoutShopNestedInput
     pickupWindows?: PickupWindowUpdateManyWithoutShopNestedInput
     pickupReservations?: PickupReservationUpdateManyWithoutShopNestedInput
@@ -136985,6 +140226,7 @@ export namespace Prisma {
     subscriptions?: SubscriptionUncheckedUpdateManyWithoutShopNestedInput
     categories?: CategoryUncheckedUpdateManyWithoutShopNestedInput
     products?: ProductUncheckedUpdateManyWithoutShopNestedInput
+    productPairings?: ProductPairingUncheckedUpdateManyWithoutShopNestedInput
     customers?: CustomerProfileUncheckedUpdateManyWithoutShopNestedInput
     pickupWindows?: PickupWindowUncheckedUpdateManyWithoutShopNestedInput
     pickupReservations?: PickupReservationUncheckedUpdateManyWithoutShopNestedInput
@@ -137065,6 +140307,7 @@ export namespace Prisma {
     servesMin?: number | null
     servesMax?: number | null
     preparationDays?: number
+    preparationHours?: number | null
     isFeatured?: boolean
     isTrending?: boolean
     isBestseller?: boolean
@@ -137077,11 +140320,19 @@ export namespace Prisma {
     updatedAt?: Date | string
   }
 
+  export type ProductPairingCreateManyShopInput = {
+    id?: string
+    productId: string
+    pairedProductId: string
+    position?: number
+    createdAt?: Date | string
+  }
+
   export type CustomerProfileCreateManyShopInput = {
     id?: string
     userId?: string | null
     name: string
-    phone: string
+    phone?: string | null
     email?: string | null
     birthday?: Date | string | null
     referralCode?: string | null
@@ -137577,7 +140828,8 @@ export namespace Prisma {
 
   export type PushSubscriptionCreateManyShopInput = {
     id?: string
-    customerId: string
+    customerId?: string | null
+    userId?: string | null
     endpoint: string
     p256dh: string
     auth: string
@@ -137714,6 +140966,7 @@ export namespace Prisma {
     servesMin?: NullableIntFieldUpdateOperationsInput | number | null
     servesMax?: NullableIntFieldUpdateOperationsInput | number | null
     preparationDays?: IntFieldUpdateOperationsInput | number
+    preparationHours?: NullableIntFieldUpdateOperationsInput | number | null
     isFeatured?: BoolFieldUpdateOperationsInput | boolean
     isTrending?: BoolFieldUpdateOperationsInput | boolean
     isBestseller?: BoolFieldUpdateOperationsInput | boolean
@@ -137729,6 +140982,8 @@ export namespace Prisma {
     options?: ProductOptionUpdateManyWithoutProductNestedInput
     orderItems?: OrderItemUpdateManyWithoutProductNestedInput
     recipes?: RecipeUpdateManyWithoutProductNestedInput
+    pairings?: ProductPairingUpdateManyWithoutProductNestedInput
+    pairedBy?: ProductPairingUpdateManyWithoutPairedProductNestedInput
   }
 
   export type ProductUncheckedUpdateWithoutShopInput = {
@@ -137742,6 +140997,7 @@ export namespace Prisma {
     servesMin?: NullableIntFieldUpdateOperationsInput | number | null
     servesMax?: NullableIntFieldUpdateOperationsInput | number | null
     preparationDays?: IntFieldUpdateOperationsInput | number
+    preparationHours?: NullableIntFieldUpdateOperationsInput | number | null
     isFeatured?: BoolFieldUpdateOperationsInput | boolean
     isTrending?: BoolFieldUpdateOperationsInput | boolean
     isBestseller?: BoolFieldUpdateOperationsInput | boolean
@@ -137756,6 +141012,8 @@ export namespace Prisma {
     options?: ProductOptionUncheckedUpdateManyWithoutProductNestedInput
     orderItems?: OrderItemUncheckedUpdateManyWithoutProductNestedInput
     recipes?: RecipeUncheckedUpdateManyWithoutProductNestedInput
+    pairings?: ProductPairingUncheckedUpdateManyWithoutProductNestedInput
+    pairedBy?: ProductPairingUncheckedUpdateManyWithoutPairedProductNestedInput
   }
 
   export type ProductUncheckedUpdateManyWithoutShopInput = {
@@ -137769,6 +141027,7 @@ export namespace Prisma {
     servesMin?: NullableIntFieldUpdateOperationsInput | number | null
     servesMax?: NullableIntFieldUpdateOperationsInput | number | null
     preparationDays?: IntFieldUpdateOperationsInput | number
+    preparationHours?: NullableIntFieldUpdateOperationsInput | number | null
     isFeatured?: BoolFieldUpdateOperationsInput | boolean
     isTrending?: BoolFieldUpdateOperationsInput | boolean
     isBestseller?: BoolFieldUpdateOperationsInput | boolean
@@ -137781,10 +141040,34 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type ProductPairingUpdateWithoutShopInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    position?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    product?: ProductUpdateOneRequiredWithoutPairingsNestedInput
+    pairedProduct?: ProductUpdateOneRequiredWithoutPairedByNestedInput
+  }
+
+  export type ProductPairingUncheckedUpdateWithoutShopInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    productId?: StringFieldUpdateOperationsInput | string
+    pairedProductId?: StringFieldUpdateOperationsInput | string
+    position?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ProductPairingUncheckedUpdateManyWithoutShopInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    productId?: StringFieldUpdateOperationsInput | string
+    pairedProductId?: StringFieldUpdateOperationsInput | string
+    position?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type CustomerProfileUpdateWithoutShopInput = {
     id?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
-    phone?: StringFieldUpdateOperationsInput | string
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
     email?: NullableStringFieldUpdateOperationsInput | string | null
     birthday?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     referralCode?: NullableStringFieldUpdateOperationsInput | string | null
@@ -137817,7 +141100,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     userId?: NullableStringFieldUpdateOperationsInput | string | null
     name?: StringFieldUpdateOperationsInput | string
-    phone?: StringFieldUpdateOperationsInput | string
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
     email?: NullableStringFieldUpdateOperationsInput | string | null
     birthday?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     referralCode?: NullableStringFieldUpdateOperationsInput | string | null
@@ -137849,7 +141132,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     userId?: NullableStringFieldUpdateOperationsInput | string | null
     name?: StringFieldUpdateOperationsInput | string
-    phone?: StringFieldUpdateOperationsInput | string
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
     email?: NullableStringFieldUpdateOperationsInput | string | null
     birthday?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     referralCode?: NullableStringFieldUpdateOperationsInput | string | null
@@ -139377,12 +142660,14 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     lastUsedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     failures?: IntFieldUpdateOperationsInput | number
-    customer?: CustomerProfileUpdateOneRequiredWithoutPushSubscriptionsNestedInput
+    customer?: CustomerProfileUpdateOneWithoutPushSubscriptionsNestedInput
+    user?: UserUpdateOneWithoutPushSubscriptionsNestedInput
   }
 
   export type PushSubscriptionUncheckedUpdateWithoutShopInput = {
     id?: StringFieldUpdateOperationsInput | string
-    customerId?: StringFieldUpdateOperationsInput | string
+    customerId?: NullableStringFieldUpdateOperationsInput | string | null
+    userId?: NullableStringFieldUpdateOperationsInput | string | null
     endpoint?: StringFieldUpdateOperationsInput | string
     p256dh?: StringFieldUpdateOperationsInput | string
     auth?: StringFieldUpdateOperationsInput | string
@@ -139395,7 +142680,8 @@ export namespace Prisma {
 
   export type PushSubscriptionUncheckedUpdateManyWithoutShopInput = {
     id?: StringFieldUpdateOperationsInput | string
-    customerId?: StringFieldUpdateOperationsInput | string
+    customerId?: NullableStringFieldUpdateOperationsInput | string | null
+    userId?: NullableStringFieldUpdateOperationsInput | string | null
     endpoint?: StringFieldUpdateOperationsInput | string
     p256dh?: StringFieldUpdateOperationsInput | string
     auth?: StringFieldUpdateOperationsInput | string
@@ -139708,7 +142994,7 @@ export namespace Prisma {
     id?: string
     shopId: string
     name: string
-    phone: string
+    phone?: string | null
     email?: string | null
     birthday?: Date | string | null
     referralCode?: string | null
@@ -139877,6 +143163,20 @@ export namespace Prisma {
     createdAt?: Date | string
   }
 
+  export type PushSubscriptionCreateManyUserInput = {
+    id?: string
+    shopId: string
+    customerId?: string | null
+    endpoint: string
+    p256dh: string
+    auth: string
+    userAgent?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    lastUsedAt?: Date | string | null
+    failures?: number
+  }
+
   export type ShopUserUpdateWithoutUserInput = {
     id?: StringFieldUpdateOperationsInput | string
     role?: EnumShopRoleFieldUpdateOperationsInput | $Enums.ShopRole
@@ -139943,7 +143243,7 @@ export namespace Prisma {
   export type CustomerProfileUpdateWithoutUserInput = {
     id?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
-    phone?: StringFieldUpdateOperationsInput | string
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
     email?: NullableStringFieldUpdateOperationsInput | string | null
     birthday?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     referralCode?: NullableStringFieldUpdateOperationsInput | string | null
@@ -139976,7 +143276,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     shopId?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
-    phone?: StringFieldUpdateOperationsInput | string
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
     email?: NullableStringFieldUpdateOperationsInput | string | null
     birthday?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     referralCode?: NullableStringFieldUpdateOperationsInput | string | null
@@ -140008,7 +143308,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     shopId?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
-    phone?: StringFieldUpdateOperationsInput | string
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
     email?: NullableStringFieldUpdateOperationsInput | string | null
     birthday?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     referralCode?: NullableStringFieldUpdateOperationsInput | string | null
@@ -140491,6 +143791,48 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type PushSubscriptionUpdateWithoutUserInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    endpoint?: StringFieldUpdateOperationsInput | string
+    p256dh?: StringFieldUpdateOperationsInput | string
+    auth?: StringFieldUpdateOperationsInput | string
+    userAgent?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    lastUsedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    failures?: IntFieldUpdateOperationsInput | number
+    shop?: ShopUpdateOneRequiredWithoutPushSubscriptionsNestedInput
+    customer?: CustomerProfileUpdateOneWithoutPushSubscriptionsNestedInput
+  }
+
+  export type PushSubscriptionUncheckedUpdateWithoutUserInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    shopId?: StringFieldUpdateOperationsInput | string
+    customerId?: NullableStringFieldUpdateOperationsInput | string | null
+    endpoint?: StringFieldUpdateOperationsInput | string
+    p256dh?: StringFieldUpdateOperationsInput | string
+    auth?: StringFieldUpdateOperationsInput | string
+    userAgent?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    lastUsedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    failures?: IntFieldUpdateOperationsInput | number
+  }
+
+  export type PushSubscriptionUncheckedUpdateManyWithoutUserInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    shopId?: StringFieldUpdateOperationsInput | string
+    customerId?: NullableStringFieldUpdateOperationsInput | string | null
+    endpoint?: StringFieldUpdateOperationsInput | string
+    p256dh?: StringFieldUpdateOperationsInput | string
+    auth?: StringFieldUpdateOperationsInput | string
+    userAgent?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    lastUsedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    failures?: IntFieldUpdateOperationsInput | number
+  }
+
   export type ProductCreateManyCategoryInput = {
     id?: string
     shopId: string
@@ -140502,6 +143844,7 @@ export namespace Prisma {
     servesMin?: number | null
     servesMax?: number | null
     preparationDays?: number
+    preparationHours?: number | null
     isFeatured?: boolean
     isTrending?: boolean
     isBestseller?: boolean
@@ -140524,6 +143867,7 @@ export namespace Prisma {
     servesMin?: NullableIntFieldUpdateOperationsInput | number | null
     servesMax?: NullableIntFieldUpdateOperationsInput | number | null
     preparationDays?: IntFieldUpdateOperationsInput | number
+    preparationHours?: NullableIntFieldUpdateOperationsInput | number | null
     isFeatured?: BoolFieldUpdateOperationsInput | boolean
     isTrending?: BoolFieldUpdateOperationsInput | boolean
     isBestseller?: BoolFieldUpdateOperationsInput | boolean
@@ -140539,6 +143883,8 @@ export namespace Prisma {
     options?: ProductOptionUpdateManyWithoutProductNestedInput
     orderItems?: OrderItemUpdateManyWithoutProductNestedInput
     recipes?: RecipeUpdateManyWithoutProductNestedInput
+    pairings?: ProductPairingUpdateManyWithoutProductNestedInput
+    pairedBy?: ProductPairingUpdateManyWithoutPairedProductNestedInput
   }
 
   export type ProductUncheckedUpdateWithoutCategoryInput = {
@@ -140552,6 +143898,7 @@ export namespace Prisma {
     servesMin?: NullableIntFieldUpdateOperationsInput | number | null
     servesMax?: NullableIntFieldUpdateOperationsInput | number | null
     preparationDays?: IntFieldUpdateOperationsInput | number
+    preparationHours?: NullableIntFieldUpdateOperationsInput | number | null
     isFeatured?: BoolFieldUpdateOperationsInput | boolean
     isTrending?: BoolFieldUpdateOperationsInput | boolean
     isBestseller?: BoolFieldUpdateOperationsInput | boolean
@@ -140566,6 +143913,8 @@ export namespace Prisma {
     options?: ProductOptionUncheckedUpdateManyWithoutProductNestedInput
     orderItems?: OrderItemUncheckedUpdateManyWithoutProductNestedInput
     recipes?: RecipeUncheckedUpdateManyWithoutProductNestedInput
+    pairings?: ProductPairingUncheckedUpdateManyWithoutProductNestedInput
+    pairedBy?: ProductPairingUncheckedUpdateManyWithoutPairedProductNestedInput
   }
 
   export type ProductUncheckedUpdateManyWithoutCategoryInput = {
@@ -140579,6 +143928,7 @@ export namespace Prisma {
     servesMin?: NullableIntFieldUpdateOperationsInput | number | null
     servesMax?: NullableIntFieldUpdateOperationsInput | number | null
     preparationDays?: IntFieldUpdateOperationsInput | number
+    preparationHours?: NullableIntFieldUpdateOperationsInput | number | null
     isFeatured?: BoolFieldUpdateOperationsInput | boolean
     isTrending?: BoolFieldUpdateOperationsInput | boolean
     isBestseller?: BoolFieldUpdateOperationsInput | boolean
@@ -140634,6 +143984,22 @@ export namespace Prisma {
     notes?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+  }
+
+  export type ProductPairingCreateManyProductInput = {
+    id?: string
+    shopId: string
+    pairedProductId: string
+    position?: number
+    createdAt?: Date | string
+  }
+
+  export type ProductPairingCreateManyPairedProductInput = {
+    id?: string
+    shopId: string
+    productId: string
+    position?: number
+    createdAt?: Date | string
   }
 
   export type ProductImageUpdateWithoutProductInput = {
@@ -140775,6 +144141,54 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type ProductPairingUpdateWithoutProductInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    position?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    shop?: ShopUpdateOneRequiredWithoutProductPairingsNestedInput
+    pairedProduct?: ProductUpdateOneRequiredWithoutPairedByNestedInput
+  }
+
+  export type ProductPairingUncheckedUpdateWithoutProductInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    shopId?: StringFieldUpdateOperationsInput | string
+    pairedProductId?: StringFieldUpdateOperationsInput | string
+    position?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ProductPairingUncheckedUpdateManyWithoutProductInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    shopId?: StringFieldUpdateOperationsInput | string
+    pairedProductId?: StringFieldUpdateOperationsInput | string
+    position?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ProductPairingUpdateWithoutPairedProductInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    position?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    shop?: ShopUpdateOneRequiredWithoutProductPairingsNestedInput
+    product?: ProductUpdateOneRequiredWithoutPairingsNestedInput
+  }
+
+  export type ProductPairingUncheckedUpdateWithoutPairedProductInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    shopId?: StringFieldUpdateOperationsInput | string
+    productId?: StringFieldUpdateOperationsInput | string
+    position?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ProductPairingUncheckedUpdateManyWithoutPairedProductInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    shopId?: StringFieldUpdateOperationsInput | string
+    productId?: StringFieldUpdateOperationsInput | string
+    position?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type ProductOptionValueCreateManyOptionInput = {
     id?: string
     label: string
@@ -140820,7 +144234,7 @@ export namespace Prisma {
     shopId: string
     userId?: string | null
     name: string
-    phone: string
+    phone?: string | null
     email?: string | null
     birthday?: Date | string | null
     referralCode?: string | null
@@ -141013,6 +144427,7 @@ export namespace Prisma {
   export type PushSubscriptionCreateManyCustomerInput = {
     id?: string
     shopId: string
+    userId?: string | null
     endpoint: string
     p256dh: string
     auth: string
@@ -141026,7 +144441,7 @@ export namespace Prisma {
   export type CustomerProfileUpdateWithoutReferredByInput = {
     id?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
-    phone?: StringFieldUpdateOperationsInput | string
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
     email?: NullableStringFieldUpdateOperationsInput | string | null
     birthday?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     referralCode?: NullableStringFieldUpdateOperationsInput | string | null
@@ -141060,7 +144475,7 @@ export namespace Prisma {
     shopId?: StringFieldUpdateOperationsInput | string
     userId?: NullableStringFieldUpdateOperationsInput | string | null
     name?: StringFieldUpdateOperationsInput | string
-    phone?: StringFieldUpdateOperationsInput | string
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
     email?: NullableStringFieldUpdateOperationsInput | string | null
     birthday?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     referralCode?: NullableStringFieldUpdateOperationsInput | string | null
@@ -141092,7 +144507,7 @@ export namespace Prisma {
     shopId?: StringFieldUpdateOperationsInput | string
     userId?: NullableStringFieldUpdateOperationsInput | string | null
     name?: StringFieldUpdateOperationsInput | string
-    phone?: StringFieldUpdateOperationsInput | string
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
     email?: NullableStringFieldUpdateOperationsInput | string | null
     birthday?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     referralCode?: NullableStringFieldUpdateOperationsInput | string | null
@@ -141673,11 +145088,13 @@ export namespace Prisma {
     lastUsedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     failures?: IntFieldUpdateOperationsInput | number
     shop?: ShopUpdateOneRequiredWithoutPushSubscriptionsNestedInput
+    user?: UserUpdateOneWithoutPushSubscriptionsNestedInput
   }
 
   export type PushSubscriptionUncheckedUpdateWithoutCustomerInput = {
     id?: StringFieldUpdateOperationsInput | string
     shopId?: StringFieldUpdateOperationsInput | string
+    userId?: NullableStringFieldUpdateOperationsInput | string | null
     endpoint?: StringFieldUpdateOperationsInput | string
     p256dh?: StringFieldUpdateOperationsInput | string
     auth?: StringFieldUpdateOperationsInput | string
@@ -141691,6 +145108,7 @@ export namespace Prisma {
   export type PushSubscriptionUncheckedUpdateManyWithoutCustomerInput = {
     id?: StringFieldUpdateOperationsInput | string
     shopId?: StringFieldUpdateOperationsInput | string
+    userId?: NullableStringFieldUpdateOperationsInput | string | null
     endpoint?: StringFieldUpdateOperationsInput | string
     p256dh?: StringFieldUpdateOperationsInput | string
     auth?: StringFieldUpdateOperationsInput | string

@@ -214,6 +214,7 @@ exports.Prisma.UserScalarFieldEnum = {
   id: 'id',
   email: 'email',
   phone: 'phone',
+  firebaseUid: 'firebaseUid',
   name: 'name',
   passwordHash: 'passwordHash',
   isPlatformAdmin: 'isPlatformAdmin',
@@ -271,6 +272,7 @@ exports.Prisma.ProductScalarFieldEnum = {
   servesMin: 'servesMin',
   servesMax: 'servesMax',
   preparationDays: 'preparationDays',
+  preparationHours: 'preparationHours',
   isFeatured: 'isFeatured',
   isTrending: 'isTrending',
   isBestseller: 'isBestseller',
@@ -314,6 +316,15 @@ exports.Prisma.ProductOptionValueScalarFieldEnum = {
   isDefault: 'isDefault',
   isAvailable: 'isAvailable',
   position: 'position'
+};
+
+exports.Prisma.ProductPairingScalarFieldEnum = {
+  id: 'id',
+  shopId: 'shopId',
+  productId: 'productId',
+  pairedProductId: 'pairedProductId',
+  position: 'position',
+  createdAt: 'createdAt'
 };
 
 exports.Prisma.CustomerProfileScalarFieldEnum = {
@@ -456,6 +467,7 @@ exports.Prisma.PushSubscriptionScalarFieldEnum = {
   id: 'id',
   shopId: 'shopId',
   customerId: 'customerId',
+  userId: 'userId',
   endpoint: 'endpoint',
   p256dh: 'p256dh',
   auth: 'auth',
@@ -1348,6 +1360,7 @@ exports.Prisma.ModelName = {
   ProductImage: 'ProductImage',
   ProductOption: 'ProductOption',
   ProductOptionValue: 'ProductOptionValue',
+  ProductPairing: 'ProductPairing',
   CustomerProfile: 'CustomerProfile',
   CustomerConsent: 'CustomerConsent',
   CustomerAddress: 'CustomerAddress',
