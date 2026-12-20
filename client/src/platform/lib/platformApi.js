@@ -1,6 +1,8 @@
 import { ApiError } from '../../storefront/lib/api'
 
-const API_BASE = (import.meta.env.VITE_API_URL || '/api/v1').replace(/\/$/, '')
+const runtimeApiUrl =
+  typeof window !== 'undefined' ? window.__CAKE_ATELIER_API_URL__ || '' : ''
+const API_BASE = (import.meta.env.VITE_API_URL || runtimeApiUrl || '/api/v1').replace(/\/$/, '')
 const TOKEN_KEY = 'atelier.platformAccessToken'
 export const PLATFORM_UNAUTHORIZED_EVENT = 'atelier:platform-unauthorized'
 
