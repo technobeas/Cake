@@ -7,12 +7,16 @@ function socketUrl() {
   return undefined
 }
 
+function realtimeDisabled() {
+  return typeof window !== 'undefined' && window.__CAKE_ATELIER_REALTIME_ENABLED__ === false
+}
+
 /**
  * Listen for public catalogue updates from the API. This works across tabs,
  * browsers and devices, so an admin edit reaches every open storefront.
  */
 export function subscribeShopCatalogue(shopSlug, onChanged) {
-  if (!shopSlug || typeof window === 'undefined') return () => {}
+  if (!shopSlug || typeof window === 'undefined' || realtimeDisabled()) return () => {}
 
   let socket
   try {
@@ -31,6 +35,10 @@ export function subscribeShopCatalogue(shopSlug, onChanged) {
   socket.on('catalogue:changed', (payload) => {
     if (payload?.shopSlug && payload.shopSlug !== shopSlug) return
     onChanged?.(payload)
+  })
+  socket.on('connect_error', (error) => {
+    // No Socket.IO server on this deployment: stop retrying.
+    if (error?.context?.status === 404) socket.close()
   })
   // After a dropped connection, reload once to catch any change missed offline.
   socket.io.on('reconnect', () => onChanged?.({ reason: 'reconnect' }))

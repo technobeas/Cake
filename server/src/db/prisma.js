@@ -1,4 +1,3 @@
-import { AsyncLocalStorage } from 'node:async_hooks'
 import { PrismaClient } from '@prisma/client'
 import { env } from '../config/env.js'
 
@@ -9,59 +8,83 @@ const log = env.NODE_ENV === 'development' ? ['warn', 'error'] : ['error']
 /**
  * Local Node deployments use Prisma's normal engine. Cloudflare Workers cannot
  * load a native engine, so the worker build generates an engine-less client and
- * sets PRISMA_DRIVER_ADAPTER=neon to connect through Neon's serverless driver.
+ * sets PRISMA_DRIVER_ADAPTER=neon.
+ *
+ * In Workers, a shared Neon WebSocket pool fails on the next request because
+ * Workers bind network I/O to the request that opened it. Creating a new Prisma
+ * client for every request also exceeds the Workers CPU limit.
+ *
+ * The hybrid adapter keeps one shared Prisma client:
+ * - normal queries use Neon's stateless HTTP driver (no held connection), and
+ * - every interactive transaction opens its own WebSocket pool and closes it
+ *   as soon as the transaction commits or rolls back.
  */
-let NeonAdapter
+let createAdapterFactory
 if (PRISMA_DRIVER_ADAPTER === 'neon') {
-  const { PrismaNeon } = await import('@prisma/adapter-neon')
-  NeonAdapter = PrismaNeon
+  const { PrismaNeon, PrismaNeonHTTP } = await import('@prisma/adapter-neon')
+
+  class HybridNeonAdapterFactory {
+    provider = 'postgres'
+    adapterName = 'neon-hybrid'
+
+    constructor(config) {
+      this.connectionString = config.connectionString
+      this.httpFactory = new PrismaNeonHTTP(config.connectionString)
+    }
+
+    async connect() {
+      const http = await this.httpFactory.connect()
+      const connectionString = this.connectionString
+
+      return {
+        provider: 'postgres',
+        adapterName: 'neon-hybrid',
+        getConnectionInfo: () => ({ supportsRelationJoins: true }),
+        queryRaw: (query) => http.queryRaw(query),
+        executeRaw: (query) => http.executeRaw(query),
+        executeScript: (script) => http.executeScript(script),
+        dispose: () => http.dispose(),
+        startTransaction: async (isolationLevel) => {
+          const wsFactory = new PrismaNeon({ connectionString })
+          const ws = await wsFactory.connect()
+          let transaction
+          try {
+            transaction = await ws.startTransaction(isolationLevel)
+          } catch (error) {
+            await ws.dispose().catch(() => {})
+            throw error
+          }
+          const finish = async (action) => {
+            try {
+              await action()
+            } finally {
+              await ws.dispose().catch(() => {})
+            }
+          }
+          return {
+            provider: 'postgres',
+            adapterName: 'neon-hybrid-tx',
+            options: { usePhantomQuery: false },
+            queryRaw: (query) => transaction.queryRaw(query),
+            executeRaw: (query) => transaction.executeRaw(query),
+            executeScript: (script) => transaction.executeScript(script),
+            commit: () => finish(() => transaction.commit()),
+            rollback: () => finish(() => transaction.rollback()),
+          }
+        },
+      }
+    }
+  }
+
+  createAdapterFactory = (connectionString) => new HybridNeonAdapterFactory({ connectionString })
 }
 
 function createPrismaClient() {
-  const adapter = NeonAdapter ? new NeonAdapter({ connectionString: env.DATABASE_URL }) : undefined
+  const adapter = createAdapterFactory ? createAdapterFactory(env.DATABASE_URL) : undefined
   return new PrismaClient({
     ...(adapter ? { adapter } : {}),
     log,
   })
 }
 
-const requestPrisma = new AsyncLocalStorage()
-const basePrisma = createPrismaClient()
-
-const prismaForNode = (globalForPrisma.__cakeAtelierPrisma ??= basePrisma)
-
-// Workers bind network I/O (including Neon's WebSocket pool) to the request
-// that created it. The proxy sends each request to its own client instead of
-// reusing a pool from an earlier request.
-export const prisma =
-  PRISMA_DRIVER_ADAPTER === 'neon'
-    ? new Proxy(
-        {},
-        {
-          get(_target, property) {
-            const client = requestPrisma.getStore() ?? basePrisma
-            const value = Reflect.get(client, property, client)
-            return typeof value === 'function' ? value.bind(client) : value
-          },
-        },
-      )
-    : prismaForNode
-
-/**
- * Give one Worker request its own Prisma client and close the Neon connection
- * when the response ends. Without this, a second request fails with
- * "Cannot perform I/O on behalf of a different request".
- */
-export function requestPrismaScope(req, res, next) {
-  if (PRISMA_DRIVER_ADAPTER !== 'neon') return next()
-  const client = createPrismaClient()
-  let closed = false
-  const close = () => {
-    if (closed) return
-    closed = true
-    client.$disconnect().catch(() => {})
-  }
-  res.once('finish', close)
-  res.once('close', close)
-  requestPrisma.run(client, next)
-}
+export const prisma = (globalForPrisma.__cakeAtelierPrisma ??= createPrismaClient())

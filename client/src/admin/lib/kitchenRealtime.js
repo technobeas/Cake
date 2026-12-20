@@ -13,7 +13,13 @@ const NO_REFRESH_CODES = new Set([
   'KITCHEN_FORBIDDEN',
 ])
 
+function realtimeDisabled() {
+  return typeof window !== 'undefined' && window.__CAKE_ATELIER_REALTIME_ENABLED__ === false
+}
+
 export function connectKitchenRealtime({ onChange, onNotification, onStatus } = {}) {
+  if (typeof window === 'undefined' || realtimeDisabled()) return () => {}
+
   let refreshing = false
   const socket = io(getAdminSocketUrl(), {
     path: '/socket.io',
@@ -32,7 +38,17 @@ export function connectKitchenRealtime({ onChange, onNotification, onStatus } = 
   socket.on('disconnect', () => onStatus?.('offline'))
   socket.on('connect_error', async (error) => {
     onStatus?.('offline')
-    if (refreshing || NO_REFRESH_CODES.has(error?.data?.code)) return
+    const status = error?.context?.status
+    const code = error?.data?.code
+    // No Socket.IO server on this deployment: stop retrying.
+    if (status === 404) {
+      socket.close()
+      return
+    }
+    // Only an authentication failure needs a new access token. Network errors
+    // and server errors are handled by Socket.IO's normal reconnect.
+    if (status !== 401 && code !== 'UNAUTHORIZED' && code !== 'TOKEN_EXPIRED') return
+    if (refreshing || NO_REFRESH_CODES.has(code)) return
 
     refreshing = true
     try {
