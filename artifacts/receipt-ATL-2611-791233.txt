@@ -1,0 +1,32 @@
+The Cake Atelier
+Order receipt
+
+Order: ATL-2611-791233
+Placed: 9 Nov 2026, 3:10 pm
+Order status: preparing
+Payment status: partially paid
+
+CUSTOMER
+Browser Check
+9876500011
+
+
+ITEMS
+1 × Chocolate Truffle — ₹700
+  Size: 0.5 kg · Egg preference: With egg · Flavour: Dark chocolate
+
+TOTALS
+Subtotal: ₹700
+Total: ₹700
+Paid: ₹300
+Balance: ₹400
+
+PICKUP
+Friday, 13 November 2026
+12:00 – 14:00
+
+
+PAYMENT HISTORY
+ADVANCE · ₹300 · approved · UTR TESTUTRPORTAL01
+
+This is an order receipt, not a tax invoice.

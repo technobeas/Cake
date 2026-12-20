@@ -7,13 +7,15 @@ import { CustomCakeSection } from '../components/CustomCakeSection'
 import { StoryPreview } from '../components/StoryPreview'
 import { GallerySection } from '../components/GallerySection'
 import { TestimonialsSection } from '../components/TestimonialsSection'
-import { NewsletterSection } from '../components/NewsletterSection'
 import { ContactStrip } from '../components/ContactStrip'
+import { useCatalog } from '../lib/CatalogContext'
 
 export function HomePage() {
+  const { shop } = useCatalog()
   useDocumentMeta(
-    'The Cake Atelier — Handcrafted Cakes in Pune',
-    'Handcrafted, small-batch cakes for life’s most meaningful celebrations. Order online for pickup or delivery in Pune.',
+    shop ? `${shop.name} — Handcrafted cakes` : 'Handcrafted cakes',
+    shop?.description ||
+      'Handcrafted, small-batch cakes for life’s most meaningful celebrations. Order online for pickup or delivery.',
   )
 
   return (
@@ -26,7 +28,6 @@ export function HomePage() {
       <StoryPreview />
       <GallerySection />
       <TestimonialsSection />
-      <NewsletterSection />
       <ContactStrip />
     </>
   )

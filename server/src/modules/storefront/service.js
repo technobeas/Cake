@@ -1,18 +1,48 @@
-import { prisma } from '../../db/prisma.js'
-import { addDaysISO, dateToISO, isoToDate, todayISO, weekdayISO } from '../../lib/dates.js'
+import {
+  formatMinute,
+  normalizeWorkingDays,
+  serializeHoliday,
+  workingDaysLabel,
+} from '../../lib/shopSchedule.js'
+import { getPickupDays as loadPickupDays } from '../pickup/service.js'
+import { normalizeCustomCakeConfig } from '../../lib/customCakeConfig.js'
+import { cloudinaryEnabled } from '../../lib/uploads.js'
+import { getSavedStorefrontContent } from './content.js'
 
-export function serializePublicShop(shop) {
+export function serializePublicShop(shop, { deliveryEnabled = false, holidays = [] } = {}) {
+  const mode = shop.checkoutMode ?? 'PICKUP_ONLY'
   return {
     id: shop.id,
     slug: shop.slug,
     name: shop.name,
+    description: shop.description,
     currency: shop.currency,
     timezone: shop.timezone,
     contact: {
       phone: shop.phone,
+      whatsapp: shop.whatsapp,
       email: shop.email,
     },
+    location: {
+      address: shop.address,
+      mapsUrl: shop.mapsUrl,
+      pickupLocation: shop.pickupLocation,
+      pickupInstructions: shop.pickupInstructions,
+    },
+    socialLinks: shop.socialLinks ?? {},
     logoUrl: shop.logoUrl,
+    bannerUrl: shop.bannerUrl,
+    content: getSavedStorefrontContent(shop),
+    hours: {
+      workingDays: normalizeWorkingDays(shop.workingDays),
+      workingDaysLabel: workingDaysLabel(shop.workingDays),
+      openingMinute: shop.openingMinute,
+      closingMinute: shop.closingMinute,
+      openingLabel: formatMinute(shop.openingMinute),
+      closingLabel: formatMinute(shop.closingMinute),
+      label: `${workingDaysLabel(shop.workingDays)}, ${formatMinute(shop.openingMinute)} – ${formatMinute(shop.closingMinute)}`,
+    },
+    holidays: holidays.map(serializeHoliday),
     checkout: {
       advancePercent: shop.advancePercent,
       minAdvancePaise: shop.minAdvancePaise,
@@ -20,63 +50,26 @@ export function serializePublicShop(shop) {
       paymentProofRequired: shop.paymentProofRequired,
       preparationLeadDays: shop.preparationLeadDays,
       maxAdvanceDays: shop.maxAdvanceDays,
+      pickupHoldMinutes: shop.pickupHoldMinutes ?? 30,
+      checkoutMode: mode,
+      minimumOrderPaise: shop.minimumOrderPaise ?? 0,
+      pickupEnabled: mode !== 'DELIVERY_ONLY',
+      deliveryEnabled: deliveryEnabled && mode !== 'PICKUP_ONLY',
+      customCakeRequestsEnabled: shop.customCakeRequestsEnabled ?? true,
+      cancellationHours: shop.cancellationHours ?? 48,
+      cancellationPolicy: shop.cancellationPolicy,
     },
     payment: {
       upiId: shop.upiId,
       upiName: shop.upiName,
     },
+    customCake: normalizeCustomCakeConfig(shop.settings),
+    images: {
+      hostedOn: cloudinaryEnabled() ? 'cloudinary' : 'unconfigured',
+    },
   }
 }
 
-export async function getPickupDays(shop, limit = 10) {
-  const today = todayISO(shop.timezone)
-  const startISO = addDaysISO(today, shop.preparationLeadDays)
-  const endISO = addDaysISO(today, shop.maxAdvanceDays)
-
-  const windows = await prisma.pickupWindow.findMany({
-    where: { shopId: shop.id, isActive: true },
-    orderBy: { position: 'asc' },
-  })
-
-  const reservations = await prisma.pickupReservation.findMany({
-    where: {
-      shopId: shop.id,
-      pickupDate: { gte: isoToDate(startISO), lte: isoToDate(endISO) },
-      status: { in: ['RESERVED', 'CONFIRMED'] },
-    },
-    select: { pickupDate: true, windowId: true },
-  })
-
-  const counts = new Map()
-  for (const reservation of reservations) {
-    const key = `${dateToISO(reservation.pickupDate)}:${reservation.windowId}`
-    counts.set(key, (counts.get(key) ?? 0) + 1)
-  }
-
-  const days = []
-  for (let offset = shop.preparationLeadDays; offset <= shop.maxAdvanceDays; offset += 1) {
-    if (days.length >= limit) break
-    const iso = addDaysISO(today, offset)
-    if (!iso || iso > endISO) break
-    if (weekdayISO(iso) === 1) continue
-
-    const slots = windows.map((window) => {
-      const reserved = counts.get(`${iso}:${window.id}`) ?? 0
-      const left = Math.max(0, window.capacity - reserved)
-      return {
-        id: window.id,
-        label: window.label,
-        startMinute: window.startMinute,
-        endMinute: window.endMinute,
-        capacity: window.capacity,
-        reserved,
-        left,
-        available: left > 0,
-      }
-    })
-
-    days.push({ date: iso, slots })
-  }
-
-  return days
+export function getPickupDays(shop, limit = 10, preparationHours = 0) {
+  return loadPickupDays(shop, limit, undefined, preparationHours)
 }

@@ -7,3 +7,5 @@ uploads/
 
 .pgdata/
 .local/
+
+backups/

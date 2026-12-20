@@ -15,9 +15,9 @@ export const orderStatusMeta = {
     description: 'Your cake is being baked, filled and finished by hand.',
   },
   READY: {
-    label: 'Ready for pickup',
+    label: 'Ready',
     tone: 'success',
-    description: 'Your cake is boxed and waiting at the studio.',
+    description: 'Your cake is boxed and ready for pickup or delivery.',
   },
   COMPLETED: {
     label: 'Completed',
@@ -36,6 +36,7 @@ export const orderTimeline = ['PAYMENT_REVIEW', 'CONFIRMED', 'PREPARING', 'READY
 export function describePayment(order) {
   const payments = order?.payments ?? []
   const pending = payments.some((payment) => payment.status === 'AWAITING_VERIFICATION')
+  const paid = order?.paidAmount ?? order?.totals?.paidPaise ?? 0
 
   if (order?.paymentStatus === 'PAID') {
     return { label: 'Paid in full', tone: 'success' }
@@ -43,13 +44,13 @@ export function describePayment(order) {
   if (order?.paymentStatus === 'REFUNDED') {
     return { label: 'Refunded', tone: 'neutral' }
   }
-  if (pending && order?.paidAmount > 0) {
+  if (pending && paid > 0) {
     return { label: 'Balance under review', tone: 'warning' }
   }
   if (pending) {
     return { label: 'Verification pending', tone: 'warning' }
   }
-  if (order?.paidAmount > 0) {
+  if (paid > 0) {
     return { label: 'Partially paid', tone: 'warning' }
   }
   return { label: 'Payment pending', tone: 'danger' }

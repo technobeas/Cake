@@ -1,4 +1,7 @@
 import { dateToISO } from './dates.js'
+import { effectivePermissions } from './permissions.js'
+import { productPreparationHours } from './preparation.js'
+import { priceRangePaise, productAvailability } from './productAvailability.js'
 
 export function serializeUser(user) {
   if (!user) return null
@@ -7,11 +10,16 @@ export function serializeUser(user) {
     email: user.email,
     phone: user.phone,
     name: user.name,
+    isActive: user.isActive,
     isPlatformAdmin: user.isPlatformAdmin,
+    platformRole: user.platformRole ?? null,
     memberships: (user.memberships ?? []).map((membership) => ({
       id: membership.id,
+      userId: membership.userId,
       role: membership.role,
+      isActive: membership.isActive,
       permissions: membership.permissions,
+      effectivePermissions: [...effectivePermissions(membership)],
       shop: membership.shop
         ? {
             id: membership.shop.id,
@@ -24,7 +32,7 @@ export function serializeUser(user) {
   }
 }
 
-export function serializeProduct(product) {
+export function serializeProduct(product, { today = null } = {}) {
   return {
     id: product.id,
     name: product.name,
@@ -35,6 +43,7 @@ export function serializeProduct(product) {
     servesMin: product.servesMin,
     servesMax: product.servesMax,
     preparationDays: product.preparationDays,
+    preparationHours: productPreparationHours(product),
     flags: {
       featured: product.isFeatured,
       trending: product.isTrending,
@@ -42,6 +51,11 @@ export function serializeProduct(product) {
       newArrival: product.isNewArrival,
     },
     tags: product.tags,
+    pairsWith: (product.pairings ?? [])
+      .map((pairing) => pairing.pairedProduct?.slug)
+      .filter(Boolean),
+    availability: productAvailability(product, today),
+    priceRange: priceRangePaise(product),
     category: product.category
       ? { id: product.category.id, name: product.category.name, slug: product.category.slug }
       : null,
@@ -81,6 +95,9 @@ export function serializeOrder(order) {
       subtotalPaise: order.subtotalPaise,
       discountPaise: order.discountPaise,
       deliveryFeePaise: order.deliveryFeePaise,
+      loyaltyDiscountPaise: order.loyaltyDiscountPaise ?? 0,
+      loyaltyPointsRedeemed: order.loyaltyPointsRedeemed ?? 0,
+      loyaltyPointsAwarded: order.loyaltyPointsAwarded ?? 0,
       totalPaise: order.totalPaise,
       advancePaise: order.advancePaise,
       paidPaise: order.paidPaise,
@@ -130,11 +147,20 @@ export function serializeOrder(order) {
                 endMinute: order.pickupWindow.endMinute,
               }
             : null,
+          address: order.pickupAddress ?? null,
           instructions: order.pickupInstructions,
         }
       : null,
     delivery: order.deliveryAddress
-      ? { address: order.deliveryAddress, eta: order.deliveryEta }
+      ? {
+          date: dateToISO(order.deliveryDate),
+          window: order.deliveryWindow
+            ? { id: order.deliveryWindowId ?? null, label: order.deliveryWindow }
+            : null,
+          address: order.deliveryAddress,
+          eta: order.deliveryEta,
+          instructions: order.deliveryAddress.instructions ?? null,
+        }
       : null,
     statusHistory: (order.statusHistory ?? []).map((entry) => ({
       status: entry.status,

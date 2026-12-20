@@ -4,34 +4,37 @@ import { SectionHeading } from '../../design-system/components/typography/Sectio
 import { StarRating } from '../../design-system/components/typography/StarRating'
 import { Reveal } from '../../design-system/components/layout/Reveal'
 import { Ornament } from '../../design-system/components/layout/Ornament'
-import { testimonials } from '../data/testimonials'
+import { useStorefrontContent } from '../lib/content'
 
 export function TestimonialsSection() {
+  const { testimonials } = useStorefrontContent()
+  if (!testimonials.items.length) return null
+
   return (
     <Section tone="ink" gap="normal">
       <Container>
         <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
           <SectionHeading
             tone="light"
-            eyebrow="Kind words"
-            title="Celebrations, remembered."
-            description="A few notes from the people who took a cake home."
+            eyebrow={testimonials.eyebrow}
+            title={testimonials.title}
+            description={testimonials.description}
           />
 
           <div className="flex shrink-0 items-center gap-4 border-l border-canvas/15 pl-5">
-            <p className="font-display text-4xl leading-none text-canvas">4.9</p>
+            <p className="font-display text-4xl leading-none text-canvas">{testimonials.rating}</p>
             <div>
-              <StarRating rating={4.9} tone="light" showValue={false} />
+              <StarRating rating={testimonials.rating} tone="light" showValue={false} />
               <p className="mt-1 text-[0.62rem] uppercase tracking-[0.13em] text-canvas/50">
-                240+ reviews
+                {testimonials.reviewsLabel}
               </p>
             </div>
           </div>
         </div>
 
         <div className="mt-9 grid gap-3 sm:grid-cols-2 lg:mt-12 lg:gap-4">
-          {testimonials.map((testimonial, index) => (
-            <Reveal key={testimonial.id} delay={index * 0.05}>
+          {testimonials.items.map((testimonial, index) => (
+            <Reveal key={`${testimonial.name}-${index}`} delay={index * 0.05}>
               <figure className="flex h-full flex-col rounded-md border border-canvas/12 bg-white/[0.035] p-5 sm:p-7">
                 <div className="flex items-center justify-between gap-3">
                   <StarRating rating={testimonial.rating} tone="light" showValue={false} />

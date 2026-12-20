@@ -2,6 +2,7 @@ import { Router } from 'express'
 import { z } from 'zod'
 import { dateOnlySchema, validate } from '../../lib/validation.js'
 import { shopMember } from '../../middleware/tenant.js'
+import { notifyOrderPlaced } from '../notifications/events.js'
 import {
   convertCustomRequest,
   createQuotation,
@@ -62,7 +63,7 @@ const convertSchema = z.object({
 
 router.get(
   '/',
-  shopMember('custom_cakes.view'),
+  shopMember('custom_cakes.view', { feature: 'custom_cake_requests' }),
   validate(listSchema, 'query'),
   async (req, res) => {
     const result = await listCustomRequests(req.shop, req.validatedQuery)
@@ -70,14 +71,14 @@ router.get(
   },
 )
 
-router.get('/:code', shopMember('custom_cakes.view'), async (req, res) => {
+router.get('/:code', shopMember('custom_cakes.view', { feature: 'custom_cake_requests' }), async (req, res) => {
   const request = await getAdminCustomRequest(req.shop, req.params.code)
   res.json({ data: { request } })
 })
 
 router.patch(
   '/:code/status',
-  shopMember('custom_cakes.quote'),
+  shopMember('custom_cakes.quote', { feature: 'custom_cake_requests' }),
   validate(statusSchema),
   async (req, res) => {
     const request = await updateAdminRequestStatus(
@@ -94,7 +95,7 @@ router.patch(
 
 router.post(
   '/:code/quotations',
-  shopMember('custom_cakes.quote'),
+  shopMember('custom_cakes.quote', { feature: 'custom_cake_requests' }),
   validate(quotationSchema),
   async (req, res) => {
     const request = await createQuotation(
@@ -110,7 +111,7 @@ router.post(
 
 router.post(
   '/:code/quotations/:quotationId/send',
-  shopMember('custom_cakes.quote'),
+  shopMember('custom_cakes.quote', { feature: 'custom_cake_requests' }),
   async (req, res) => {
     const request = await sendDraftQuotation(
       req.shop,
@@ -125,7 +126,7 @@ router.post(
 
 router.post(
   '/:code/convert',
-  shopMember('custom_cakes.quote'),
+  shopMember('custom_cakes.quote', { feature: 'custom_cake_requests' }),
   validate(convertSchema),
   async (req, res) => {
     const result = await convertCustomRequest(
@@ -135,6 +136,8 @@ router.post(
       req.user,
       req.ip,
     )
+    await notifyOrderPlaced(req.shop, result.order.code).catch(() => {
+    })
     res.status(201).json({ data: result })
   },
 )

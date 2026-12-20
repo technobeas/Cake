@@ -1,11 +1,14 @@
 import { useCallback, useEffect, useState } from 'react'
 import {
+  CalendarClock,
   ChevronLeft,
   ChevronRight,
   ClipboardList,
   Download,
   Loader2,
   MessageCircle,
+  Plus,
+  Printer,
   RefreshCw,
   Search,
   XCircle,
@@ -28,6 +31,9 @@ import { orderStatusMeta, paymentStatusMeta } from '../storefront/lib/status'
 import { useAdminAuth } from './AdminAuthContext'
 import { adminApi } from './lib/adminApi'
 import { downloadOrderReceipt } from './lib/receipt'
+import { printOrderReceipt } from './lib/print'
+import { RescheduleDialog } from './components/RescheduleDialog'
+import { NewOrderDialog } from './components/NewOrderDialog'
 
 const PAGE_SIZE = 20
 
@@ -35,7 +41,7 @@ const ORDER_STATUS_OPTIONS = [
   ['PAYMENT_REVIEW', 'Payment review'],
   ['CONFIRMED', 'Confirmed'],
   ['PREPARING', 'Preparing'],
-  ['READY', 'Ready for pickup'],
+  ['READY', 'Ready'],
   ['AWAITING_BALANCE', 'Awaiting balance'],
   ['ON_HOLD', 'On hold'],
   ['COMPLETED', 'Completed'],
@@ -49,7 +55,7 @@ const ORDER_STATUS_EXTRA = {
   REFUNDED: { label: 'Refunded', tone: 'neutral' },
 }
 
-const EMPTY_FILTERS = { q: '', status: '', paymentStatus: '', from: '', to: '' }
+const EMPTY_FILTERS = { q: '', status: '', paymentStatus: '', from: '', to: '', history: false }
 
 function orderMeta(status) {
   return (
@@ -102,7 +108,7 @@ function nextOrderActions(order) {
       actions.push({ status: 'ON_HOLD', label: 'Put on hold' })
       break
     case 'PREPARING':
-      actions.push({ status: 'READY', label: 'Mark ready for pickup' })
+      actions.push({ status: 'READY', label: 'Mark ready' })
       actions.push({ status: 'ON_HOLD', label: 'Put on hold' })
       break
     case 'READY':
@@ -162,6 +168,38 @@ function OrdersWorkspace() {
   const [error, setError] = useState('')
   const [feedback, setFeedback] = useState('')
   const [selected, setSelected] = useState(null)
+  const [creating, setCreating] = useState(false)
+  const [requests, setRequests] = useState([])
+  const [reviewBusy, setReviewBusy] = useState('')
+
+  const loadRequests = useCallback(async () => {
+    try {
+      setRequests(await adminApi.listRescheduleRequests('PENDING'))
+    } catch {
+      setRequests([])
+    }
+  }, [])
+
+  useEffect(() => {
+    loadRequests()
+  }, [loadRequests])
+
+  async function reviewRequest(request, action) {
+    setReviewBusy(request.id)
+    setError('')
+    try {
+      if (action === 'APPROVE') await adminApi.approveRescheduleRequest(request.id)
+      else await adminApi.rejectRescheduleRequest(request.id)
+      setFeedback(
+        `${request.order?.code ?? 'Order'} change request ${action === 'APPROVE' ? 'approved' : 'declined'}.`,
+      )
+      await Promise.all([loadRequests(), load()])
+    } catch (reviewError) {
+      setError(reviewError?.message || 'That change request could not be reviewed.')
+    } finally {
+      setReviewBusy('')
+    }
+  }
 
   const load = useCallback(
     async ({ quiet = false } = {}) => {
@@ -196,6 +234,7 @@ function OrdersWorkspace() {
       paymentStatus: draft.paymentStatus,
       from: draft.from,
       to: draft.to,
+      history: Boolean(draft.history),
     })
   }
 
@@ -224,13 +263,21 @@ function OrdersWorkspace() {
           </h1>
           <p className="mt-4 max-w-2xl text-[0.88rem] leading-relaxed text-muted">
             Search the order book, check payment history, and move each cake through the studio
-            workflow.
+            workflow. Completed orders older than two days are kept in history unless you include
+            them below.
           </p>
         </div>
 
-        <Button variant="outline" size="sm" icon={RefreshCw} loading={loading} onClick={() => load()}>
-          Refresh
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          {can('orders.create') ? (
+            <Button size="sm" icon={Plus} onClick={() => setCreating(true)}>
+              New order
+            </Button>
+          ) : null}
+          <Button variant="outline" size="sm" icon={RefreshCw} loading={loading} onClick={() => load()}>
+            Refresh
+          </Button>
+        </div>
       </div>
 
       {feedback ? (
@@ -324,7 +371,69 @@ function OrdersWorkspace() {
             ) : null}
           </div>
         </div>
+        <label className="mt-3 flex cursor-pointer items-center gap-2 text-[0.7rem] text-muted">
+          <input
+            type="checkbox"
+            checked={Boolean(draft.history)}
+            onChange={(event) =>
+              setDraft((current) => ({ ...current, history: event.target.checked }))
+            }
+            className="size-3.5 accent-[var(--color-brand)]"
+          />
+          Include completed orders older than 2 days
+        </label>
       </form>
+
+      {requests.length > 0 ? (
+        <section className="mt-6 rounded-md border border-brand/30 bg-sand/25 p-4 sm:p-5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="font-display text-xl text-ink">Change requests</h2>
+            <Badge tone="warning">{requests.length} waiting</Badge>
+          </div>
+          <ul className="mt-4 space-y-3">
+            {requests.map((request) => (
+              <li
+                key={request.id}
+                className="flex flex-wrap items-start justify-between gap-3 rounded-sm border border-line/60 bg-paper px-4 py-3"
+              >
+                <div className="min-w-0">
+                  <p className="text-[0.82rem] font-medium text-ink">
+                    {request.order?.code} · {request.order?.customerName}
+                  </p>
+                  <p className="mt-1 text-[0.74rem] text-muted">
+                    {request.order?.fulfilment === 'DELIVERY' ? 'Delivery' : 'Pickup'} →{' '}
+                    {request.requestedFulfilment === 'DELIVERY' ? 'Delivery' : 'Pickup'} on{' '}
+                    {formatLongDate(fromISODate(request.requestedDate))} ·{' '}
+                    {request.requestedWindowLabel}
+                  </p>
+                  {request.note ? (
+                    <p className="mt-1 text-[0.72rem] italic text-muted">“{request.note}”</p>
+                  ) : null}
+                </div>
+                {can('orders.update_status') ? (
+                  <div className="flex gap-2">
+                    <Button
+                      size="sm"
+                      loading={reviewBusy === request.id}
+                      onClick={() => reviewRequest(request, 'APPROVE')}
+                    >
+                      Approve
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      disabled={reviewBusy === request.id}
+                      onClick={() => reviewRequest(request, 'REJECT')}
+                    >
+                      Decline
+                    </Button>
+                  </div>
+                ) : null}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
 
       <div className="mt-7 flex flex-wrap items-center justify-between gap-3 border-b border-line/70 pb-3">
         <p className="text-[0.68rem] uppercase tracking-[0.16em] text-muted">
@@ -431,10 +540,23 @@ function OrdersWorkspace() {
         key={selected?.id || 'empty'}
         order={selected}
         shopName={shopMembership?.shop?.name || 'The Cake Atelier'}
+        shopAddress={shopMembership?.shop?.address || ''}
         canUpdate={can('orders.update_status')}
         onClose={() => setSelected(null)}
         onUpdated={handleUpdated}
       />
+
+      {creating ? (
+        <NewOrderDialog
+          onClose={() => setCreating(false)}
+          onSaved={(order) => {
+            setCreating(false)
+            setSelected(order)
+            setFeedback(`Order ${order.code} was created for ${order.customer?.name || 'the customer'}.`)
+            load()
+          }}
+        />
+      ) : null}
     </Container>
   )
 }
@@ -445,7 +567,14 @@ function OrderCard({ order, onOpen }) {
     label: order.paymentStatus?.replaceAll('_', ' ').toLowerCase(),
     tone: 'neutral',
   }
-  const pickup = order.pickup?.date ? fromISODate(order.pickup.date) : null
+  const isDelivery = order.fulfilment === 'DELIVERY'
+  const scheduleDate = isDelivery
+    ? order.delivery?.date
+      ? fromISODate(order.delivery.date)
+      : null
+    : order.pickup?.date
+      ? fromISODate(order.pickup.date)
+      : null
 
   return (
     <li className="rounded-md border border-line/75 bg-paper">
@@ -486,13 +615,15 @@ function OrderCard({ order, onOpen }) {
           </div>
           <div>
             <dt className="text-[0.55rem] font-medium uppercase tracking-[0.15em] text-muted">
-              Pickup
+              {isDelivery ? 'Delivery' : 'Pickup'}
             </dt>
             <dd className="mt-1 text-[0.76rem] leading-snug text-ink">
-              {pickup ? formatLongDate(pickup) : '—'}
+              {scheduleDate ? formatLongDate(scheduleDate) : '—'}
             </dd>
             <dd className="mt-0.5 text-[0.65rem] text-muted">
-              {order.pickup?.window?.label || 'No window'}
+              {isDelivery
+                ? order.delivery?.window?.label || 'No window'
+                : order.pickup?.window?.label || 'No window'}
             </dd>
           </div>
           <div className="flex items-end justify-end">
@@ -506,10 +637,26 @@ function OrderCard({ order, onOpen }) {
   )
 }
 
-function OrderDialog({ order, shopName, canUpdate, onClose, onUpdated }) {
+function OrderDialog({ order, shopName, shopAddress = '', canUpdate, onClose, onUpdated }) {
   const [note, setNote] = useState('')
   const [submitting, setSubmitting] = useState('')
   const [error, setError] = useState('')
+  const [rescheduling, setRescheduling] = useState(false)
+  const [windows, setWindows] = useState([])
+
+  useEffect(() => {
+    let active = true
+    if (!order || !canUpdate) return undefined
+    adminApi
+      .listPickupWindows()
+      .then((result) => {
+        if (active) setWindows(result?.windows ?? [])
+      })
+      .catch(() => {})
+    return () => {
+      active = false
+    }
+  }, [order, canUpdate])
 
   if (!order) return <Dialog open={false} onClose={onClose} />
 
@@ -522,7 +669,9 @@ function OrderDialog({ order, shopName, canUpdate, onClose, onUpdated }) {
   const closed = ['COMPLETED', 'CANCELLED', 'REFUNDED'].includes(order.status)
   const canCancel = !closed && canUpdate
   const busy = Boolean(submitting)
+  const isDelivery = order.fulfilment === 'DELIVERY'
   const pickup = order.pickup?.date ? fromISODate(order.pickup.date) : null
+  const deliveryDate = order.delivery?.date ? fromISODate(order.delivery.date) : null
   const customerWhatsApp = whatsappLink(order, shopName)
 
   async function changeStatus(nextStatus) {
@@ -555,15 +704,37 @@ function OrderDialog({ order, shopName, canUpdate, onClose, onUpdated }) {
           <Button variant="ghost" size="sm" onClick={onClose} disabled={busy}>
             Close
           </Button>
-          <Button
-            variant="outline"
-            size="sm"
-            icon={Download}
-            onClick={() => downloadOrderReceipt(order, shopName)}
-            disabled={busy}
-          >
-            Download receipt
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            {canUpdate && !closed ? (
+              <Button
+                variant="outline"
+                size="sm"
+                icon={CalendarClock}
+                onClick={() => setRescheduling(true)}
+                disabled={busy || windows.length === 0}
+              >
+                Reschedule
+              </Button>
+            ) : null}
+            <Button
+              variant="outline"
+              size="sm"
+              icon={Download}
+              onClick={() => downloadOrderReceipt(order, shopName)}
+              disabled={busy}
+            >
+              Download receipt
+            </Button>
+            <Button
+              variant="secondary"
+              size="sm"
+              icon={Printer}
+              onClick={() => printOrderReceipt(order, shopName)}
+              disabled={busy}
+            >
+              Print details
+            </Button>
+          </div>
         </div>
       }
     >
@@ -613,19 +784,67 @@ function OrderDialog({ order, shopName, canUpdate, onClose, onUpdated }) {
           </div>
           <div>
             <p className="text-[0.58rem] font-medium uppercase tracking-[0.16em] text-muted">
-              Pickup
+              {isDelivery ? 'Delivery' : 'Pickup'}
             </p>
             <p className="mt-1 text-[0.88rem] text-ink">
-              {pickup ? formatLongDate(pickup) : 'To be confirmed'}
+              {(isDelivery ? deliveryDate : pickup)
+                ? formatLongDate(isDelivery ? deliveryDate : pickup)
+                : 'To be confirmed'}
             </p>
             <p className="mt-0.5 text-[0.76rem] text-muted">
-              {order.pickup?.window?.label || 'No pickup window'}
+              {isDelivery
+                ? order.delivery?.window?.label || 'No delivery window'
+                : order.pickup?.window?.label || 'No pickup window'}
             </p>
-            {order.pickup?.instructions ? (
-              <p className="mt-1 text-[0.74rem] leading-relaxed text-muted">
-                {order.pickup.instructions}
-              </p>
-            ) : null}
+            {isDelivery ? (
+              <>
+                {order.delivery?.address ? (
+                  <p className="mt-2 text-[0.74rem] leading-relaxed text-muted">
+                    {order.delivery.address.line1}
+                    {order.delivery.address.line2 ? `, ${order.delivery.address.line2}` : ''}
+                    <br />
+                    {order.delivery.address.area}
+                    {order.delivery.address.landmark
+                      ? ` · ${order.delivery.address.landmark}`
+                      : ''}
+                    <br />
+                    {order.delivery.address.city}, {order.delivery.address.state}{' '}
+                    {order.delivery.address.pincode}
+                  </p>
+                ) : null}
+                {order.delivery?.eta ? (
+                  <p className="mt-1 text-[0.72rem] text-muted">ETA: {order.delivery.eta}</p>
+                ) : null}
+                {order.delivery?.address?.mapUrl ? (
+                  <a
+                    href={order.delivery.address.mapUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="mt-1 inline-block text-[0.66rem] uppercase tracking-[0.13em] text-brand hover:text-ink"
+                  >
+                    Open Google Maps location
+                  </a>
+                ) : null}
+                {order.delivery?.instructions ? (
+                  <p className="mt-1 text-[0.74rem] leading-relaxed text-muted">
+                    {order.delivery.instructions}
+                  </p>
+                ) : null}
+              </>
+            ) : (
+              <>
+                {order.pickup?.address || shopAddress ? (
+                  <p className="mt-2 text-[0.74rem] leading-relaxed text-muted">
+                    Pickup at: {order.pickup?.address || shopAddress}
+                  </p>
+                ) : null}
+                {order.pickup?.instructions ? (
+                  <p className="mt-1 text-[0.74rem] leading-relaxed text-muted">
+                    {order.pickup.instructions}
+                  </p>
+                ) : null}
+              </>
+            )}
           </div>
         </div>
 
@@ -822,6 +1041,18 @@ function OrderDialog({ order, shopName, canUpdate, onClose, onUpdated }) {
           <p className="text-[0.74rem] text-muted">
             This order is closed and can no longer change status.
           </p>
+        ) : null}
+
+        {rescheduling ? (
+          <RescheduleDialog
+            order={order}
+            windows={windows}
+            onClose={() => setRescheduling(false)}
+            onSaved={(message) => {
+              setRescheduling(false)
+              onUpdated(message)
+            }}
+          />
         ) : null}
       </div>
     </Dialog>

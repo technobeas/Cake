@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom'
+import { Link } from '../lib/router'
 import { ArrowUpRight } from 'lucide-react'
 import { Section } from '../../design-system/components/layout/Section'
 import { Container } from '../../design-system/components/layout/Container'
@@ -7,17 +7,19 @@ import { SmartImage } from '../../design-system/components/layout/SmartImage'
 import { Reveal } from '../../design-system/components/layout/Reveal'
 import { collections } from '../data/collections'
 import { cn } from '../../design-system/utilities/cn'
+import { useStorefrontContent } from '../lib/content'
 
 export function CollectionsSection() {
+  const { homeSections } = useStorefrontContent()
   return (
     <Section gap="normal">
       <Container>
         <SectionHeading
-          eyebrow="The collections"
-          title="A cake for every kind of celebration."
-          description="From quietly indulgent chocolate to full-tier celebrations — browse the edits our customers return to."
+          eyebrow={homeSections.collections.eyebrow}
+          title={homeSections.collections.title}
+          description={homeSections.collections.description}
           link="/shop"
-          linkLabel="Shop all cakes"
+          linkLabel={homeSections.collections.linkLabel}
         />
 
         <div className="mt-9 grid grid-cols-2 gap-3 sm:gap-4 lg:mt-12 lg:grid-cols-4 lg:items-start lg:gap-5">

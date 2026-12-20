@@ -7,26 +7,15 @@ import { SmartImage } from '../../design-system/components/layout/SmartImage'
 import { Reveal } from '../../design-system/components/layout/Reveal'
 import { Ornament } from '../../design-system/components/layout/Ornament'
 import { photo, photos } from '../data/images'
-
-const steps = [
-  {
-    number: '01',
-    title: 'Share the occasion',
-    body: 'The date, the guest count and the feeling you want the cake to carry.',
-  },
-  {
-    number: '02',
-    title: 'Choose a direction',
-    body: 'Themes, colours, flavours and up to three inspiration photographs.',
-  },
-  {
-    number: '03',
-    title: 'We sketch & quote',
-    body: 'A considered design and a clear quotation within 24 hours, revisions included.',
-  },
-]
+import { useStorefrontContent } from '../lib/content'
+import { assetUrl } from '../lib/api'
 
 export function CustomCakeSection() {
+  const { homeSections } = useStorefrontContent()
+  const copy = homeSections.customCake
+  const steps = homeSections.customSteps
+  const image = copy.image ? assetUrl(copy.image) : photo(photos.berryTier, 1300)
+
   return (
     <Section gap="spacious" className="overflow-hidden">
       <Container>
@@ -34,7 +23,7 @@ export function CustomCakeSection() {
           <Reveal className="relative">
             <div className="relative">
               <SmartImage
-                src={photo(photos.berryTier, 1300)}
+                src={image}
                 alt="Two-tier custom celebration cake with fresh berries"
                 className="aspect-[4/4.4] w-full rounded-md"
               />
@@ -48,29 +37,28 @@ export function CustomCakeSection() {
               <div className="absolute left-4 top-4 flex items-center gap-2 rounded-full bg-paper/85 px-3 py-1.5 backdrop-blur-sm">
                 <Ornament variant="star" size={12} />
                 <span className="text-[0.55rem] font-medium uppercase tracking-[0.16em] text-brand">
-                  Custom atelier
+                  {copy.badge}
                 </span>
               </div>
             </div>
           </Reveal>
 
           <Reveal delay={0.08}>
-            <Eyebrow rule>Made just for you</Eyebrow>
+            <Eyebrow rule>{copy.eyebrow}</Eyebrow>
             <h2 className="mt-5 font-display text-section font-normal text-ink">
-              Dream it.
+              {copy.titleLine1}
               <br />
-              We’ll bake it.
+              {copy.titleLine2}
             </h2>
             <p className="mt-5 max-w-md text-[0.95rem] leading-[1.8] text-muted">
-              A cake that’s uniquely yours, from the flavour to the smallest finishing detail.
-              Tell us about the moment you’re planning and we’ll design something worth remembering.
+              {copy.description}
             </p>
 
             <ol className="mt-8 space-y-5 border-t border-line/60 pt-7">
-              {steps.map((step) => (
-                <li key={step.number} className="flex gap-4">
+              {steps.map((step, index) => (
+                <li key={`${step.title}-${index}`} className="flex gap-4">
                   <span className="pt-0.5 text-[0.6rem] tabular-nums tracking-[0.14em] text-brand">
-                    {step.number}
+                    {String(index + 1).padStart(2, '0')}
                   </span>
                   <div>
                     <p className="text-[0.82rem] font-medium text-ink">{step.title}</p>
@@ -82,12 +70,12 @@ export function CustomCakeSection() {
 
             <div className="mt-8 flex flex-wrap items-center gap-4">
               <Button to="/custom-cakes" trailingIcon={ArrowRight}>
-                Create your custom cake
+                {copy.buttonLabel}
               </Button>
               <p className="text-[0.68rem] leading-relaxed text-muted">
-                Quotes within 24 hours
+                {copy.noteLine1}
                 <br />
-                Up to 3 reference photos
+                {copy.noteLine2}
               </p>
             </div>
           </Reveal>

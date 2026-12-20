@@ -1,5 +1,8 @@
-const API_BASE = (import.meta.env.VITE_API_URL || '/api/v1').replace(/\/$/, '')
-const SHOP_SLUG = import.meta.env.VITE_SHOP_SLUG || 'the-cake-atelier'
+import { getShopSlug } from '../../lib/tenant'
+
+const runtimeApiUrl =
+  typeof window !== 'undefined' ? window.__CAKE_ATELIER_API_URL__ || '' : ''
+const API_BASE = (import.meta.env.VITE_API_URL || runtimeApiUrl || '/api/v1').replace(/\/$/, '')
 
 export class ApiError extends Error {
   constructor(message, { code = 'REQUEST_FAILED', status = 0, details = null } = {}) {
@@ -18,7 +21,7 @@ async function request(path, { method = 'GET', body } = {}) {
       method,
       credentials: 'include',
       headers: {
-        'X-Shop-Slug': SHOP_SLUG,
+        'X-Shop-Slug': getShopSlug(),
         ...(body ? { 'Content-Type': 'application/json' } : {}),
       },
       ...(body ? { body: JSON.stringify(body) } : {}),
@@ -64,13 +67,35 @@ export const shopApi = {
     if (bestseller) params.set('bestseller', String(bestseller))
     return request(`/storefront/products?${params}`)
   },
-  getPickupDays: (days = 10) =>
-    request(`/storefront/pickup-days?days=${encodeURIComponent(days)}`).then((data) => data.days),
+  getPickupDays: (days = 10, productIds = []) => {
+    const params = new URLSearchParams({ days: String(days) })
+    if (productIds.length) params.set('productIds', productIds.join(','))
+    return request(`/storefront/pickup-days?${params}`).then((data) => data.days)
+  },
+  getDeliveryOptions: (pincode, days = 10, productIds = []) => {
+    const params = new URLSearchParams({ pincode: String(pincode || ''), days: String(days) })
+    if (productIds.length) params.set('productIds', productIds.join(','))
+    return request(`/storefront/delivery-options?${params}`).then((data) => data.delivery)
+  },
   calculateCheckout: (payload) =>
     request('/checkout/calculate', { method: 'POST', body: payload }),
+  createPaymentIntent: (payload) =>
+    request('/checkout/payment-intent', { method: 'POST', body: payload }),
   placeOrder: (payload) => request('/checkout/place-order', { method: 'POST', body: payload }),
   lookupOrder: (code, phone) =>
     request('/orders/lookup', { method: 'POST', body: { code, phone } }),
+  requestReschedule: (code, payload) =>
+    request(`/orders/${encodeURIComponent(code)}/reschedule-requests`, {
+      method: 'POST',
+      body: payload,
+    }),
+  cancelRescheduleRequest: (code, requestId, phone) =>
+    request(
+      `/orders/${encodeURIComponent(code)}/reschedule-requests/${encodeURIComponent(
+        requestId,
+      )}/cancel`,
+      { method: 'POST', body: { phone } },
+    ),
   submitPaymentProof: (code, payload) =>
     request(`/orders/${encodeURIComponent(code)}/payment-proof`, {
       method: 'POST',
@@ -83,6 +108,7 @@ export const shopApi = {
     }),
   createCustomRequest: (payload) =>
     request('/custom-requests', { method: 'POST', body: payload }).then((data) => data.request),
+  sendContactMessage: (payload) => request('/storefront/contact', { method: 'POST', body: payload }),
   lookupCustomRequest: (code, phone) =>
     request('/custom-requests/lookup', { method: 'POST', body: { code, phone } }).then(
       (data) => data.request,
@@ -104,4 +130,4 @@ export const shopApi = {
     }).then((data) => data.request),
 }
 
-export { API_BASE, SHOP_SLUG }
+export { API_BASE }

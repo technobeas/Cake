@@ -1,12 +1,13 @@
-import { Link } from 'react-router-dom'
+import { Link } from '../lib/router'
 import { Ornament } from '../../design-system/components/layout/Ornament'
-import { storefrontTheme } from '../data/theme'
+import { useStorefrontContent } from '../lib/content'
 
 export function AnnouncementBar() {
-  const { announcement, appearance } = storefrontTheme
-  if (!announcement.enabled || !appearance.announcementBar) return null
+  const { announcement } = useStorefrontContent()
+  if (!announcement.enabled) return null
 
   const messages = announcement.messages?.length ? announcement.messages : []
+  if (!messages.length) return null
 
   return (
     <div className="marquee relative overflow-hidden border-b border-ink/15 bg-ink text-canvas/75">

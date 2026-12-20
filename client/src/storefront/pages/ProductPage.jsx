@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useParams } from '../lib/router'
 import {
   ArrowRight,
   Heart,
@@ -34,7 +34,11 @@ import {
   calculateAdvance,
   calculateUnitPrice,
   getDefaultSelection,
+  isValueSelected,
+  itemConfigSummary,
+  productOptions,
   resolveSelection,
+  selectOptionValue,
 } from '../lib/pricing'
 import { formatINR } from '../../design-system/utilities/money'
 import { useCartStore } from '../store/cart'
@@ -59,12 +63,17 @@ export function ProductPage() {
   const saved = useWishlistStore((state) => (product ? state.ids.includes(product.id) : false))
   const toggleWishlist = useWishlistStore((state) => state.toggle)
 
+  const optionList = useMemo(() => (product ? productOptions(product) : []), [product])
+  const optionsSignature = optionList
+    .map((option) => `${option.id}:${(option.values ?? []).map((value) => value.id).join(',')}`)
+    .join('|')
+
   useEffect(() => {
     if (product) {
       setSelection(getDefaultSelection(product))
       setQuantity(1)
     }
-  }, [product?.id])
+  }, [product?.id, optionsSignature])
 
   const resolved = useMemo(
     () => (product && selection ? resolveSelection(product, selection) : null),
@@ -115,22 +124,21 @@ export function ProductPage() {
   const unitPrice = calculateUnitPrice(product, selection)
   const advance = calculateAdvance(unitPrice * quantity)
   const categoryLabel = product.categoryLabel ?? 'Cakes'
-  const theSize = product.sizes.find((size) => size.id === selection.sizeId) ?? product.sizes[0]
+  const theSize = resolved.size ?? resolved.groups[0]?.values[0] ?? null
 
   const breakdown = [
     { label: 'Base cake', amount: product.basePrice },
-    { label: theSize.label, amount: theSize.delta },
-    { label: resolved.egg.label, amount: resolved.egg.delta },
-    { label: resolved.flavour.label, amount: resolved.flavour.delta },
-    ...resolved.addOns.map((addOn) => ({ label: addOn.label, amount: addOn.delta })),
-  ].filter((entry) => entry.amount !== 0 || entry.label === 'Base cake' || entry.label === theSize.label)
+    ...resolved.groups.flatMap(({ values }) =>
+      values.map((value) => ({ label: value.label, amount: Number(value.delta) || 0 })),
+    ),
+  ]
 
   function addToBag() {
     const item = buildCartItem(product, selection, quantity)
     addItem(item)
     openCart()
     toast.success('Your little treat is in the bag.', {
-      description: `${product.name} · ${item.size.label} · ${formatINR(item.unitPrice)}`,
+      description: `${product.name}${itemConfigSummary(item) ? ` · ${itemConfigSummary(item)}` : ''} · ${formatINR(item.unitPrice)}`,
     })
   }
 
@@ -177,7 +185,7 @@ export function ProductPage() {
               <StarRating rating={product.rating} count={product.reviewCount} />
               <span className="h-4 w-px bg-line" aria-hidden="true" />
               <span className="text-[0.7rem] text-muted">
-                {product.prepTimeHours}h notice · Serves {theSize.serves}
+                {product.prepTimeHours}h notice{theSize?.serves ? ` · Serves ${theSize.serves}` : ''}
               </span>
             </div>
 
@@ -190,63 +198,61 @@ export function ProductPage() {
             ) : null}
 
             <div className="mt-7 space-y-5">
-              <OptionGroup legend="Choose your size" number="01" gridClassName="grid-cols-2">
-                {product.sizes.map((size) => (
-                  <OptionCard
-                    key={size.id}
-                    label={size.label}
-                    meta={`Serves ${size.serves}`}
-                    delta={size.delta}
-                    selected={selection.sizeId === size.id}
-                    onClick={() => setSelection({ ...selection, sizeId: size.id })}
-                  />
-                ))}
-              </OptionGroup>
-
-              <OptionGroup legend="Cake preference" number="02" gridClassName="grid-cols-2">
-                {product.eggOptions.map((option) => (
-                  <OptionCard
+              {optionList.map((option, index) => {
+                const legend =
+                  option.slug === 'size'
+                    ? 'Choose your size'
+                    : option.slug === 'egg'
+                      ? 'Cake preference'
+                      : option.slug === 'flavour' || option.slug === 'flavor'
+                        ? 'Choose flavour'
+                        : option.slug === 'add-ons'
+                          ? 'Extra special'
+                          : option.type === 'MULTI'
+                            ? option.name
+                            : `Choose ${String(option.name || 'option').toLowerCase()}`
+                const hint =
+                  option.type === 'MULTI'
+                    ? `${option.isRequired ? 'Required' : 'Optional'} · Choose up to ${option.maxSelections}`
+                    : undefined
+                const gridClassName =
+                  option.slug === 'size' || option.slug === 'egg'
+                    ? 'grid-cols-2'
+                    : option.type === 'MULTI'
+                      ? 'grid-cols-1'
+                      : 'grid-cols-1 sm:grid-cols-2'
+                return (
+                  <OptionGroup
                     key={option.id}
-                    label={option.label}
-                    note={option.note}
-                    delta={option.delta}
-                    selected={selection.eggId === option.id}
-                    onClick={() => setSelection({ ...selection, eggId: option.id })}
-                  />
-                ))}
-              </OptionGroup>
-
-              <OptionGroup legend="Choose flavour" number="03" gridClassName="grid-cols-1 sm:grid-cols-2">
-                {product.flavours.map((flavour) => (
-                  <OptionCard
-                    key={flavour.id}
-                    label={flavour.label}
-                    delta={flavour.delta}
-                    selected={selection.flavourId === flavour.id}
-                    onClick={() => setSelection({ ...selection, flavourId: flavour.id })}
-                  />
-                ))}
-              </OptionGroup>
-
-              <OptionGroup legend="Extra special" number="04" gridClassName="grid-cols-1">
-                {product.addOns.map((addOn) => (
-                  <OptionCard
-                    key={addOn.id}
-                    label={addOn.label}
-                    note={addOn.description}
-                    delta={addOn.delta}
-                    selected={selection.addOnIds.includes(addOn.id)}
-                    onClick={() =>
-                      setSelection({
-                        ...selection,
-                        addOnIds: selection.addOnIds.includes(addOn.id)
-                          ? selection.addOnIds.filter((id) => id !== addOn.id)
-                          : [...selection.addOnIds, addOn.id],
-                      })
-                    }
-                  />
-                ))}
-              </OptionGroup>
+                    legend={legend}
+                    hint={hint}
+                    number={String(index + 1).padStart(2, '0')}
+                    gridClassName={gridClassName}
+                  >
+                    {(option.values ?? [])
+                      .filter((value) => value.isAvailable !== false)
+                      .map((value) => (
+                        <OptionCard
+                          key={value.id}
+                          label={value.label}
+                          meta={
+                            value.serves && value.serves !== '—'
+                              ? `Serves ${value.serves}`
+                              : undefined
+                          }
+                          note={value.description || value.note || undefined}
+                          delta={Number(value.delta) || 0}
+                          selected={isValueSelected(selection, option, value.id)}
+                          onClick={() =>
+                            setSelection((current) =>
+                              selectOptionValue(product, current, option, value.id),
+                            )
+                          }
+                        />
+                      ))}
+                  </OptionGroup>
+                )
+              })}
             </div>
 
             <div className="mt-7 grid gap-4 border-t border-line/60 pt-6 sm:grid-cols-2">
@@ -260,7 +266,7 @@ export function ProductPage() {
                   id="cake-message"
                   value={selection.message}
                   maxLength={30}
-                  placeholder="Happy Birthday, Ananya!"
+                  placeholder="Happy Birthday!"
                   onChange={(event) => setSelection({ ...selection, message: event.target.value })}
                 />
                 <p className="text-right text-[0.65rem] tabular-nums text-muted/70">
@@ -318,7 +324,7 @@ export function ProductPage() {
 
               <p className="mt-2 text-[0.68rem] leading-relaxed text-muted">
                 Reserve with a {brand.checkout.advancePercent}% advance of {formatINR(advance)}.
-                Balance before pickup.
+                Balance before pickup or delivery.
               </p>
             </div>
 
@@ -349,7 +355,7 @@ export function ProductPage() {
               </p>
               <p className="flex items-start gap-2">
                 <Truck className="mt-0.5 size-3.5 shrink-0 text-brand" />
-                Local delivery · coming soon
+                Delivery to selected Pune PIN codes
               </p>
             </div>
 
@@ -366,12 +372,15 @@ export function ProductPage() {
               </AccordionItem>
               <AccordionItem title="Pickup & delivery">
                 <p>
-                  Collect from our Koregaon Park studio during your chosen two-hour slot. Local
-                  delivery is coming soon to selected PIN codes.
+                  Collect from our Koregaon Park studio during your chosen two-hour slot, or choose
+                  delivery to a serviceable PIN code at checkout. Delivery charges, minimum order and
+                  the free-delivery threshold are shown once you enter your PIN code.
                 </p>
                 <p className="mt-2">
                   Cakes are boxed and ready at the counter. Please arrive within your slot; we can
                   hold a cake for a short period, but freshness cannot be guaranteed beyond it.
+                  Deliveries arrive within the chosen window, and someone should be available to
+                  receive the cake.
                 </p>
               </AccordionItem>
               <AccordionItem title="Something more bespoke?">
@@ -423,7 +432,7 @@ export function ProductPage() {
         <div className="flex items-center gap-3">
           <div className="min-w-0 flex-1">
             <p className="truncate text-[0.62rem] uppercase tracking-[0.12em] text-muted">
-              {product.name} · {theSize.label}
+              {product.name}{theSize?.label ? ` · ${theSize.label}` : ''}
             </p>
             <AnimatedPrice
               value={unitPrice * quantity}

@@ -10,9 +10,9 @@ import { Eyebrow } from '../design-system/components/typography/Eyebrow'
 import { useAdminAuth } from './AdminAuthContext'
 
 const reviewPoints = [
-  'Track every order from payment review to pickup.',
+  'Track every order from payment review to pickup or delivery.',
   'Match every UTR against the order and amount due.',
-  'Approve verified payments and keep the order ledger honest.',
+  'See the bench queue, preparation steps and collection deadlines.',
 ]
 
 export function AdminLoginPage() {
@@ -21,12 +21,13 @@ export function AdminLoginPage() {
   const location = useLocation()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [rememberMe, setRememberMe] = useState(true)
   const [error, setError] = useState('')
   const [submitting, setSubmitting] = useState(false)
 
   const from = location.state?.from?.startsWith('/admin/')
     ? location.state.from
-    : '/admin/payments'
+    : '/admin'
 
   if (status === 'loading') {
     return (
@@ -54,7 +55,7 @@ export function AdminLoginPage() {
 
     setSubmitting(true)
     try {
-      await login(email.trim(), password)
+      await login(email.trim(), password, rememberMe)
       navigate(from, { replace: true })
     } catch (nextError) {
       setError(nextError.message || 'We could not sign you in. Please try again.')
@@ -85,14 +86,14 @@ export function AdminLoginPage() {
       <main>
         <Container className="grid gap-12 py-14 lg:grid-cols-[1fr_29rem] lg:gap-20 lg:py-20">
           <section className="max-w-xl self-center">
-            <Eyebrow rule>Payment desk</Eyebrow>
+            <Eyebrow rule>Studio desk</Eyebrow>
             <h1 className="mt-6 font-display text-[2.7rem] leading-[1.04] tracking-[-0.03em] text-ink sm:text-6xl">
               Run the studio day
               <span className="italic text-brand"> with clarity.</span>
             </h1>
             <p className="mt-6 max-w-md text-[0.92rem] leading-relaxed text-muted">
-              This is where the team moves orders from payment review to pickup, checks UPI
-              references, and keeps every order&apos;s ledger honest.
+              This is where the team checks payments, confirms orders, and moves each cake through
+              the kitchen to pickup or delivery.
             </p>
 
             <ul className="mt-9 space-y-4">
@@ -142,7 +143,7 @@ export function AdminLoginPage() {
                   inputMode="email"
                   value={email}
                   onChange={(event) => setEmail(event.target.value)}
-                  placeholder="you@thecakeatelier.test"
+                  placeholder="you@email.com"
                   autoFocus
                   required
                 />
@@ -160,6 +161,24 @@ export function AdminLoginPage() {
                   required
                 />
               </Field>
+
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <label className="flex cursor-pointer items-center gap-2.5 text-[0.78rem] text-ink/80">
+                  <input
+                    type="checkbox"
+                    checked={rememberMe}
+                    onChange={(event) => setRememberMe(event.target.checked)}
+                    className="size-4 rounded-sm border border-line accent-brand"
+                  />
+                  Keep me signed in for 30 days
+                </label>
+                <Link
+                  to="/admin/forgot-password"
+                  className="text-[0.7rem] font-medium uppercase tracking-[0.14em] text-muted transition-colors hover:text-brand"
+                >
+                  Forgot password?
+                </Link>
+              </div>
 
               <Button type="submit" variant="primary" className="w-full" loading={submitting}>
                 {submitting ? 'Signing in' : 'Sign in'}

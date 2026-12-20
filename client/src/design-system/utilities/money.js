@@ -20,6 +20,12 @@ export function formatINR(paise, { decimals = false } = {}) {
   return decimals ? inrFormatterWithPaise.format(value) : inrFormatter.format(Math.round(value))
 }
 
+/** Keeps paise visible only when the amount is not a whole rupee. */
+export function formatINRPrecise(paise) {
+  const value = Number(paise || 0)
+  return formatINR(value, { decimals: value % 100 !== 0 })
+}
+
 export function rupeesToPaise(value) {
   return Math.round(Number(value || 0) * 100)
 }

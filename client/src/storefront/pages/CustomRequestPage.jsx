@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, useLocation, useParams } from 'react-router-dom'
+import { Link, useLocation, useParams } from '../lib/router'
 import {
   ArrowRight,
   CalendarDays,
@@ -36,12 +36,10 @@ import {
 import { cn } from '../../design-system/utilities/cn'
 import {
   approveQuotation,
-  getDemoCustomRequest,
   getRememberedRequestPhone,
   lookupCustomRequest,
   rejectQuotation,
   requestRevision,
-  DEMO_REQUEST_CODE,
 } from '../lib/customRequests'
 import { requestStatusMeta, requestTimeline } from '../lib/status'
 
@@ -157,14 +155,6 @@ export function CustomRequestPage() {
     setLoadError('')
     setRequest(null)
 
-    if (normalized === DEMO_REQUEST_CODE) {
-      setRequest(getDemoCustomRequest())
-      setLoading(false)
-      return () => {
-        active = false
-      }
-    }
-
     const rememberedPhone = getRememberedRequestPhone(normalized)
     if (!rememberedPhone) {
       setAccessPhone('')
@@ -194,7 +184,9 @@ export function CustomRequestPage() {
     event.preventDefault()
     const digits = accessPhone.replace(/\D/g, '').slice(-10)
     if (!/^[6-9]\d{9}$/.test(digits)) {
-      setAccessError('Enter the 10-digit mobile number used for this request.')
+      const message = 'Enter the 10-digit mobile number used for this request.'
+      setAccessError(message)
+      toast.error(message)
       return
     }
     setAccessLoading(true)
@@ -204,7 +196,9 @@ export function CustomRequestPage() {
       setRequest(loaded)
       setLoadError('')
     } catch (error) {
-      setAccessError(error?.message || 'We could not open that request.')
+      const message = error?.message || 'We could not open that request.'
+      setAccessError(message)
+      toast.error('Could not open that request', { description: message })
     } finally {
       setAccessLoading(false)
     }
@@ -254,7 +248,7 @@ export function CustomRequestPage() {
                     if (accessError) setAccessError('')
                     if (loadError) setLoadError('')
                   }}
-                  placeholder="98200 00000"
+                  placeholder="10-digit mobile number"
                   autoComplete="tel"
                   invalid={Boolean(accessError || loadError)}
                 />
@@ -357,7 +351,7 @@ export function CustomRequestPage() {
       <Container className="pb-16 pt-4">
         <div className="flex flex-col gap-5 border-b border-line/60 pb-7 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <Eyebrow rule>{request.isDemo ? 'Sample custom request' : 'Custom cake request'}</Eyebrow>
+            <Eyebrow rule>Custom cake request</Eyebrow>
             <h1 className="mt-3 font-display text-page font-normal text-ink">
               {request.occasion || 'Your custom cake'}
             </h1>
@@ -414,13 +408,6 @@ export function CustomRequestPage() {
               View order
             </Button>
           </div>
-        ) : null}
-
-        {request.isDemo ? (
-          <Notice tone="neutral" className="mt-6">
-            This is a sample request used to demonstrate the quotation flow. You can approve or
-            request a revision to see how it works — nothing is sent and no money is taken.
-          </Notice>
         ) : null}
 
         <div className="mt-8 grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start lg:gap-10">

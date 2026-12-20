@@ -19,13 +19,31 @@ export const idSchema = z.string().trim().min(1).max(64)
 export const moneySchema = z.number().int().min(0).max(100_000_000)
 
 export const paginationSchema = z.object({
-  page: z.coerce.number().int().min(1).default(1),
+  page: z.coerce.number().int().min(1).max(10_000).default(1),
   limit: z.coerce.number().int().min(1).max(100).default(20),
 })
 
 export const dateOnlySchema = z
   .string()
   .regex(/^\d{4}-\d{2}-\d{2}$/, 'Use an ISO date (YYYY-MM-DD).')
+
+export const googleMapsUrlSchema = z
+  .string()
+  .trim()
+  .max(500)
+  .refine((value) => {
+    try {
+      const url = new URL(value)
+      const host = url.hostname.toLowerCase()
+      const googleHost =
+        host === 'maps.app.goo.gl' || host === 'goo.gl' || /(^|\.)google\.[a-z.]+$/.test(host)
+      const mapsPath =
+        host === 'maps.app.goo.gl' || url.pathname.startsWith('/maps') || (host === 'goo.gl' && url.pathname.startsWith('/maps'))
+      return url.protocol === 'https:' && googleHost && mapsPath
+    } catch {
+      return false
+    }
+  }, 'Paste a Google Maps share link, for example https://maps.app.goo.gl/...')
 
 export function validate(schema, source = 'body') {
   return (req, res, next) => {

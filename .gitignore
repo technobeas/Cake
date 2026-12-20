@@ -1,0 +1,15 @@
+node_modules/
+**/node_modules/
+.env
+.env.*
+!.env.example
+.cfbuild/
+server/.pgdata/
+server/uploads/
+server/backups/
+deploy-staging/
+cakes-deploy/
+cakes-deploy.zip
+*.log
+*.log.json
+*.pid

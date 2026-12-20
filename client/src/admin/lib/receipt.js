@@ -55,6 +55,13 @@ export function downloadOrderReceipt(order, shopName = 'The Cake Atelier') {
     'TOTALS',
     `Subtotal: ${money(order.totals?.subtotalPaise)}`,
     ...(order.coupon ? [`Coupon ${order.coupon.code}: −${money(order.totals?.discountPaise)}`] : []),
+    ...(order.fulfilment === 'DELIVERY'
+      ? [
+          `Delivery: ${
+            order.totals?.deliveryFeePaise > 0 ? money(order.totals.deliveryFeePaise) : 'Complimentary'
+          }`,
+        ]
+      : []),
     `Total: ${money(order.totals?.totalPaise)}`,
     `Paid: ${money(order.totals?.paidPaise)}`,
     `Balance: ${money(order.totals?.balancePaise)}`,
@@ -69,7 +76,29 @@ export function downloadOrderReceipt(order, shopName = 'The Cake Atelier') {
       'PICKUP',
       pickupDate ? formatLongDate(pickupDate) : order.pickup.date,
       order.pickup.window?.label || '',
+      order.pickup.address || '',
       order.pickup.instructions || '',
+    )
+  }
+
+  if (order.delivery) {
+    const deliveryDate = order.delivery.date
+      ? fromISODate(String(order.delivery.date).slice(0, 10))
+      : null
+    const address = order.delivery.address || {}
+    lines.push(
+      '',
+      'DELIVERY',
+      deliveryDate ? formatLongDate(deliveryDate) : order.delivery.date || '',
+      order.delivery.window?.label || '',
+      [address.line1, address.line2].filter(Boolean).join(', '),
+      [address.area, address.landmark]
+        .filter(Boolean)
+        .join(' · '),
+      `${address.city || ''}, ${address.state || ''} ${address.pincode || ''}`.trim(),
+      order.delivery.eta ? `ETA: ${order.delivery.eta}` : '',
+      address.mapUrl ? `Map: ${address.mapUrl}` : '',
+      order.delivery.instructions || '',
     )
   }
 

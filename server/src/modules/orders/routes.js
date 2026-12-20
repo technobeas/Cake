@@ -9,6 +9,14 @@ import { serializeOrder } from '../../lib/serializers.js'
 import { buildUpiUri } from '../../lib/upi.js'
 import { phoneSchema, validate } from '../../lib/validation.js'
 import { publicShop } from '../../middleware/tenant.js'
+import { holdPickupForProof } from '../pickup/service.js'
+import { holdDeliveryForProof } from '../delivery/service.js'
+import { notifyPaymentProofSubmitted } from '../notifications/events.js'
+import {
+  cancelRescheduleRequest,
+  serializeRescheduleRequest,
+  submitRescheduleRequest,
+} from '../reschedules/service.js'
 
 const router = Router()
 router.use(publicShop())
@@ -18,6 +26,12 @@ const lookupLimiter = rateLimit({
   limit: 30,
   standardHeaders: 'draft-8',
   legacyHeaders: false,
+  message: {
+    error: {
+      code: 'TOO_MANY_REQUESTS',
+      message: 'Too many order lookup attempts. Please wait a minute and try again.',
+    },
+  },
 })
 
 const orderInclude = {
@@ -33,6 +47,30 @@ const lookupSchema = z.object({
 })
 
 const balanceSchema = z.object({
+  phone: phoneSchema,
+})
+
+const rescheduleSchema = z.object({
+  phone: phoneSchema,
+  fulfilment: z.enum(['PICKUP', 'DELIVERY']).optional(),
+  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Choose a valid date.'),
+  windowId: z.string().trim().min(1).max(64),
+  address: z
+    .object({
+      line1: z.string().trim().min(5).max(120),
+      line2: z.string().trim().max(120).optional(),
+      area: z.string().trim().min(2).max(80),
+      landmark: z.string().trim().max(80).optional(),
+      city: z.string().trim().min(2).max(60),
+      state: z.string().trim().min(2).max(60),
+      pincode: z.string().trim().regex(/^\d{6}$/, 'Enter a valid 6-digit PIN code.'),
+      instructions: z.string().trim().max(200).optional(),
+    })
+    .optional(),
+  note: z.string().trim().max(300).optional(),
+})
+
+const cancelRequestSchema = z.object({
   phone: phoneSchema,
 })
 
@@ -54,6 +92,16 @@ const proofSchema = z.object({
     .refine((value) => value.startsWith('https://'), 'Proof must be a secure https image link.')
     .optional(),
 })
+
+/** The last few change requests, newest first, so tracking can show the outcome. */
+async function rescheduleRequestsFor(orderId) {
+  const requests = await prisma.orderRescheduleRequest.findMany({
+    where: { orderId },
+    orderBy: { createdAt: 'desc' },
+    take: 5,
+  })
+  return requests.map(serializeRescheduleRequest)
+}
 
 function paymentInstruction(shop, order) {
   const payment = order.payments.find((entry) =>
@@ -90,7 +138,11 @@ async function findOrderForCustomer(shop, code, phone) {
 router.post('/lookup', lookupLimiter, validate(lookupSchema), async (req, res) => {
   const order = await findOrderForCustomer(req.shop, req.body.code, req.body.phone)
   res.json({
-    data: { order: serializeOrder(order), payment: paymentInstruction(req.shop, order) },
+    data: {
+      order: serializeOrder(order),
+      payment: paymentInstruction(req.shop, order),
+      rescheduleRequests: await rescheduleRequestsFor(order.id),
+    },
   })
 })
 
@@ -98,9 +150,37 @@ router.get('/:code', lookupLimiter, validate(lookupSchema.pick({ phone: true }),
   const code = String(req.params.code).trim().toUpperCase()
   const order = await findOrderForCustomer(req.shop, code, req.validatedQuery.phone)
   res.json({
-    data: { order: serializeOrder(order), payment: paymentInstruction(req.shop, order) },
+    data: {
+      order: serializeOrder(order),
+      payment: paymentInstruction(req.shop, order),
+      rescheduleRequests: await rescheduleRequestsFor(order.id),
+    },
   })
 })
+
+router.post(
+  '/:code/reschedule-requests',
+  lookupLimiter,
+  validate(rescheduleSchema),
+  async (req, res) => {
+    const code = String(req.params.code).trim().toUpperCase()
+    const order = await findOrderForCustomer(req.shop, code, req.body.phone)
+    const request = await submitRescheduleRequest(req.shop, order, req.body)
+    res.status(201).json({ data: { request } })
+  },
+)
+
+router.post(
+  '/:code/reschedule-requests/:requestId/cancel',
+  lookupLimiter,
+  validate(cancelRequestSchema),
+  async (req, res) => {
+    const code = String(req.params.code).trim().toUpperCase()
+    const order = await findOrderForCustomer(req.shop, code, req.body.phone)
+    const request = await cancelRescheduleRequest(req.shop, order, req.params.requestId)
+    res.json({ data: { request } })
+  },
+)
 
 router.post(
   '/:code/payment-proof',
@@ -147,6 +227,14 @@ router.post(
           },
         })
 
+        // A proof keeps the slot while the bakery reviews it. If the unpaid
+        // hold already expired, capacity is re-checked and re-held.
+        if (order.fulfilment === 'DELIVERY') {
+          await holdDeliveryForProof(tx, req.shop, order)
+        } else {
+          await holdPickupForProof(tx, req.shop, order)
+        }
+
         await tx.orderStatusHistory.create({
           data: {
             orderId: order.id,
@@ -156,6 +244,11 @@ router.post(
         })
 
         return tx.order.findUnique({ where: { id: order.id }, include: orderInclude })
+      })
+
+      await notifyPaymentProofSubmitted(req.shop, order.code, {
+        reference: req.body.utr,
+      }).catch(() => {
       })
 
       res.json({ data: { order: serializeOrder(updated) } })

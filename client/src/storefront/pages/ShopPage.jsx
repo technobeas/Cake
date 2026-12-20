@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { useSearchParams } from '../lib/router'
 import { Search, SearchX, SlidersHorizontal, X } from 'lucide-react'
 import { useDocumentMeta } from '../../design-system/hooks/useDocumentMeta'
 import { PageHeader } from '../../design-system/components/layout/PageHeader'

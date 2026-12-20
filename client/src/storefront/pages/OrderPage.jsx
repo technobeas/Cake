@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState } from 'react'
-import { Link, useLocation, useParams } from 'react-router-dom'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { Link, useLocation, useParams } from '../lib/router'
 import {
   CheckCircle2,
   Copy,
@@ -18,22 +18,32 @@ import { Badge } from '../../design-system/components/badges/Badge'
 import { Button } from '../../design-system/components/buttons/Button'
 import { Notice } from '../../design-system/components/feedback/Notice'
 import { EmptyState } from '../../design-system/components/feedback/EmptyState'
+import { useConfirm } from '../../design-system/components/feedback/ConfirmProvider'
 import { SmartImage } from '../../design-system/components/layout/SmartImage'
 import { OrderTimeline } from '../components/OrderTimeline'
 import { Dialog } from '../../design-system/components/overlays/Dialog'
 import { Field } from '../../design-system/components/forms/Field'
 import { Input } from '../../design-system/components/forms/Input'
 import { formatINR } from '../../design-system/utilities/money'
+import { copyText } from '../../design-system/utilities/clipboard'
 import { formatLongDate, fromISODate, relativeTime } from '../../design-system/utilities/dates'
+import { productPath } from '../../lib/tenant'
 import { brand } from '../data/brand'
-import { getProductBySlug } from '../data/products'
 import { useCatalog } from '../lib/CatalogContext'
 import { shopApi } from '../lib/api'
+import { RescheduleRequestDialog } from '../components/RescheduleRequestDialog'
 import { findOrderPhone, rememberOrderPhone } from '../lib/orderAccess'
 import { normalizeApiOrder } from '../lib/orderMapper'
-import { buildCartItem } from '../lib/pricing'
+import { buildCartItem, itemConfigSummary } from '../lib/pricing'
 import { describePayment, orderStatusMeta } from '../lib/status'
 import { generateQrDataUrl } from '../lib/upi'
+import { whatsappHref } from '../lib/whatsapp'
+import {
+  phoneHref,
+  shopAddressLines,
+  shopMapsUrl,
+  shopPhone,
+} from '../lib/shopDetails'
 import { findOrder } from '../lib/orders'
 import { useCartStore } from '../store/cart'
 import { cn } from '../../design-system/utilities/cn'
@@ -219,11 +229,79 @@ function PaymentDialog({ open, onClose, order, instruction, phone, onSubmitted }
   )
 }
 
+const RESCHEDULE_STATUS = {
+  PENDING: { label: 'Awaiting review', tone: 'warning' },
+  APPROVED: { label: 'Approved', tone: 'success' },
+  REJECTED: { label: 'Declined', tone: 'danger' },
+  CANCELLED: { label: 'Cancelled', tone: 'neutral' },
+}
+
+/** The newest change request, with the studio's decision and note. */
+function RescheduleStatus({ request, onWithdraw, withdrawing = false }) {
+  const meta = RESCHEDULE_STATUS[request.status] ?? {
+    label: request.status?.replaceAll('_', ' ').toLowerCase() ?? 'Request',
+    tone: 'neutral',
+  }
+  const date = request.date ? fromISODate(request.date) : null
+  const target = `${request.fulfilment === 'delivery' ? 'delivery' : 'pickup'}${
+    date ? ` on ${formatLongDate(date)}` : ''
+  }${request.window ? ` · ${request.window}` : ''}`
+  const summary =
+    request.status === 'PENDING'
+      ? `You asked for ${target}. The studio will review it and confirm — your current booking stands until then.`
+      : request.status === 'APPROVED'
+        ? `You asked for ${target}, and the studio approved it. The booking above shows the new details.`
+        : request.status === 'REJECTED'
+          ? `You asked for ${target}, but the studio could not make that change. Your original booking stands.`
+          : `You asked for ${target}. This request was withdrawn, so your original booking stands.`
+
+  return (
+    <div className="mt-4 rounded-sm border border-line/70 bg-sand/25 px-4 py-3.5">
+      <div className="flex flex-wrap items-center gap-2">
+        <Badge tone={meta.tone} dot>
+          {meta.label}
+        </Badge>
+        <p className="text-[0.6rem] uppercase tracking-[0.14em] text-muted">
+          Requested {relativeTime(request.createdAt)}
+          {request.reviewedAt ? ` · reviewed ${relativeTime(request.reviewedAt)}` : ''}
+        </p>
+      </div>
+      <p className="mt-2.5 text-[0.78rem] leading-relaxed text-ink/85">{summary}</p>
+      {request.note ? (
+        <p className="mt-2 text-[0.74rem] italic leading-relaxed text-muted">
+          Your note: “{request.note}”
+        </p>
+      ) : null}
+      {request.adminNote ? (
+        <div className="mt-2.5 rounded-sm border-l-2 border-brand/40 bg-paper/70 px-3 py-2">
+          <p className="text-[0.58rem] font-medium uppercase tracking-[0.14em] text-muted">
+            Note from the studio
+          </p>
+          <p className="mt-1 text-[0.76rem] leading-relaxed text-ink/85">{request.adminNote}</p>
+        </div>
+      ) : null}
+      {request.status === 'PENDING' && onWithdraw ? (
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-line/60 pt-3">
+          <p className="text-[0.68rem] text-muted">Changed your mind? You can take this back.</p>
+          <Button
+            size="sm"
+            variant="ghost"
+            loading={withdrawing}
+            onClick={() => onWithdraw(request)}
+          >
+            Withdraw request
+          </Button>
+        </div>
+      ) : null}
+    </div>
+  )
+}
+
 export function OrderPage() {
   const { code } = useParams()
   const location = useLocation()
-  const localDemoOrder = useMemo(() => findOrder(code), [code])
-  const [order, setOrder] = useState(() => localDemoOrder ?? null)
+  const localOrder = useMemo(() => findOrder(code), [code])
+  const [order, setOrder] = useState(() => localOrder ?? null)
   const [paymentInstruction, setPaymentInstruction] = useState(location.state?.payment ?? null)
   const [phone, setPhone] = useState(
     () => location.state?.phone || findOrderPhone(code) || '',
@@ -233,19 +311,28 @@ export function OrderPage() {
   )
   const [lookupNonce, setLookupNonce] = useState(0)
   const [loading, setLoading] = useState(() =>
-    Boolean(!localDemoOrder && (location.state?.phone || findOrderPhone(code))),
+    Boolean(!localOrder && (location.state?.phone || findOrderPhone(code))),
   )
   const [loadError, setLoadError] = useState('')
   const [lookupError, setLookupError] = useState('')
   const [paymentOpen, setPaymentOpen] = useState(false)
   const [balanceLoading, setBalanceLoading] = useState(false)
+  const [rescheduleOpen, setRescheduleOpen] = useState(false)
+  const [withdrawingRequest, setWithdrawingRequest] = useState('')
+  const confirm = useConfirm()
 
   const addItem = useCartStore((state) => state.addItem)
   const openCart = useCartStore((state) => state.openCart)
-  const { products } = useCatalog()
+  const { products, shop } = useCatalog()
+  const pickupAddress = order?.pickup?.address || shopAddressLines(shop).join(', ')
+  const studioPhone = shopPhone(shop)
+  const orderWhatsApp = whatsappHref(
+    shop?.contact?.whatsapp || shop?.contact?.phone,
+    `Hi ${shop?.name || 'the studio'}! I have a question about order ${order?.code || 'my order'}.`,
+  )
 
   useEffect(() => {
-    setOrder(localDemoOrder ?? null)
+    setOrder(localOrder ?? null)
     setPaymentInstruction(location.state?.payment ?? null)
     setLoadError('')
 
@@ -260,13 +347,13 @@ export function OrderPage() {
       .lookupOrder(code, phone)
       .then((result) => {
         if (!active) return
-        setOrder(normalizeApiOrder(result.order, result.payment))
+        setOrder(normalizeApiOrder(result.order, result.payment, result.rescheduleRequests))
         setPaymentInstruction(result.payment)
         rememberOrderPhone(code, phone)
       })
       .catch((error) => {
         if (!active) return
-        if (!localDemoOrder) {
+        if (!localOrder) {
           setOrder(null)
           setLoadError(error?.message || 'This order could not be found.')
         }
@@ -280,12 +367,12 @@ export function OrderPage() {
     }
     // location.state is only read on mount / code change.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [code, phone, localDemoOrder, lookupNonce])
+  }, [code, phone, localOrder, lookupNonce])
 
   async function refreshOrder() {
     if (!phone) return
     const result = await shopApi.lookupOrder(code, phone)
-    setOrder(normalizeApiOrder(result.order, result.payment))
+    setOrder(normalizeApiOrder(result.order, result.payment, result.rescheduleRequests))
     setPaymentInstruction(result.payment)
   }
 
@@ -301,11 +388,38 @@ export function OrderPage() {
     setLookupNonce((current) => current + 1)
   }
 
+  async function withdrawReschedule(request) {
+    const ok = await confirm({
+      title: 'Withdraw this change request?',
+      description:
+        'The studio will not review it. Your current pickup or delivery booking stays exactly as it is.',
+      confirmLabel: 'Withdraw request',
+      cancelLabel: 'Keep it',
+      tone: 'brand',
+    })
+    if (!ok) return
+
+    setWithdrawingRequest(request.id)
+    try {
+      await shopApi.cancelRescheduleRequest(code, request.id, phone)
+      await refreshOrder()
+      toast.success('Change request withdrawn', {
+        description: 'Your original booking is unchanged.',
+      })
+    } catch (error) {
+      toast.error('Could not withdraw the request', {
+        description: error?.message || 'Please try again in a moment.',
+      })
+    } finally {
+      setWithdrawingRequest('')
+    }
+  }
+
   async function startBalancePayment() {
     setBalanceLoading(true)
     try {
       const result = await shopApi.requestBalancePayment(code, phone)
-      setOrder(normalizeApiOrder(result.order, result.payment))
+      setOrder(normalizeApiOrder(result.order, result.payment, order.rescheduleRequests ?? []))
       setPaymentInstruction(result.payment)
       setPaymentOpen(true)
     } catch (error) {
@@ -316,6 +430,58 @@ export function OrderPage() {
       setBalanceLoading(false)
     }
   }
+
+  // “Continue payment” on the account page arrives as ?pay=1. Once the order is
+  // loaded, open the payment sheet (or request a balance link) so the customer
+  // resumes exactly where they stopped.
+  const autoPayHandled = useRef('')
+  useEffect(() => {
+    if (loading || !order) return
+    const wantsPayment = new URLSearchParams(location.search).get('pay') === '1'
+    if (!wantsPayment || autoPayHandled.current === order.code) return
+    autoPayHandled.current = order.code
+
+    const outstanding =
+      order.status !== 'CANCELLED' &&
+      order.paymentStatus !== 'PAID' &&
+      order.paymentStatus !== 'REFUNDED'
+    if (!outstanding) return
+
+    if (
+      order.paymentStatus === 'PARTIALLY_PAID' &&
+      order.balance > 0 &&
+      !(order.payments ?? []).some(
+        (payment) => payment.status === 'AWAITING_VERIFICATION' && payment.kind === 'balance',
+      )
+    ) {
+      setBalanceLoading(true)
+      shopApi
+        .requestBalancePayment(code, phone)
+        .then((result) => {
+          setOrder(
+            normalizeApiOrder(result.order, result.payment, order.rescheduleRequests ?? []),
+          )
+          setPaymentInstruction(result.payment)
+          setPaymentOpen(true)
+        })
+        .catch((error) => {
+          toast.error('Balance payment unavailable', {
+            description: error?.message || 'Please try again in a moment.',
+          })
+        })
+        .finally(() => setBalanceLoading(false))
+      return
+    }
+
+    if ((paymentInstruction?.amountPaise ?? 0) > 0) {
+      setPaymentOpen(true)
+      return
+    }
+
+    toast.info('Payment details are not ready yet', {
+      description: 'The studio will publish them shortly. Refresh this page in a moment.',
+    })
+  }, [loading, order, location.search, paymentInstruction, code, phone])
 
   useDocumentMeta(
     order ? `Order ${order.code} — The Cake Atelier` : 'Order not found — The Cake Atelier',
@@ -352,7 +518,7 @@ export function OrderPage() {
                       setPhoneInput(event.target.value)
                       if (lookupError) setLookupError('')
                     }}
-                    placeholder="98200 00000"
+                    placeholder="10-digit mobile number"
                     autoComplete="tel"
                   />
                 </Field>
@@ -388,7 +554,6 @@ export function OrderPage() {
   )
   const pendingBalance = pendingPayments.some((payment) => payment.kind === 'balance')
   const canPayBalance =
-    !order.isDemo &&
     order.paymentStatus === 'PARTIALLY_PAID' &&
     order.balance > 0 &&
     !pendingBalance &&
@@ -398,31 +563,44 @@ export function OrderPage() {
       ? paymentInstruction
       : null
   const pickupDate = order.pickup?.iso ? fromISODate(order.pickup.iso) : null
+  const deliveryDate = order.delivery?.date ? fromISODate(order.delivery.date) : null
+  const rescheduleRequests = order.rescheduleRequests ?? []
+  const latestReschedule = rescheduleRequests[0] ?? null
+  const pendingReschedule = rescheduleRequests.find((request) => request.status === 'PENDING')
 
-  function copyOrderCode() {
-    navigator.clipboard
-      ?.writeText(order.code)
-      .then(() => toast.success('Order number copied'))
-      .catch(() => toast.error('Could not copy the order number'))
+  async function copyOrderCode() {
+    const copied = await copyText(order.code)
+    if (copied) toast.success('Order number copied', { description: order.code })
+    else toast.error('Could not copy the order number')
   }
 
   function reorder() {
     let added = 0
     order.items.forEach((item) => {
-      const product = order.isDemo
-        ? getProductBySlug(item.slug)
-        : products.find((entry) => entry.slug === item.slug)
+      const product = products.find((entry) => entry.slug === item.slug)
       if (!product) return
+      const optionValues = {}
+      for (const group of item.optionGroups ?? item.options ?? []) {
+        if (!group.optionId) continue
+        optionValues[group.optionId] = (group.values ?? []).map((value) => value.id)
+      }
+      const hasOptionGroups = Object.keys(optionValues).length > 0
       const rebuilt = buildCartItem(
         product,
-        {
-          sizeId: item.size?.id,
-          eggId: item.egg?.id,
-          flavourId: item.flavour?.id,
-          addOnIds: (item.addOns ?? []).map((addOn) => addOn.id),
-          message: item.message ?? '',
-          notes: item.notes ?? '',
-        },
+        hasOptionGroups
+          ? {
+              optionValues,
+              message: item.message ?? '',
+              notes: item.notes ?? '',
+            }
+          : {
+              sizeId: item.size?.id,
+              eggId: item.egg?.id,
+              flavourId: item.flavour?.id,
+              addOnIds: (item.addOns ?? []).map((addOn) => addOn.id),
+              message: item.message ?? '',
+              notes: item.notes ?? '',
+            },
         item.quantity,
       )
       addItem(rebuilt)
@@ -446,7 +624,7 @@ export function OrderPage() {
       <Container className="pb-16 pt-4">
         <div className="flex flex-col gap-5 border-b border-line/60 pb-7 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <Eyebrow rule>{order.isDemo ? 'Sample order' : 'Your order'}</Eyebrow>
+            <Eyebrow rule>Your order</Eyebrow>
             <div className="mt-3 flex flex-wrap items-center gap-3">
               <h1 className="font-display text-page font-normal text-ink">Order {order.code}</h1>
               <button
@@ -476,20 +654,13 @@ export function OrderPage() {
           <div className="mt-6 flex items-start gap-3.5 rounded-md border border-success/25 bg-success/[0.07] p-5">
             <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-success" strokeWidth={1.7} />
             <div>
-              <p className="font-display text-xl text-ink">Thank you — your order is reserved.</p>
+              <p className="font-display text-xl text-ink">Thank you — your order is in.</p>
               <p className="mt-1 max-w-xl text-[0.78rem] leading-relaxed text-muted">
-                Pay by UPI using the details below, then submit the reference. Our team reviews
-                payments during studio hours; you’ll see the status update on this page once it’s
-                verified.
+                Your UPI reference is with us. Our team reviews payments during studio hours; you’ll
+                see the status update on this page once it’s verified.
               </p>
             </div>
           </div>
-        ) : null}
-
-        {order.isDemo ? (
-          <Notice tone="neutral" className="mt-6">
-            This is a sample order used to demonstrate order tracking. No payment has been captured.
-          </Notice>
         ) : null}
 
         {payableInstruction ? (
@@ -561,13 +732,11 @@ export function OrderPage() {
                     <div className="min-w-0 flex-1">
                       <div className="flex items-start justify-between gap-3">
                         <div>
-                          <Link to={`/shop/${item.slug}`} className="font-display text-lg text-ink hover:text-brand">
+                          <Link to={productPath(item.slug)} className="font-display text-lg text-ink hover:text-brand">
                             {item.name}
                           </Link>
                           <p className="mt-1 text-[0.7rem] leading-relaxed text-muted">
-                            {[item.size?.label, item.egg?.label, item.flavour?.label, ...(item.addOns ?? []).map((addOn) => addOn.label)]
-                              .filter(Boolean)
-                              .join(' · ')}
+                            {itemConfigSummary(item)}
                           </p>
                           {item.message ? (
                             <p className="mt-1 text-[0.7rem] italic text-muted/80">“{item.message}”</p>
@@ -585,9 +754,29 @@ export function OrderPage() {
             </section>
 
             <section className="rounded-md border border-line/70 bg-paper p-5 sm:p-6">
-              <h2 className="font-display text-xl text-ink">
-                {order.fulfilment === 'delivery' ? 'Delivery' : 'Pickup'}
-              </h2>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 className="font-display text-xl text-ink">
+                  {order.fulfilment === 'delivery' ? 'Delivery' : 'Pickup'}
+                </h2>
+                {[
+                  'PAYMENT_REVIEW',
+                  'CONFIRMED',
+                  'PREPARING',
+                  'READY',
+                  'AWAITING_BALANCE',
+                  'ON_HOLD',
+                ].includes(order.status) ? (
+                  pendingReschedule ? (
+                    <Badge tone="warning" dot>
+                      Change requested
+                    </Badge>
+                  ) : (
+                    <Button size="sm" variant="outline" onClick={() => setRescheduleOpen(true)}>
+                      Request a change
+                    </Button>
+                  )
+                ) : null}
+              </div>
 
               {order.fulfilment === 'pickup' ? (
                 <div className="mt-3 space-y-2 text-[0.8rem] leading-relaxed text-muted">
@@ -596,14 +785,13 @@ export function OrderPage() {
                     {order.pickup?.label ? ` · ${order.pickup.label}` : ''}
                   </p>
                   <p>
-                    {brand.address.line1}, {brand.address.line2}, {brand.address.city}{' '}
-                    {brand.address.pincode}
+                    {pickupAddress}
                   </p>
                   {order.pickup?.instructions ? (
                     <p className="text-[0.75rem] italic">Note: {order.pickup.instructions}</p>
                   ) : null}
                   <a
-                    href={brand.mapsUrl}
+                    href={shopMapsUrl(shop)}
                     target="_blank"
                     rel="noreferrer"
                     className="inline-block text-[0.68rem] uppercase tracking-[0.12em] text-brand hover:text-ink"
@@ -614,19 +802,35 @@ export function OrderPage() {
               ) : (
                 <div className="mt-3 space-y-1.5 text-[0.8rem] leading-relaxed text-muted">
                   <p className="font-medium text-ink">
+                    {deliveryDate ? formatLongDate(deliveryDate) : 'Date to be confirmed'}
+                    {order.delivery?.window?.label
+                      ? ` · ${order.delivery.window.label}`
+                      : ''}
+                  </p>
+                  <p>
                     {order.delivery?.address?.line1}
                     {order.delivery?.address?.line2 ? `, ${order.delivery.address.line2}` : ''}
                   </p>
                   <p>
                     {order.delivery?.address?.area}
                     {order.delivery?.address?.landmark
-                      ? ` · near ${order.delivery.address.landmark}`
+                      ? ` · ${order.delivery.address.landmark}`
                       : ''}
                   </p>
                   <p>
                     {order.delivery?.address?.city}, {order.delivery?.address?.state}{' '}
                     {order.delivery?.address?.pincode}
                   </p>
+                  {order.delivery?.address?.mapUrl ? (
+                    <a
+                      href={order.delivery.address.mapUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-block text-[0.68rem] uppercase tracking-[0.12em] text-brand hover:text-ink"
+                    >
+                      Open delivery location
+                    </a>
+                  ) : null}
                   <p className="flex items-center gap-2 pt-1 text-[0.72rem]">
                     <Truck className="size-3.5 text-brand" /> {order.delivery?.eta}
                   </p>
@@ -635,6 +839,14 @@ export function OrderPage() {
                   ) : null}
                 </div>
               )}
+
+              {latestReschedule ? (
+                <RescheduleStatus
+                  request={latestReschedule}
+                  onWithdraw={withdrawReschedule}
+                  withdrawing={withdrawingRequest === latestReschedule.id}
+                />
+              ) : null}
             </section>
 
             <section className="rounded-md border border-line/70 bg-paper p-5 sm:p-6">
@@ -754,22 +966,24 @@ export function OrderPage() {
                 soon as we’re away from the oven.
               </p>
               <div className="mt-3 space-y-2">
-                <a
-                  href={brand.phoneHref}
-                  className="flex items-center gap-2 text-[0.76rem] text-ink hover:text-brand"
-                >
-                  <Phone className="size-3.5 text-brand" /> {brand.phone}
-                </a>
-                <a
-                  href={`https://wa.me/${brand.whatsapp}?text=${encodeURIComponent(
-                    `Hi! I have a question about order ${order.code}.`,
-                  )}`}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="block text-[0.66rem] uppercase tracking-[0.12em] text-brand hover:text-ink"
-                >
-                  WhatsApp the studio
-                </a>
+                {phoneHref(studioPhone) ? (
+                  <a
+                    href={phoneHref(studioPhone)}
+                    className="flex items-center gap-2 text-[0.76rem] text-ink hover:text-brand"
+                  >
+                    <Phone className="size-3.5 text-brand" /> {studioPhone}
+                  </a>
+                ) : null}
+                {orderWhatsApp ? (
+                  <a
+                    href={orderWhatsApp}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="block text-[0.66rem] uppercase tracking-[0.12em] text-brand hover:text-ink"
+                  >
+                    WhatsApp the studio
+                  </a>
+                ) : null}
               </div>
             </div>
 
@@ -784,6 +998,14 @@ export function OrderPage() {
           </aside>
         </div>
       </Container>
+
+      <RescheduleRequestDialog
+        open={rescheduleOpen}
+        onClose={() => setRescheduleOpen(false)}
+        order={order}
+        phone={phone}
+        onRequested={refreshOrder}
+      />
 
       <PaymentDialog
         open={paymentOpen}

@@ -1,7 +1,14 @@
 import { create } from 'zustand'
-import { persist } from 'zustand/middleware'
+import { createJSONStorage, persist } from 'zustand/middleware'
+import { tenantStorageKey } from '../../lib/tenant'
 
 const MAX_QUANTITY = 10
+
+const tenantStorage = createJSONStorage(() => ({
+  getItem: (name) => window.localStorage.getItem(tenantStorageKey(name)),
+  setItem: (name, value) => window.localStorage.setItem(tenantStorageKey(name), value),
+  removeItem: (name) => window.localStorage.removeItem(tenantStorageKey(name)),
+}))
 
 export const useCartStore = create(
   persist(
@@ -63,6 +70,7 @@ export const useCartStore = create(
     }),
     {
       name: 'atelier.cart.v1',
+      storage: tenantStorage,
       version: 2,
       migrate: () => ({ items: [] }),
       partialize: (state) => ({ items: state.items }),

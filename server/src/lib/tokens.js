@@ -35,25 +35,83 @@ export function hashRefreshToken(token) {
   return crypto.createHash('sha256').update(token).digest('hex')
 }
 
-export function refreshTokenExpiry() {
-  return new Date(Date.now() + env.REFRESH_TOKEN_TTL_DAYS * 24 * 60 * 60 * 1000)
+const HOUR_MS = 60 * 60 * 1000
+
+/** HttpOnly cookie policy shared by staff and customer refresh tokens. */
+function refreshCookieOptions(extra = {}) {
+  const sameSite = env.COOKIE_SAMESITE
+  return {
+    httpOnly: true,
+    // SameSite=None is only honoured on Secure cookies, including in local
+    // testing against an HTTPS tunnel.
+    secure: env.NODE_ENV === 'production' || sameSite === 'none',
+    sameSite,
+    ...extra,
+  }
 }
 
-export function setRefreshCookie(res, token) {
+/**
+ * Remember-me keeps the long refresh window; a normal studio session is capped
+ * to the working day so a shared front-desk browser does not stay signed in.
+ */
+export function refreshTokenTtlMs(rememberMe = false) {
+  return rememberMe ? env.REFRESH_TOKEN_TTL_DAYS * 24 * HOUR_MS : env.SESSION_TTL_HOURS * HOUR_MS
+}
+
+export function refreshTokenExpiry(rememberMe = false) {
+  return new Date(Date.now() + refreshTokenTtlMs(rememberMe))
+}
+
+export function setRefreshCookie(res, token, { rememberMe = false } = {}) {
   res.cookie('atelier_refresh', token, {
-    httpOnly: true,
-    secure: env.NODE_ENV === 'production',
-    sameSite: 'lax',
+    ...refreshCookieOptions(),
     path: '/api/v1/auth',
-    maxAge: env.REFRESH_TOKEN_TTL_DAYS * 24 * 60 * 60 * 1000,
+    maxAge: refreshTokenTtlMs(rememberMe),
   })
 }
 
 export function clearRefreshCookie(res) {
   res.clearCookie('atelier_refresh', {
-    httpOnly: true,
-    secure: env.NODE_ENV === 'production',
-    sameSite: 'lax',
+    ...refreshCookieOptions(),
     path: '/api/v1/auth',
   })
+}
+
+// Customers get their own refresh cookie per bakery so two storefront
+// sessions can coexist in one browser without rotating each other out.
+const LEGACY_CUSTOMER_COOKIE = 'atelier_customer_refresh'
+
+function customerCookieName(shopSlug = '') {
+  const suffix = String(shopSlug)
+    .toLowerCase()
+    .replace(/[^a-z0-9-]/g, '')
+    .slice(0, 64)
+  return suffix ? `${LEGACY_CUSTOMER_COOKIE}_${suffix}` : LEGACY_CUSTOMER_COOKIE
+}
+
+export function setCustomerRefreshCookie(res, token, { shopSlug, rememberMe = true } = {}) {
+  res.cookie(customerCookieName(shopSlug), token, {
+    ...refreshCookieOptions(),
+    path: '/api/v1/auth/customer',
+    maxAge: refreshTokenTtlMs(rememberMe),
+  })
+}
+
+export function clearCustomerRefreshCookie(res, shopSlug) {
+  const options = {
+    ...refreshCookieOptions(),
+    path: '/api/v1/auth/customer',
+  }
+  res.clearCookie(customerCookieName(shopSlug), options)
+  res.clearCookie(LEGACY_CUSTOMER_COOKIE, options)
+}
+
+export function customerRefreshCookie(req, shopSlug) {
+  return (
+    req.cookies?.[customerCookieName(shopSlug)] ?? req.cookies?.[LEGACY_CUSTOMER_COOKIE]
+  )
+}
+
+export function refreshCookie(req) {
+  return req.cookies?.atelier_refresh
 }

@@ -1,18 +1,17 @@
 import { Cake, Clock3, MapPin, Sparkles } from 'lucide-react'
+import { useStorefrontContent } from '../lib/content'
 
-const values = [
-  { icon: Cake, title: 'Baked in small batches', body: 'Limited orders each day' },
-  { icon: Sparkles, title: 'Eggless options', body: 'Same tender crumb' },
-  { icon: Clock3, title: '48-hour notice', body: 'Made fresh for your date' },
-  { icon: MapPin, title: 'Koregaon Park pickup', body: 'Or local delivery' },
-]
+const icons = [Cake, Sparkles, Clock3, MapPin]
 
 export function ValueStrip() {
+  const { homeSections } = useStorefrontContent()
+  const values = homeSections.values
+
   return (
     <section aria-label="The atelier promise" className="border-y border-line/55 bg-sand/25">
       <div className="container-editorial grid grid-cols-2 divide-x divide-line/45 py-0 sm:grid-cols-4">
         {values.map((value, index) => {
-          const Icon = value.icon
+          const Icon = icons[index % icons.length]
           return (
             <div
               key={value.title}

@@ -1,11 +1,15 @@
 import { Prisma } from '@prisma/client'
 import { prisma } from '../../db/prisma.js'
 import { ApiError } from '../../lib/apiError.js'
-import { addDaysISO, isoToDate, todayISO, weekdayISO } from '../../lib/dates.js'
+import { addDaysISO, isoToDate, todayISO } from '../../lib/dates.js'
+import { assertShopOpen, holidayDateSet } from '../../lib/shopSchedule.js'
+import { assertLimit, getShopEntitlements, getShopUsage } from '../../lib/entitlements.js'
+import { normalizeCustomCakeConfig } from '../../lib/customCakeConfig.js'
 import { makeOrderCode, makePaymentReference, makeRequestCode } from '../../lib/identifiers.js'
 import { serializeCustomRequest, serializeOrder } from '../../lib/serializers.js'
 import { buildUpiUri } from '../../lib/upi.js'
 import { removeUploadedImages, saveCustomRequestImages } from '../../lib/uploads.js'
+import { assertPickupCapacity, createPickupReservation } from '../pickup/service.js'
 
 export const customRequestInclude = {
   customer: true,
@@ -64,17 +68,33 @@ function assertEventDate(shop, iso) {
   if (!date) throw ApiError.badRequest('INVALID_EVENT_DATE', 'Choose a valid event date.')
   const today = todayISO(shop.timezone)
   if (iso < today) throw ApiError.badRequest('EVENT_IN_PAST', 'The event date has already passed.')
-  const earliest = addDaysISO(today, shop.preparationLeadDays)
+  const cakeConfig = normalizeCustomCakeConfig(shop.settings)
+  const leadDays = Math.max(cakeConfig.leadDays ?? 0, shop.preparationLeadDays ?? 0)
+  const earliest = addDaysISO(today, leadDays)
   if (iso < earliest) {
     throw ApiError.badRequest(
       'EVENT_TOO_SOON',
-      `Custom cakes need at least ${shop.preparationLeadDays} days. The earliest event date is ${earliest}.`,
+      `Custom cakes need at least ${leadDays} days. The earliest event date is ${earliest}.`,
+      { suggestions: [`Choose ${earliest} or later.`] },
+    )
+  }
+  const latest = addDaysISO(today, shop.maxAdvanceDays)
+  if (iso > latest) {
+    throw ApiError.badRequest(
+      'EVENT_TOO_FAR',
+      `Custom cakes can be booked up to ${shop.maxAdvanceDays} days ahead.`,
+      { suggestions: [`Choose ${latest} or earlier.`] },
     )
   }
   return date
 }
 
-async function resolvePickup(shop, pickup, client, { checkCapacity = true } = {}) {
+async function resolvePickup(
+  shop,
+  pickup,
+  client,
+  { checkCapacity = true, lock = false, excludeRequestId = null } = {},
+) {
   const dateISO = pickup?.date
   const windowId = pickup?.windowId
   const date = isoToDate(dateISO)
@@ -95,35 +115,32 @@ async function resolvePickup(shop, pickup, client, { checkCapacity = true } = {}
       `Pickup can be booked up to ${shop.maxAdvanceDays} days ahead.`,
     )
   }
-  if (weekdayISO(dateISO) === 1) {
-    throw ApiError.badRequest('PICKUP_CLOSED', 'The studio is closed on Mondays.')
-  }
-
-  const window = await client.pickupWindow.findFirst({
-    where: { id: windowId, shopId: shop.id, isActive: true },
+  const holidays = await holidayDateSet(shop.id, earliest, latest)
+  assertShopOpen(shop, dateISO, holidays, {
+    code: 'PICKUP_CLOSED',
+    label: 'Custom cake pickup',
   })
-  if (!window) {
-    throw ApiError.badRequest('PICKUP_WINDOW_NOT_FOUND', 'That pickup window is not available.')
-  }
 
-  if (checkCapacity) {
-    const reserved = await client.pickupReservation.count({
-      where: {
-        shopId: shop.id,
-        pickupDate: date,
-        windowId: window.id,
-        status: { in: ['RESERVED', 'CONFIRMED'] },
-      },
+  if (!checkCapacity) {
+    const window = await client.pickupWindow.findFirst({
+      where: { id: windowId, shopId: shop.id, isActive: true },
     })
-    if (reserved >= window.capacity) {
-      throw ApiError.conflict(
-        'PICKUP_FULL',
-        'That pickup window has just filled. Please choose another.',
-      )
+    if (!window) {
+      throw ApiError.badRequest('PICKUP_WINDOW_NOT_FOUND', 'That pickup window is not available.')
     }
+    return { date, dateISO, window }
   }
 
-  return { date, dateISO, window }
+  // Slot and day capacity, date overrides and expired holds are all handled by
+  // the shared pickup policy so custom cakes compete for the same slots.
+  const slot = await assertPickupCapacity(client, shop, {
+    dateISO,
+    windowId,
+    lock,
+    label: 'Custom cake pickup',
+    excludeRequestId,
+  })
+  return { date: slot.date, dateISO: slot.dateISO, window: slot.window }
 }
 
 function assertQuotationAmounts(items, advancePaise) {
@@ -150,14 +167,61 @@ function quoteValidity(iso) {
   return expiresAt
 }
 
-export async function createCustomRequest(shop, payload) {
+export async function createCustomRequest(shop, payload, account = null) {
+  if (shop.customCakeRequestsEnabled === false) {
+    throw ApiError.badRequest(
+      'CUSTOM_REQUESTS_PAUSED',
+      'This bakery has paused custom cake requests right now.',
+    )
+  }
+  if (shop.checkoutMode === 'DELIVERY_ONLY') {
+    throw ApiError.badRequest(
+      'CUSTOM_REQUESTS_UNAVAILABLE',
+      'Custom cakes are arranged by studio pickup, and pickup is currently closed.',
+    )
+  }
+
   const eventDate = assertEventDate(shop, payload.eventDate)
-  const pickup = await resolvePickup(shop, payload.pickup, prisma)
-  if (pickup.dateISO > payload.eventDate) {
+  // Early check without capacity; the transaction below checks capacity again
+  // under the slot lock so two last-slot requests cannot both pass.
+  const pickupPreview = await resolvePickup(shop, payload.pickup, prisma, {
+    checkCapacity: false,
+  })
+  if (pickupPreview.dateISO > payload.eventDate) {
     throw ApiError.badRequest('PICKUP_AFTER_EVENT', 'Pickup cannot be after the event date.')
+  }
+  if (pickupPreview.dateISO < addDaysISO(payload.eventDate, -1)) {
+    throw ApiError.badRequest(
+      'PICKUP_DATE_NOT_ALLOWED',
+      'Choose pickup on the event day or one day before.',
+      {
+        suggestions: [
+          'Pick the event day or the day before it.',
+          'Change the event date if neither day works.',
+        ],
+      },
+    )
   }
   if (payload.budgetMinPaise > payload.budgetMaxPaise) {
     throw ApiError.badRequest('INVALID_BUDGET', 'The minimum budget cannot exceed the maximum.')
+  }
+
+  if (payload.images.length) {
+    const [entitlements, usage] = await Promise.all([
+      getShopEntitlements(shop.id),
+      getShopUsage(shop.id),
+    ])
+    const incomingBytes = payload.images.reduce(
+      (total, image) => total + Math.floor(String(image.dataUrl ?? '').length * 0.75),
+      0,
+    )
+    const incomingMb = Math.ceil(incomingBytes / (1024 * 1024))
+    assertLimit(
+      entitlements,
+      'storage_mb',
+      usage.storageMb + incomingMb,
+      'This bakery has reached the reference image storage limit on its plan. Remove old reference images or ask the platform team to upgrade.',
+    )
   }
 
   let code = makeRequestCode()
@@ -168,16 +232,29 @@ export async function createCustomRequest(shop, payload) {
       try {
         const request = await prisma.$transaction(
           async (tx) => {
-            const customer = await tx.customerProfile.upsert({
-              where: { shopId_phone: { shopId: shop.id, phone: payload.customer.phone } },
-              create: {
-                shopId: shop.id,
+            if (!account) {
+              throw new ApiError(
+                401,
+                'ACCOUNT_REQUIRED',
+                'Sign in with Google to send your custom cake request.',
+              )
+            }
+            const pickup = await resolvePickup(shop, payload.pickup, tx, { lock: true })
+            const phone = payload.customer.phone
+            const clash = await tx.customerProfile.findUnique({
+              where: { shopId_phone: { shopId: shop.id, phone } },
+            })
+            if (clash && clash.id !== account.id) {
+              throw ApiError.conflict(
+                'PHONE_IN_USE',
+                'That mobile number is already linked to another customer account.',
+              )
+            }
+            const customer = await tx.customerProfile.update({
+              where: { id: account.id },
+              data: {
                 name: payload.customer.name,
-                phone: payload.customer.phone,
-                email: payload.customer.email || null,
-              },
-              update: {
-                name: payload.customer.name,
+                phone,
                 ...(payload.customer.email ? { email: payload.customer.email } : {}),
               },
             })
@@ -199,7 +276,7 @@ export async function createCustomRequest(shop, payload) {
                 colours: payload.colours,
                 tiers: payload.tiers,
                 message: payload.message || null,
-                description: payload.description,
+                description: payload.description || '',
                 budgetMinPaise: payload.budgetMinPaise,
                 budgetMaxPaise: payload.budgetMaxPaise,
                 pickupDate: pickup.date,
@@ -225,10 +302,13 @@ export async function createCustomRequest(shop, payload) {
 
         return serializeCustomRequest(request)
       } catch (error) {
-        if (attempt < 2 && isCodeCollision(error)) {
-          await removeUploadedImages(images)
-          code = makeRequestCode()
-          images = await saveCustomRequestImages(payload.images, code)
+        const codeCollision = isCodeCollision(error)
+        if (attempt < 2 && (codeCollision || error?.code === 'P2034')) {
+          if (codeCollision) {
+            await removeUploadedImages(images)
+            code = makeRequestCode()
+            images = await saveCustomRequestImages(payload.images, code)
+          }
           continue
         }
         throw error
@@ -793,6 +873,7 @@ export async function convertCustomRequest(shop, code, payload, user, ip) {
             shop,
             { date: request.pickupDate.toISOString().slice(0, 10), windowId: pickupWindow.id },
             tx,
+            { lock: true, excludeRequestId: request.id },
           )
 
           const paymentKind = payload.paymentChoice === 'FULL' ? 'FULL' : 'ADVANCE'
@@ -866,14 +947,10 @@ export async function convertCustomRequest(shop, code, payload, user, ip) {
             include: orderInclude,
           })
 
-          await tx.pickupReservation.create({
-            data: {
-              shopId: shop.id,
-              pickupDate: pickup.date,
-              windowId: pickup.window.id,
-              orderId: order.id,
-              status: 'RESERVED',
-            },
+          await createPickupReservation(tx, shop, {
+            pickupDate: pickup.date,
+            windowId: pickup.window.id,
+            orderId: order.id,
           })
           await tx.customCakeRequest.update({
             where: { id: request.id },
@@ -936,7 +1013,7 @@ export async function convertCustomRequest(shop, code, payload, user, ip) {
 
       return result
     } catch (error) {
-      if (attempt < 2 && isCodeCollision(error)) continue
+      if (attempt < 2 && (isCodeCollision(error) || error?.code === 'P2034')) continue
       throw error
     }
   }

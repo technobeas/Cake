@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from '../lib/router'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { ArrowRight, Search, X } from 'lucide-react'
 import { useDialog } from '../../design-system/hooks/useDialog'
@@ -8,6 +8,7 @@ import { useLockBodyScroll } from '../../design-system/hooks/useLockBodyScroll'
 import { SmartImage } from '../../design-system/components/layout/SmartImage'
 import { formatINR } from '../../design-system/utilities/money'
 import { readJSON, writeJSON } from '../../design-system/utilities/storage'
+import { productPath } from '../../lib/tenant'
 import { popularSearches } from '../data/navigation'
 import { useCatalog } from '../lib/CatalogContext'
 import { useUIStore } from '../store/ui'
@@ -80,7 +81,7 @@ export function SearchOverlay() {
   function goToProduct(product) {
     remember(query.trim() || product.name)
     closeSearch()
-    navigate(`/shop/${product.slug}`)
+    navigate(productPath(product.slug))
   }
 
   function clearRecent() {
@@ -298,7 +299,7 @@ export function SearchOverlay() {
                         {featured.map((product) => (
                           <Link
                             key={product.id}
-                            to={`/shop/${product.slug}`}
+                            to={productPath(product.slug)}
                             onClick={closeSearch}
                             className="group block"
                           >

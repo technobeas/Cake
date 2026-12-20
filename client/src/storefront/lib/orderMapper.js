@@ -1,4 +1,5 @@
 import { getProductBySlug } from '../data/products'
+import { assetUrl } from './api'
 
 function valuesFor(snapshot, slug) {
   return snapshot.find((group) => group.optionSlug === slug)?.values ?? []
@@ -16,17 +17,28 @@ function itemFromApi(item) {
     .flatMap((group) => group.values ?? [])
     .map((value) => ({ id: value.id, label: value.label, delta: value.priceDeltaPaise ?? 0 }))
   const fallback = getProductBySlug(item.slug)
+  const optionGroups = snapshot.map((group) => ({
+    optionId: group.optionId,
+    optionName: group.optionName,
+    optionSlug: group.optionSlug,
+    values: (group.values ?? []).map((value) => ({
+      id: value.id,
+      label: value.label,
+      delta: value.priceDeltaPaise ?? 0,
+    })),
+  }))
 
   return {
     key: item.id,
     productId: item.productId,
     slug: item.slug,
     name: item.name,
-    image: item.imageUrl || fallback?.images?.[0]?.src || '',
+    image: assetUrl(item.imageUrl) || fallback?.images?.[0]?.src || '',
     size: firstValue(snapshot, 'size'),
     egg: firstValue(snapshot, 'egg'),
     flavour: firstValue(snapshot, 'flavour') ?? firstValue(snapshot, 'flavor'),
     addOns,
+    options: optionGroups,
     message: item.message ?? '',
     notes: item.notes ?? '',
     unitPrice: item.unitPricePaise,
@@ -35,12 +47,11 @@ function itemFromApi(item) {
   }
 }
 
-export function normalizeApiOrder(apiOrder, payment = null) {
+export function normalizeApiOrder(apiOrder, payment = null, rescheduleRequests = []) {
   const totals = apiOrder.totals ?? {}
   return {
     id: apiOrder.id,
     code: apiOrder.code,
-    isDemo: false,
     status: apiOrder.status,
     paymentStatus: apiOrder.paymentStatus,
     fulfilment: String(apiOrder.fulfilment ?? 'PICKUP').toLowerCase(),
@@ -78,6 +89,17 @@ export function normalizeApiOrder(apiOrder, payment = null) {
         }
       : null,
     delivery: apiOrder.delivery,
+    rescheduleRequests: (rescheduleRequests ?? []).map((request) => ({
+      id: request.id,
+      status: request.status,
+      fulfilment: String(request.requestedFulfilment ?? 'PICKUP').toLowerCase(),
+      date: request.requestedDate,
+      window: request.requestedWindowLabel ?? '',
+      note: request.note ?? '',
+      adminNote: request.adminNote ?? '',
+      createdAt: request.createdAt,
+      reviewedAt: request.reviewedAt,
+    })),
     paymentInstruction: payment,
   }
 }

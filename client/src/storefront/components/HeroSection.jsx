@@ -1,53 +1,58 @@
-import { Link } from 'react-router-dom'
+import { Link } from '../lib/router'
 import { ArrowDown, ArrowRight, ArrowUpRight } from 'lucide-react'
 import { Eyebrow } from '../../design-system/components/typography/Eyebrow'
 import { StarRating } from '../../design-system/components/typography/StarRating'
 import { Button } from '../../design-system/components/buttons/Button'
 import { SmartImage } from '../../design-system/components/layout/SmartImage'
 import { Ornament } from '../../design-system/components/layout/Ornament'
+import { productPath } from '../../lib/tenant'
 import { photo, photos } from '../data/images'
-import { brand } from '../data/brand'
+import { useStorefrontContent } from '../lib/content'
+import { assetUrl } from '../lib/api'
 
 export function HeroSection() {
+  const { home, homeSections } = useStorefrontContent()
+  const proof = homeSections.proof
+  const heroImage = home.heroImage ? assetUrl(home.heroImage) : photo(photos.tieredRoses, 1500)
+
   return (
     <section className="relative overflow-hidden">
       <div className="container-editorial">
         <div className="grid items-center gap-10 pb-[clamp(2.5rem,5vw,4rem)] pt-[clamp(2rem,4vw,3.5rem)] lg:grid-cols-[1.02fr_1fr] lg:gap-16 lg:pb-20 lg:pt-14">
           <div className="order-2 lg:order-1 lg:pr-4">
-            <Eyebrow rule>Handcrafted in {brand.city} · Since {brand.established}</Eyebrow>
+            <Eyebrow rule>{home.eyebrow}</Eyebrow>
 
             <h1 className="mt-6 font-display text-hero font-normal text-ink">
-              Made to be
+              {home.heading}
               <br />
-              <span className="font-editorial italic text-brand">remembered.</span>
+              <span className="font-editorial italic text-brand">{home.headingAccent}</span>
             </h1>
 
             <p className="mt-6 max-w-md text-[0.98rem] leading-[1.8] text-muted">
-              Handcrafted cakes, thoughtfully created for your most beautiful celebrations.
-              Small-batch, seasonal and finished by hand in our Koregaon Park studio.
+              {home.description}
             </p>
 
             <div className="mt-8 flex flex-wrap gap-3">
               <Button to="/shop" size="lg" trailingIcon={ArrowRight}>
-                Discover the collection
+                {home.primaryLabel}
               </Button>
               <Button to="/custom-cakes" variant="outline" size="lg">
-                Create a custom cake
+                {home.secondaryLabel}
               </Button>
             </div>
 
             <div className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-line/60 pt-6">
               <div>
-                <StarRating rating={4.9} size="md" showValue={false} />
+                <StarRating rating={proof.rating} size="md" showValue={false} />
                 <p className="mt-1.5 text-[0.7rem] text-muted">
-                  4.9 from 240+ celebrations
+                  {proof.reviewsLabel}
                 </p>
               </div>
               <span aria-hidden="true" className="hidden h-8 w-px bg-line/70 sm:block" />
               <p className="text-[0.7rem] leading-relaxed text-muted">
-                Over 4,000 cakes,
+                {proof.cakesLine1}
                 <br />
-                still no shortcuts.
+                {proof.cakesLine2}
               </p>
             </div>
           </div>
@@ -63,8 +68,8 @@ export function HeroSection() {
               </p>
 
               <SmartImage
-                src={photo(photos.tieredRoses, 1500)}
-                alt="Three-tier celebration cake finished with blush roses"
+                src={heroImage}
+                alt="Celebration cake finished by hand"
                 className="aspect-[4/5] w-full rounded-md shadow-soft lg:aspect-[4/4.85]"
                 imgClassName="object-center"
                 loading="eager"
@@ -81,7 +86,7 @@ export function HeroSection() {
               </div>
 
               <Link
-                to="/shop/chocolate-truffle"
+                to={productPath('chocolate-truffle')}
                 className="group absolute -bottom-5 left-3 flex w-[15.5rem] items-center gap-3 rounded-md border border-line/70 bg-paper/95 p-3 shadow-lift backdrop-blur-sm transition-transform duration-300 ease-editorial hover:-translate-y-0.5 sm:-left-6 sm:p-3.5"
               >
                 <SmartImage

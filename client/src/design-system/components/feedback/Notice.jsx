@@ -14,6 +14,10 @@ const tones = {
     wrap: 'border-warning/25 bg-warning/[0.07] text-warning',
     icon: AlertTriangle,
   },
+  danger: {
+    wrap: 'border-danger/25 bg-danger/[0.07] text-danger',
+    icon: AlertTriangle,
+  },
   neutral: {
     wrap: 'border-line bg-sand/35 text-muted',
     icon: Info,

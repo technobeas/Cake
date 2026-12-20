@@ -4,25 +4,28 @@ import { Eyebrow } from '../../design-system/components/typography/Eyebrow'
 import { SmartImage } from '../../design-system/components/layout/SmartImage'
 import { Reveal } from '../../design-system/components/layout/Reveal'
 import { Ornament } from '../../design-system/components/layout/Ornament'
-import { Link } from 'react-router-dom'
+import { Link } from '../lib/router'
 import { ArrowUpRight } from 'lucide-react'
-import { story } from '../data/story'
+import { useStorefrontContent } from '../lib/content'
+import { assetUrl } from '../lib/api'
 
 export function StoryPreview() {
+  const { story } = useStorefrontContent()
+
   return (
     <Section tone="paper" gap="normal" className="border-y border-line/50">
       <Container>
         <div className="grid items-center gap-10 lg:grid-cols-[0.92fr_1fr] lg:gap-20">
           <Reveal className="relative">
             <SmartImage
-              src={story.images.detail}
+              src={story.images.detail ? assetUrl(story.images.detail) : story.images.detail}
               alt="The atelier pastry case in the morning light"
               className="aspect-[4/3.4] w-full rounded-md lg:aspect-[4/3.1]"
             />
             <div className="absolute -bottom-5 right-4 border border-line/70 bg-canvas px-4 py-3 shadow-soft sm:right-8">
-              <p className="font-display text-xl leading-none text-ink">Est. 2016</p>
+              <p className="font-display text-xl leading-none text-ink">Our studio</p>
               <p className="mt-1 text-[0.55rem] uppercase tracking-[0.17em] text-muted">
-                Koregaon Park, Pune
+                {story.signatureNote}
               </p>
             </div>
             <p
@@ -34,12 +37,9 @@ export function StoryPreview() {
             </p>
           </Reveal>
 
-          <Reveal delay={0.08}>
-            <Eyebrow rule>Our story</Eyebrow>
+          <Reveal delay={0.08}>            <Eyebrow rule>{story.eyebrow}</Eyebrow>
             <h2 className="mt-5 max-w-lg font-display text-section font-normal text-ink">
-              Baked slowly,
-              <br />
-              remembered longer.
+              {story.heading}
             </h2>
             <div className="prose-editorial mt-5 max-w-lg">
               <p>{story.paragraphs[0]}</p>

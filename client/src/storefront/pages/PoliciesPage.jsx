@@ -1,4 +1,4 @@
-import { Link, Navigate, NavLink, useParams } from 'react-router-dom'
+import { Link, Navigate, NavLink, useParams } from '../lib/router'
 import { ArrowUpRight, Phone } from 'lucide-react'
 import { useDocumentMeta } from '../../design-system/hooks/useDocumentMeta'
 import { Container } from '../../design-system/components/layout/Container'
@@ -6,15 +6,20 @@ import { Eyebrow } from '../../design-system/components/typography/Eyebrow'
 import { Ornament } from '../../design-system/components/layout/Ornament'
 import { brand } from '../data/brand'
 import { policies, policyOrder } from '../data/policies'
+import { useCatalog } from '../lib/CatalogContext'
+import { phoneHref, shopPhone } from '../lib/shopDetails'
 import { cn } from '../../design-system/utilities/cn'
 
 export function PoliciesPage() {
   const { doc } = useParams()
+  const { shop } = useCatalog()
   const policyKey = doc || 'privacy'
   const policy = policies[policyKey]
+  const shopName = shop?.name || brand.name
+  const studioPhone = shopPhone(shop)
 
   useDocumentMeta(
-    policy ? `${policy.title} — The Cake Atelier` : 'Policies — The Cake Atelier',
+    policy ? `${policy.title} — ${shopName}` : `Policies — ${shopName}`,
     policy?.intro,
   )
 
@@ -96,12 +101,14 @@ export function PoliciesPage() {
                 Call the studio before ordering — we’d rather answer a question now than disappoint
                 you later.
               </p>
-              <a
-                href={brand.phoneHref}
-                className="mt-3 flex items-center gap-2 text-[0.78rem] text-ink hover:text-brand"
-              >
-                <Phone className="size-3.5 text-brand" /> {brand.phone}
-              </a>
+              {phoneHref(studioPhone) ? (
+                <a
+                  href={phoneHref(studioPhone)}
+                  className="mt-3 flex items-center gap-2 text-[0.78rem] text-ink hover:text-brand"
+                >
+                  <Phone className="size-3.5 text-brand" /> {studioPhone}
+                </a>
+              ) : null}
               <Link
                 to="/contact"
                 className="mt-2 inline-flex items-center gap-1 text-[0.66rem] uppercase tracking-[0.12em] text-brand hover:text-ink"

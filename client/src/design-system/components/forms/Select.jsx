@@ -6,7 +6,7 @@ export function Select({ className, children, ...props }) {
     <span className="relative block">
       <select
         className={cn(
-          'h-12 w-full appearance-none rounded-md border border-line bg-paper pl-4 pr-10 text-sm text-ink',
+          'h-12 w-full appearance-none rounded-md border border-line bg-paper pl-4 pr-10 text-base text-ink',
           'transition-colors duration-150 hover:border-ink/30 focus:border-ink focus:outline-none focus:ring-2 focus:ring-brand/15',
           className,
         )}

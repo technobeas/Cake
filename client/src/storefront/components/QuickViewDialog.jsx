@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link } from '../lib/router'
 import { Heart } from 'lucide-react'
 import { toast } from 'sonner'
 import { Dialog } from '../../design-system/components/overlays/Dialog'
@@ -12,11 +12,16 @@ import { ProductBadge } from '../../design-system/components/badges/ProductBadge
 import { StarRating } from '../../design-system/components/typography/StarRating'
 import { AnimatedPrice } from '../../design-system/components/typography/AnimatedPrice'
 import { cn } from '../../design-system/utilities/cn'
+import { productPath } from '../../lib/tenant'
 import { useCatalog } from '../lib/CatalogContext'
 import {
   buildCartItem,
   calculateUnitPrice,
   getDefaultSelection,
+  isValueSelected,
+  itemConfigSummary,
+  productOptions,
+  selectOptionValue,
 } from '../lib/pricing'
 import { useCartStore } from '../store/cart'
 import { useUIStore } from '../store/ui'
@@ -36,12 +41,17 @@ export function QuickViewDialog() {
   const saved = useWishlistStore((state) => (product ? state.ids.includes(product.id) : false))
   const toggleWishlist = useWishlistStore((state) => state.toggle)
 
+  const optionList = product ? productOptions(product) : []
+  const optionsSignature = optionList
+    .map((option) => `${option.id}:${(option.values ?? []).map((value) => value.id).join(',')}`)
+    .join('|')
+
   useEffect(() => {
     if (product) {
       setSelection(getDefaultSelection(product))
       setQuantity(1)
     }
-  }, [product?.id])
+  }, [product?.id, optionsSignature])
 
   if (!product || !selection) {
     return <Dialog open={false} onClose={closeQuickView} />
@@ -55,7 +65,7 @@ export function QuickViewDialog() {
     closeQuickView()
     openCart()
     toast.success('Your little treat is in the bag.', {
-      description: `${product.name} · ${item.size.label} · ${item.egg.label}`,
+      description: `${product.name}${itemConfigSummary(item) ? ` · ${itemConfigSummary(item)}` : ''}`,
     })
   }
 
@@ -101,30 +111,49 @@ export function QuickViewDialog() {
         <p className="mt-3 text-[0.82rem] leading-relaxed text-muted">{product.description}</p>
 
         <div className="mt-5 space-y-5">
-          <OptionGroup legend="Choose your size" gridClassName="grid-cols-2" className="border-t-0 pt-0">
-            {product.sizes.map((size) => (
-              <OptionCard
-                key={size.id}
-                label={size.label}
-                meta={`Serves ${size.serves}`}
-                delta={size.delta}
-                selected={selection.sizeId === size.id}
-                onClick={() => setSelection({ ...selection, sizeId: size.id })}
-              />
-            ))}
-          </OptionGroup>
-
-          <OptionGroup legend="Cake preference" gridClassName="grid-cols-2" className="border-t-0 pt-0">
-            {product.eggOptions.map((option) => (
-              <OptionCard
+          {optionList.map((option) => {
+            const legend =
+              option.slug === 'size'
+                ? 'Choose your size'
+                : option.slug === 'egg'
+                  ? 'Cake preference'
+                  : option.slug === 'flavour' || option.slug === 'flavor'
+                    ? 'Choose flavour'
+                    : option.slug === 'add-ons'
+                      ? 'Extra special'
+                      : option.type === 'MULTI'
+                        ? option.name
+                        : `Choose ${String(option.name || 'option').toLowerCase()}`
+            return (
+              <OptionGroup
                 key={option.id}
-                label={option.label}
-                delta={option.delta}
-                selected={selection.eggId === option.id}
-                onClick={() => setSelection({ ...selection, eggId: option.id })}
-              />
-            ))}
-          </OptionGroup>
+                legend={legend}
+                gridClassName={option.type === 'MULTI' ? 'grid-cols-1' : 'grid-cols-2'}
+                className="border-t-0 pt-0"
+              >
+                {(option.values ?? [])
+                  .filter((value) => value.isAvailable !== false)
+                  .map((value) => (
+                    <OptionCard
+                      key={value.id}
+                      label={value.label}
+                      meta={
+                        value.serves && value.serves !== '—'
+                          ? `Serves ${value.serves}`
+                          : undefined
+                      }
+                      delta={Number(value.delta) || 0}
+                      selected={isValueSelected(selection, option, value.id)}
+                      onClick={() =>
+                        setSelection((current) =>
+                          selectOptionValue(product, current, option, value.id),
+                        )
+                      }
+                    />
+                  ))}
+              </OptionGroup>
+            )
+          })}
         </div>
 
         <div className="mt-6 border-t border-line/60 pt-5">
@@ -133,7 +162,8 @@ export function QuickViewDialog() {
               <p className="text-[0.62rem] uppercase tracking-[0.16em] text-muted">Your total</p>
               <AnimatedPrice value={unitPrice} className="font-display text-3xl text-ink" />
               <p className="mt-0.5 text-[0.68rem] text-muted">
-                {product.prepTimeHours}h lead time · {product.sizes.find((size) => size.id === selection.sizeId)?.serves} servings
+                {product.prepTimeHours}h lead time
+                {product.sizes[0]?.serves ? ` · Serves ${product.sizes[0].serves}` : ''}
               </p>
             </div>
             <QuantitySelector
@@ -148,7 +178,7 @@ export function QuickViewDialog() {
             Add to bag
           </Button>
           <Link
-            to={`/shop/${product.slug}`}
+            to={productPath(product.slug)}
             onClick={closeQuickView}
             className="mt-3 block text-center text-[0.66rem] uppercase tracking-[0.16em] text-muted transition-colors hover:text-brand"
           >

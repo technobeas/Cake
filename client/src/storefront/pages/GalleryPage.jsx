@@ -7,10 +7,11 @@ import { Section } from '../../design-system/components/layout/Section'
 import { GalleryGrid } from '../components/GalleryGrid'
 import { Button } from '../../design-system/components/buttons/Button'
 import { Eyebrow } from '../../design-system/components/typography/Eyebrow'
-import { gallery, galleryCategories } from '../data/gallery'
+import { useStorefrontContent } from '../lib/content'
 import { cn } from '../../design-system/utilities/cn'
 
 export function GalleryPage() {
+  const { gallery } = useStorefrontContent()
   useDocumentMeta(
     'Gallery — The Cake Atelier',
     'A gallery of handcrafted cakes, details and studio moments from The Cake Atelier in Pune.',
@@ -19,20 +20,21 @@ export function GalleryPage() {
   const [category, setCategory] = useState('All')
 
   const filtered =
-    category === 'All' ? gallery : gallery.filter((item) => item.category === category)
+    category === 'All'
+      ? gallery.items
+      : gallery.items.filter((item) => item.category === category)
 
   return (
     <div>
-      <PageHeader
-        eyebrow="The gallery"
-        title="A room full of celebrations."
-        description="Tiers, details and a few quiet studio moments. Every cake here left the atelier for someone’s particular day."
+      <PageHeader        eyebrow="The gallery"
+        title={gallery.heading}
+        description={gallery.description}
       />
 
       <Container className="py-8 sm:py-10">
         <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
           <div className="flex flex-wrap gap-1.5" role="group" aria-label="Filter gallery by category">
-            {galleryCategories.map((entry) => (
+            {gallery.categories.map((entry) => (
               <button
                 key={entry}
                 type="button"

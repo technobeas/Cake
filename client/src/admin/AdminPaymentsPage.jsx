@@ -94,6 +94,18 @@ function parsePickupDate(value) {
   return fromISODate(calendarDate)
 }
 
+function fulfilmentSchedule(order) {
+  const isDelivery = order.fulfilment === 'DELIVERY'
+  const date = parsePickupDate(isDelivery ? order.deliveryDate : order.pickupDate)
+
+  return {
+    isDelivery,
+    date,
+    label: isDelivery ? 'Delivery' : 'Pickup',
+    window: isDelivery ? order.deliveryWindow : null,
+  }
+}
+
 export function AdminPaymentsPage() {
   const { can } = useAdminAuth()
 
@@ -112,6 +124,7 @@ export function AdminPaymentsPage() {
 
 function PaymentsWorkspace() {
   const [status, setStatus] = useState('AWAITING_VERIFICATION')
+  const [history, setHistory] = useState(false)
   const [page, setPage] = useState(1)
   const [payments, setPayments] = useState([])
   const [meta, setMeta] = useState(null)
@@ -125,7 +138,7 @@ function PaymentsWorkspace() {
       if (!quiet) setLoading(true)
       setError('')
       try {
-        const result = await adminApi.listPayments({ status, page, limit: PAGE_SIZE })
+        const result = await adminApi.listPayments({ status, history, page, limit: PAGE_SIZE })
         setPayments(result.payments)
         setMeta(result.meta)
       } catch (nextError) {
@@ -136,7 +149,7 @@ function PaymentsWorkspace() {
         if (!quiet) setLoading(false)
       }
     },
-    [status, page],
+    [status, history, page],
   )
 
   useEffect(() => {
@@ -145,6 +158,12 @@ function PaymentsWorkspace() {
 
   function changeStatus(nextStatus) {
     setStatus(nextStatus)
+    setPage(1)
+    setFeedback(null)
+  }
+
+  function changeHistory(nextHistory) {
+    setHistory(nextHistory)
     setPage(1)
     setFeedback(null)
   }
@@ -217,15 +236,26 @@ function PaymentsWorkspace() {
           })}
         </div>
 
-        <p className="pb-3 text-[0.68rem] uppercase tracking-[0.15em] text-muted">
-          {meta ? (
-            <>
-              <span className="text-ink">{meta.total}</span> {copy.countLabel}
-            </>
-          ) : (
-            'Loading queue'
-          )}
-        </p>
+        <div className="flex flex-wrap items-center gap-4 pb-3">
+          <label className="flex cursor-pointer items-center gap-2 text-[0.66rem] text-muted">
+            <input
+              type="checkbox"
+              checked={history}
+              onChange={(event) => changeHistory(event.target.checked)}
+              className="size-3.5 accent-[var(--color-brand)]"
+            />
+            Older completed
+          </label>
+          <p className="text-[0.68rem] uppercase tracking-[0.15em] text-muted">
+            {meta ? (
+              <>
+                <span className="text-ink">{meta.total}</span> {copy.countLabel}
+              </>
+            ) : (
+              'Loading queue'
+            )}
+          </p>
+        </div>
       </div>
 
       {error ? (
@@ -324,7 +354,7 @@ function PaymentsWorkspace() {
 function PaymentCard({ payment, pending, onOpen }) {
   const paymentMeta = paymentStatusMeta(payment.status)
   const order = payment.order ?? {}
-  const pickupDate = parsePickupDate(order.pickupDate)
+  const schedule = fulfilmentSchedule(order)
 
   return (
     <li className="overflow-hidden rounded-md border border-line/75 bg-paper">
@@ -373,10 +403,13 @@ function PaymentCard({ payment, pending, onOpen }) {
           </div>
           <div>
             <dt className="text-[0.58rem] font-medium uppercase tracking-[0.16em] text-muted">
-              Pickup
+              {schedule.label}
             </dt>
             <dd className="mt-1 text-[0.8rem] text-ink">
-              {pickupDate ? formatLongDate(pickupDate) : 'To be confirmed'}
+              {schedule.date ? formatLongDate(schedule.date) : 'To be confirmed'}
+              {schedule.window ? (
+                <span className="block text-[0.68rem] text-muted">{schedule.window}</span>
+              ) : null}
             </dd>
           </div>
           <div>
@@ -442,7 +475,7 @@ function ReviewPaymentDialog({ payment, onClose, onReviewed }) {
   const order = payment.order ?? {}
   const paymentMeta = paymentStatusMeta(payment.status)
   const isPending = payment.status === 'AWAITING_VERIFICATION'
-  const pickupDate = parsePickupDate(order.pickupDate)
+  const schedule = fulfilmentSchedule(order)
   const busy = Boolean(action)
 
   async function review(nextAction) {
@@ -560,10 +593,13 @@ function ReviewPaymentDialog({ payment, onClose, onReviewed }) {
           </div>
           <div>
             <dt className="text-[0.58rem] font-medium uppercase tracking-[0.16em] text-muted">
-              Pickup date
+              {schedule.label} date
             </dt>
             <dd className="mt-1 text-[0.9rem] text-ink">
-              {pickupDate ? formatLongDate(pickupDate) : 'To be confirmed'}
+              {schedule.date ? formatLongDate(schedule.date) : 'To be confirmed'}
+              {schedule.window ? (
+                <span className="block text-[0.72rem] text-muted">{schedule.window}</span>
+              ) : null}
             </dd>
           </div>
         </dl>

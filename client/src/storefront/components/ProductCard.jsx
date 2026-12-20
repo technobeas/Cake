@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom'
+import { Link } from '../lib/router'
 import { Eye, Heart, Plus } from 'lucide-react'
 import { motion, useReducedMotion } from 'motion/react'
 import { toast } from 'sonner'
@@ -7,7 +7,8 @@ import { ProductBadge } from '../../design-system/components/badges/ProductBadge
 import { StarRating } from '../../design-system/components/typography/StarRating'
 import { formatINR } from '../../design-system/utilities/money'
 import { cn } from '../../design-system/utilities/cn'
-import { buildCartItem, getDefaultSelection } from '../lib/pricing'
+import { productPath } from '../../lib/tenant'
+import { buildCartItem, getDefaultSelection, itemConfigSummary } from '../lib/pricing'
 import { useCartStore } from '../store/cart'
 import { useUIStore } from '../store/ui'
 import { useWishlistStore } from '../store/wishlist'
@@ -28,7 +29,7 @@ export function ProductCard({ product, className, priority = false }) {
     addItem(item)
     openCart()
     toast.success('Your little treat is in the bag.', {
-      description: `${product.name} · ${item.size.label} · ${formatINR(item.unitPrice)}`,
+      description: `${product.name}${itemConfigSummary(item) ? ` · ${itemConfigSummary(item)}` : ''} · ${formatINR(item.unitPrice)}`,
     })
   }
 
@@ -42,7 +43,7 @@ export function ProductCard({ product, className, priority = false }) {
   return (
     <article className={cn('group flex flex-col', className)}>
       <div className="relative overflow-hidden rounded-md bg-sand">
-        <Link to={`/shop/${product.slug}`} aria-label={`View ${product.name}`} className="block">
+        <Link to={productPath(product.slug)} aria-label={`View ${product.name}`} className="block">
           <div className="relative aspect-[4/5]">
             <SmartImage
               src={primaryImage.src}
@@ -106,7 +107,7 @@ export function ProductCard({ product, className, priority = false }) {
       <div className="flex flex-1 flex-col pt-4">
         <div className="flex items-start justify-between gap-3">
           <h3 className="font-display text-card font-normal leading-snug text-ink">
-            <Link to={`/shop/${product.slug}`} className="transition-colors hover:text-brand">
+            <Link to={productPath(product.slug)} className="transition-colors hover:text-brand">
               {product.name}
             </Link>
           </h3>

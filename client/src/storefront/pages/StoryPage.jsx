@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom'
+import { Link } from '../lib/router'
 import { ArrowRight } from 'lucide-react'
 import { useDocumentMeta } from '../../design-system/hooks/useDocumentMeta'
 import { PageHeader } from '../../design-system/components/layout/PageHeader'
@@ -9,12 +9,14 @@ import { Reveal } from '../../design-system/components/layout/Reveal'
 import { Eyebrow } from '../../design-system/components/typography/Eyebrow'
 import { Button } from '../../design-system/components/buttons/Button'
 import { Ornament } from '../../design-system/components/layout/Ornament'
-import { story } from '../data/story'
+import { useStorefrontContent } from '../lib/content'
+import { assetUrl } from '../lib/api'
 
 export function StoryPage() {
+  const { story } = useStorefrontContent()
   useDocumentMeta(
-    'Our story — The Cake Atelier',
-    'The story of The Cake Atelier: a small Koregaon Park studio baking handcrafted cakes in limited batches since 2016.',
+    `${story.heading} — The Cake Atelier`,
+    story.intro,
   )
 
   return (
@@ -29,7 +31,7 @@ export function StoryPage() {
         <Reveal>
           <figure>
             <SmartImage
-              src={story.images.hero}
+              src={story.images.hero ? assetUrl(story.images.hero) : story.images.hero}
               alt="The Cake Atelier studio counter in warm morning light"
               className="aspect-[16/9] w-full rounded-md sm:aspect-[16/7]"
               loading="eager"
@@ -54,7 +56,7 @@ export function StoryPage() {
 
           <Reveal delay={0.08} className="relative">
             <SmartImage
-              src={story.images.craft}
+              src={story.images.craft ? assetUrl(story.images.craft) : story.images.craft}
               alt="A chocolate cake being finished by hand"
               className="aspect-[4/4.2] w-full rounded-md"
             />
@@ -90,7 +92,7 @@ export function StoryPage() {
           <div className="grid gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:gap-20">
             <Reveal>
               <SmartImage
-                src={story.images.detail}
+                src={story.images.detail ? assetUrl(story.images.detail) : story.images.detail}
                 alt="Pastries in the atelier display case"
                 className="aspect-[4/5] w-full rounded-md"
               />
@@ -120,24 +122,26 @@ export function StoryPage() {
         </Container>
       </Section>
 
-      <Section tone="paper" gap="normal" className="border-y border-line/50">
-        <Container>
-          <Eyebrow rule>A decade, briefly</Eyebrow>
-          <h2 className="mt-4 font-display text-section font-normal text-ink">
-            The milestones that shaped us.
-          </h2>
+      {story.milestones.length ? (
+        <Section tone="paper" gap="normal" className="border-y border-line/50">
+          <Container>
+            <Eyebrow rule>A decade, briefly</Eyebrow>
+            <h2 className="mt-4 font-display text-section font-normal text-ink">
+              The milestones that shaped us.
+            </h2>
 
-          <ol className="mt-9 grid gap-6 border-t border-line/60 pt-7 sm:grid-cols-2 lg:grid-cols-5 lg:gap-4">
-            {story.milestones.map((milestone, index) => (
-              <Reveal key={milestone.year} delay={index * 0.04} as="li">
-                <p className="font-display text-3xl leading-none text-brand">{milestone.year}</p>
-                <p className="mt-3 text-[0.8rem] font-medium text-ink">{milestone.title}</p>
-                <p className="mt-1 text-[0.72rem] leading-relaxed text-muted">{milestone.body}</p>
-              </Reveal>
-            ))}
-          </ol>
-        </Container>
-      </Section>
+            <ol className="mt-9 grid gap-6 border-t border-line/60 pt-7 sm:grid-cols-2 lg:grid-cols-5 lg:gap-4">
+              {story.milestones.map((milestone, index) => (
+                <Reveal key={`${milestone.year}-${milestone.title}`} delay={index * 0.04} as="li">
+                  <p className="font-display text-3xl leading-none text-brand">{milestone.year}</p>
+                  <p className="mt-3 text-[0.8rem] font-medium text-ink">{milestone.title}</p>
+                  <p className="mt-1 text-[0.72rem] leading-relaxed text-muted">{milestone.body}</p>
+                </Reveal>
+              ))}
+            </ol>
+          </Container>
+        </Section>
+      ) : null}
 
       <Section gap="normal">
         <Container>

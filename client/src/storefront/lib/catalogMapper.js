@@ -1,4 +1,6 @@
 import { getProductBySlug } from '../data/products'
+import { photo, photos } from '../data/images'
+import { assetUrl } from './api'
 
 function servesFromLabel(label) {
   const match = String(label ?? '').match(/([\d.]+)\s*kg/i)
@@ -27,7 +29,10 @@ function mappedValues(option, fallbackValues = [], noteKey = 'note') {
       label: value.label,
       serves: fallback?.serves ?? servesFromLabel(value.label),
       note: fallback?.[noteKey] ?? fallback?.description ?? '',
+      description: fallback?.description ?? fallback?.[noteKey] ?? '',
       delta: value.priceDeltaPaise ?? 0,
+      isDefault: Boolean(value.isDefault),
+      isAvailable: value.isAvailable !== false,
     }
   })
 }
@@ -49,26 +54,137 @@ export function mapApiProduct(apiProduct) {
   const flavourOption = bySlug.get('flavour') ?? bySlug.get('flavor')
   const addOnOptions = options.filter((option) => option.type === 'MULTI')
 
-  const sizes = sizeOption
-    ? mappedValues(sizeOption, fallback?.sizes ?? [])
-    : [{ id: 'standard', optionId: null, label: 'Standard', serves: '—', delta: 0 }]
+  function fallbackValuesFor(slug) {
+    if (slug === 'size') return fallback?.sizes ?? []
+    if (slug === 'egg') return fallback?.eggOptions ?? []
+    if (slug === 'flavour' || slug === 'flavor') return fallback?.flavours ?? []
+    return fallback?.addOns ?? []
+  }
 
-  const eggOptions = eggOption
-    ? mappedValues(eggOption, fallback?.eggOptions ?? [])
-    : [{ id: 'standard', optionId: null, label: 'Signature recipe', note: '', delta: 0 }]
+  // Keep every admin-defined variation, not only the classic size/egg/flavour
+  // groups. Custom variations such as Filling, Shape or Colour use the same
+  // generic shape so the product page can render and price them.
+  const variationOptions = options.map((option) => {
+    const values = mappedValues(
+      option,
+      fallbackValuesFor(option.slug),
+      option.type === 'MULTI' ? 'description' : 'note',
+    )
+    return {
+      id: option.id,
+      slug:
+        option.slug ||
+        String(option.name ?? 'option')
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, '-'),
+      name: option.name,
+      type: option.type === 'MULTI' ? 'MULTI' : 'SINGLE',
+      isRequired: option.isRequired !== false,
+      minSelections:
+        option.minSelections != null
+          ? Number(option.minSelections)
+          : option.isRequired
+            ? 1
+            : 0,
+      maxSelections:
+        option.type === 'MULTI'
+          ? Math.max(1, Number(option.maxSelections) || values.length || 1)
+          : 1,
+      values,
+    }
+  })
 
-  const flavours = flavourOption
-    ? mappedValues(flavourOption, fallback?.flavours ?? [])
-    : [{ id: 'signature', optionId: null, label: 'Signature flavour', delta: 0 }]
+  const sizeGroup = variationOptions.find((option) => option.slug === 'size')
+  const eggGroup = variationOptions.find((option) => option.slug === 'egg')
+  const flavourGroup = variationOptions.find(
+    (option) => option.slug === 'flavour' || option.slug === 'flavor',
+  )
+
+  const sizes = sizeGroup?.values?.length
+    ? sizeGroup.values
+    : sizeOption
+      ? mappedValues(sizeOption, fallback?.sizes ?? [])
+      : [{ id: 'standard', optionId: null, label: 'Standard', serves: '—', delta: 0 }]
+
+  const eggOptions = eggGroup?.values?.length
+    ? eggGroup.values
+    : eggOption
+      ? mappedValues(eggOption, fallback?.eggOptions ?? [])
+      : [{ id: 'standard', optionId: null, label: 'Signature recipe', note: '', delta: 0 }]
+
+  const flavours = flavourGroup?.values?.length
+    ? flavourGroup.values
+    : flavourOption
+      ? mappedValues(flavourOption, fallback?.flavours ?? [])
+      : [{ id: 'signature', optionId: null, label: 'Signature flavour', delta: 0 }]
 
   const addOns = addOnOptions.flatMap((option) =>
     mappedValues(option, fallback?.addOns ?? [], 'description'),
   )
 
+  const productOptionList =
+    variationOptions.length > 0
+      ? variationOptions
+      : [
+          sizes.length
+            ? {
+                id: 'size',
+                slug: 'size',
+                name: 'Size',
+                type: 'SINGLE',
+                isRequired: true,
+                minSelections: 1,
+                maxSelections: 1,
+                values: sizes,
+              }
+            : null,
+          eggOptions.length
+            ? {
+                id: 'egg',
+                slug: 'egg',
+                name: 'Egg preference',
+                type: 'SINGLE',
+                isRequired: true,
+                minSelections: 1,
+                maxSelections: 1,
+                values: eggOptions,
+              }
+            : null,
+          flavours.length
+            ? {
+                id: 'flavour',
+                slug: 'flavour',
+                name: 'Flavour',
+                type: 'SINGLE',
+                isRequired: true,
+                minSelections: 1,
+                maxSelections: 1,
+                values: flavours,
+              }
+            : null,
+          addOns.length
+            ? {
+                id: 'add-ons',
+                slug: 'add-ons',
+                name: 'Add-ons',
+                type: 'MULTI',
+                isRequired: false,
+                minSelections: 0,
+                maxSelections: addOns.length,
+                values: addOns,
+              }
+            : null,
+        ].filter(Boolean)
+
   const images =
     apiProduct.images?.length > 0
-      ? apiProduct.images.map((image) => ({ src: image.url, alt: image.alt || apiProduct.name }))
-      : (fallback?.images ?? [])
+      ? apiProduct.images.map((image) => ({
+          src: assetUrl(image.url),
+          alt: image.alt || apiProduct.name,
+        }))
+      : fallback?.images?.length
+        ? fallback.images
+        : [{ src: photo(photos.chocolateDripWhite, 1200), alt: apiProduct.name }]
 
   const categories =
     fallback?.categories?.length > 0
@@ -90,17 +206,26 @@ export function mapApiProduct(apiProduct) {
     eggOptions,
     flavours,
     addOns,
+    options: productOptionList,
     badges: inferBadges(apiProduct, fallback),
     rating: fallback?.rating ?? 4.8,
     reviewCount: fallback?.reviewCount ?? 0,
-    prepTimeHours: fallback?.prepTimeHours ?? (apiProduct.preparationDays ?? 3) * 24,
+    prepTimeHours:
+      Number(apiProduct.preparationHours) >= 0 && apiProduct.preparationHours != null
+        ? Number(apiProduct.preparationHours)
+        : (apiProduct.preparationDays ?? 3) * 24,
     allergens: fallback?.allergens ?? ['Wheat', 'Dairy', 'Egg', 'May contain traces of nuts'],
     care:
       fallback?.care ??
       'Keep refrigerated. Bring to room temperature for 20 minutes before serving.',
-    pairsWith: fallback?.pairsWith ?? [],
+    pairsWith: Array.isArray(apiProduct.pairsWith)
+      ? apiProduct.pairsWith
+      : (fallback?.pairsWith ?? []),
     featured: Boolean(apiProduct.flags?.featured),
     availability: fallback?.availability ?? 'available',
+    availabilityInfo: apiProduct.availability ?? null,
+    soldOut: apiProduct.availability?.isAvailable === false,
+    sellable: apiProduct.availability?.isSellable !== false,
     availabilityNote: fallback?.availabilityNote,
     collection: fallback?.collection,
     servesMin: apiProduct.servesMin,

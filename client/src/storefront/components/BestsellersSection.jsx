@@ -4,20 +4,22 @@ import { SectionHeading } from '../../design-system/components/typography/Sectio
 import { Reveal } from '../../design-system/components/layout/Reveal'
 import { ProductCard } from './ProductCard'
 import { useCatalog } from '../lib/CatalogContext'
+import { useStorefrontContent } from '../lib/content'
 
 export function BestsellersSection() {
   const { getFeaturedProducts, loading, error } = useCatalog()
+  const { homeSections } = useStorefrontContent()
   const products = getFeaturedProducts().slice(0, 4)
 
   return (
     <Section tone="sand" gap="normal" className="border-y border-line/45">
       <Container>
         <SectionHeading
-          eyebrow="Most loved"
-          title="The cakes people come back for."
-          description="Our four most-ordered cakes — each one still made to order, never from a freezer."
+          eyebrow={homeSections.bestsellers.eyebrow}
+          title={homeSections.bestsellers.title}
+          description={homeSections.bestsellers.description}
           link="/shop"
-          linkLabel="View the collection"
+          linkLabel={homeSections.bestsellers.linkLabel}
         />
 
         <div className="mt-9 grid grid-cols-2 gap-x-4 gap-y-9 sm:gap-x-6 lg:mt-12 lg:grid-cols-4">

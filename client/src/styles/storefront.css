@@ -1,3 +1,79 @@
+/* First-visit storefront opening */
+@keyframes splash-ring {
+  0%,
+  100% {
+    transform: scale(0.94);
+    opacity: 0.45;
+  }
+  50% {
+    transform: scale(1.04);
+    opacity: 1;
+  }
+}
+
+@keyframes steam {
+  0% {
+    transform: translateY(4px) scaleY(0.7);
+    opacity: 0;
+  }
+  40% {
+    opacity: 0.75;
+  }
+  100% {
+    transform: translateY(-12px) scaleY(1.25);
+    opacity: 0;
+  }
+}
+
+@keyframes splash-progress {
+  0% {
+    transform: translateX(-110%);
+  }
+  100% {
+    transform: translateX(360%);
+  }
+}
+
+@keyframes fade-rise {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.splash-ring {
+  animation: splash-ring 2.8s ease-in-out infinite;
+}
+
+.splash-ring-late {
+  animation-delay: 0.4s;
+}
+
+.splash-steam {
+  animation: steam 2.2s ease-in-out infinite;
+}
+
+.splash-progress {
+  animation: splash-progress 2.4s ease-in-out infinite;
+}
+
+.splash-step {
+  animation: fade-rise 320ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .splash-ring,
+  .splash-steam,
+  .splash-progress,
+  .splash-step {
+    animation: none;
+  }
+}
+
 /* Accessibility skip link */
 .skip-link {
   position: fixed;

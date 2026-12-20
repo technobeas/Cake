@@ -1,34 +1,17 @@
-const rolePermissions = {
-  OWNER: ['*'],
-  MANAGER: [
-    'orders.view',
-    'orders.update_status',
-    'payments.view',
-    'payments.verify',
-    'products.view',
-    'products.create',
-    'products.update',
-    'customers.view',
-    'customers.manage',
-    'custom_cakes.view',
-    'custom_cakes.quote',
-    'reports.view',
-  ],
-  ORDER_MANAGER: [
-    'orders.view',
-    'orders.update_status',
-    'payments.view',
-    'payments.verify',
-    'customers.view',
-  ],
-  BAKER: ['orders.view', 'kitchen.view', 'kitchen.update'],
-  INVENTORY_MANAGER: ['inventory.view', 'inventory.manage'],
-  MARKETING: ['customers.view', 'coupons.manage', 'reports.view'],
-}
+import { ROLE_DEFAULTS, canonicalPermission } from './staffPermissions.js'
+
+/**
+ * Role grants come from the staff permission catalogue so the API guard, the
+ * staff console and the seed data can never drift apart. Membership rows may add
+ * individual extra permissions on top of their role.
+ */
+const rolePermissions = ROLE_DEFAULTS
 
 export function effectivePermissions(membership) {
   const role = rolePermissions[membership?.role] ?? []
-  const extras = Array.isArray(membership?.permissions) ? membership.permissions : []
+  const extras = Array.isArray(membership?.permissions)
+    ? membership.permissions.map(canonicalPermission)
+    : []
   return new Set([...role, ...extras])
 }
 

@@ -10,6 +10,13 @@ import {
 } from '../../lib/validation.js'
 import { serializeCustomRequest } from '../../lib/serializers.js'
 import { publicShop } from '../../middleware/tenant.js'
+import { requireFeature } from '../../middleware/entitlements.js'
+import { attachCustomer, requireCustomerAccount } from '../customers/middleware.js'
+import {
+  notifyCustomRequestCreated,
+  notifyCustomRequestRevision,
+  notifyQuotationApproved,
+} from '../notifications/events.js'
 import {
   approveCustomRequest,
   createCustomRequest,
@@ -20,12 +27,19 @@ import {
 
 const router = Router()
 router.use(publicShop())
+router.use(attachCustomer)
 
 const customRequestLimiter = rateLimit({
   windowMs: 60 * 1000,
   limit: 20,
   standardHeaders: 'draft-8',
   legacyHeaders: false,
+  message: {
+    error: {
+      code: 'TOO_MANY_REQUESTS',
+      message: 'Too many custom cake requests. Please wait a minute and try again.',
+    },
+  },
 })
 
 const customerSchema = z.object({
@@ -53,7 +67,7 @@ const createSchema = z.object({
   colours: z.array(z.string().trim().min(1).max(40)).max(6).default([]),
   tiers: z.string().trim().min(1).max(10),
   message: z.string().trim().max(60).optional(),
-  description: z.string().trim().min(10).max(2000),
+  description: z.string().trim().max(2000).optional().default(''),
   budgetMinPaise: z.coerce.number().int().min(50_000).max(10_000_000),
   budgetMaxPaise: z.coerce.number().int().min(50_000).max(10_000_000),
   pickup: z.object({
@@ -83,10 +97,19 @@ const rejectSchema = z.object({
   note: z.string().trim().max(300).optional(),
 })
 
-router.post('/', customRequestLimiter, validate(createSchema), async (req, res) => {
-  const request = await createCustomRequest(req.shop, req.body)
-  res.status(201).json({ data: { request } })
-})
+router.post(
+  '/',
+  customRequestLimiter,
+  requireCustomerAccount,
+  requireFeature('custom_cake_requests'),
+  validate(createSchema),
+  async (req, res) => {
+    const request = await createCustomRequest(req.shop, req.body, req.customer)
+    await notifyCustomRequestCreated(req.shop, request).catch(() => {
+    })
+    res.status(201).json({ data: { request } })
+  },
+)
 
 router.post('/lookup', customRequestLimiter, validate(lookupSchema), async (req, res) => {
   const request = await findCustomRequestForCustomer(req.shop, req.body.code, req.body.phone)
@@ -95,6 +118,8 @@ router.post('/lookup', customRequestLimiter, validate(lookupSchema), async (req,
 
 router.post('/:code/approve', customRequestLimiter, validate(phoneOnlySchema), async (req, res) => {
   const request = await approveCustomRequest(req.shop, req.params.code, req.body.phone)
+  await notifyQuotationApproved(req.shop, request).catch(() => {
+  })
   res.json({ data: { request } })
 })
 
@@ -105,6 +130,8 @@ router.post('/:code/revision', customRequestLimiter, validate(revisionSchema), a
     req.body.phone,
     req.body.note,
   )
+  await notifyCustomRequestRevision(req.shop, request).catch(() => {
+  })
   res.json({ data: { request } })
 })
 

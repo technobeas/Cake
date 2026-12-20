@@ -1,6 +1,7 @@
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { Loader2 } from 'lucide-react'
 import { cn } from '../../utilities/cn'
+import { storefrontPath } from '../../../lib/tenant'
 
 const base = [
   'group/button relative inline-flex items-center justify-center gap-2.5 rounded-sm',
@@ -17,6 +18,8 @@ const variants = {
     'bg-brand text-white border border-brand hover:bg-ink hover:border-ink hover:-translate-y-px',
   outline:
     'border border-ink/25 bg-transparent text-ink hover:border-ink hover:bg-ink hover:text-canvas',
+  danger:
+    'bg-danger text-white border border-danger hover:bg-ink hover:border-ink hover:-translate-y-px',
   light:
     'border border-white/35 bg-transparent text-white hover:bg-white hover:text-ink',
   sand: 'border border-transparent bg-sand text-ink hover:bg-champagne/60',
@@ -51,6 +54,11 @@ export function Button({
   type = 'button',
   ...props
 }) {
+  const { pathname } = useLocation()
+  const inStorefront = pathname.startsWith('/shop/')
+  const destination =
+    inStorefront && typeof to === 'string' && to.startsWith('/') ? storefrontPath(to) : to
+
   const classes = cn(
     base,
     variants[variant],
@@ -78,7 +86,7 @@ export function Button({
 
   if (to) {
     return (
-      <Link to={to} className={classes} {...props}>
+      <Link to={destination} className={classes} {...props}>
         {content}
       </Link>
     )

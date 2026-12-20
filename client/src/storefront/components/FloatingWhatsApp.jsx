@@ -1,5 +1,6 @@
-import { brand } from '../data/brand'
 import { storefrontTheme } from '../data/theme'
+import { useCatalog } from '../lib/CatalogContext'
+import { whatsappHref } from '../lib/whatsapp'
 
 function WhatsAppIcon({ className }) {
   return (
@@ -10,22 +11,25 @@ function WhatsAppIcon({ className }) {
 }
 
 export function FloatingWhatsApp() {
+  const { shop } = useCatalog()
   if (!storefrontTheme.appearance.floatingWhatsapp) return null
 
-  const message = encodeURIComponent(
-    'Hi! I’d love to ask about a cake for an upcoming celebration.',
+  const href = whatsappHref(
+    shop?.contact?.whatsapp || shop?.contact?.phone,
+    `Hi ${shop?.name || 'there'}! I’d love to ask about a cake for an upcoming celebration.`,
   )
+  if (!href) return null
 
   return (
     <a
-      href={`https://wa.me/${brand.whatsapp}?text=${message}`}
+      href={href}
       target="_blank"
       rel="noreferrer"
-      aria-label="Ask the atelier on WhatsApp"
+      aria-label={`Ask ${shop?.name || 'the atelier'} on WhatsApp`}
       className="group fixed bottom-6 right-6 z-40 hidden items-center md:flex"
     >
       <span className="pointer-events-none absolute right-full mr-3 whitespace-nowrap rounded-full border border-line/60 bg-paper px-3 py-1.5 text-[0.62rem] uppercase tracking-[0.14em] text-ink opacity-0 shadow-soft transition-opacity duration-200 group-hover:opacity-100">
-        Ask the atelier
+        Ask {shop?.name || 'the atelier'}
       </span>
       <span className="flex size-12 items-center justify-center rounded-full bg-ink text-canvas shadow-lift transition-[background-color,transform] duration-200 group-hover:-translate-y-0.5 group-hover:bg-brand">
         <WhatsAppIcon className="size-5" />

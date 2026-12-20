@@ -1,6 +1,7 @@
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
-import { ArrowRight, PackageSearch, Search } from 'lucide-react'
+import { Link, useNavigate } from '../lib/router'
+import { PackageSearch, Search } from 'lucide-react'
+import { toast } from 'sonner'
 import { useDocumentMeta } from '../../design-system/hooks/useDocumentMeta'
 import { PageHeader } from '../../design-system/components/layout/PageHeader'
 import { Container } from '../../design-system/components/layout/Container'
@@ -14,8 +15,8 @@ import { formatShortDate } from '../../design-system/utilities/dates'
 import { shopApi } from '../lib/api'
 import { getRememberedOrderSummaries, rememberOrderPhone } from '../lib/orderAccess'
 import { isPhoneValid } from '../lib/pricing'
-import { findOrder, getOrders, DEMO_ORDER_CODE } from '../lib/orders'
-import { DEMO_REQUEST_CODE, lookupCustomRequest } from '../lib/customRequests'
+import { findOrder, getOrders } from '../lib/orders'
+import { lookupCustomRequest } from '../lib/customRequests'
 import { describePayment, orderStatusMeta } from '../lib/status'
 
 export function TrackPage() {
@@ -46,11 +47,6 @@ export function TrackPage() {
       return
     }
 
-    if (cleaned === DEMO_REQUEST_CODE) {
-      navigate(`/custom-cakes/request/${cleaned}`)
-      return
-    }
-
     const isRequest = cleaned.startsWith('REQ-')
     if (!isRequest) {
       const order = findOrder(cleaned)
@@ -62,11 +58,11 @@ export function TrackPage() {
 
     const customerPhone = phone.replace(/\D/g, '').slice(-10)
     if (!isPhoneValid(customerPhone)) {
-      setPhoneError(
-        isRequest
-          ? 'Enter the 10-digit mobile number used for the custom request.'
-          : 'Enter the 10-digit mobile number used for the order.',
-      )
+      const message = isRequest
+        ? 'Enter the 10-digit mobile number used for the custom request.'
+        : 'Enter the 10-digit mobile number used for the order.'
+      setPhoneError(message)
+      toast.error(message)
       return
     }
 
@@ -84,10 +80,11 @@ export function TrackPage() {
       rememberOrderPhone(cleaned, customerPhone)
       navigate(`/order/${cleaned}`, { state: { phone: customerPhone } })
     } catch (lookupError) {
-      setError(
+      const message =
         lookupError?.message ||
-          `We couldn’t find that ${isRequest ? 'request' : 'order'}. Check the code and try again.`,
-      )
+        `We couldn’t find that ${isRequest ? 'request' : 'order'}. Check the code and try again.`
+      setError(message)
+      toast.error('Could not open that reference', { description: message })
     } finally {
       setLoading(false)
     }
@@ -98,7 +95,7 @@ export function TrackPage() {
       <PageHeader
         eyebrow="Order care"
         title="Track your order"
-        description="Enter the reference from your order confirmation to see progress, payment status and pickup details. Custom cake requests work here too."
+        description="Enter the reference from your order confirmation to see progress, payment status and pickup or delivery details. Custom cake requests work here too."
       />
 
       <Container className="py-10">
@@ -142,7 +139,7 @@ export function TrackPage() {
                     setPhone(event.target.value)
                     if (phoneError) setPhoneError('')
                   }}
-                  placeholder="98200 00000"
+                  placeholder="10-digit mobile number"
                   autoComplete="tel"
                   invalid={Boolean(phoneError)}
                   aria-describedby={phoneError ? 'track-phone-error' : undefined}
@@ -152,22 +149,6 @@ export function TrackPage() {
                 {loading ? 'Looking up…' : 'Track order'}
               </Button>
             </form>
-
-            <div className="mt-6 border-t border-line/60 pt-5">
-              <p className="text-[0.62rem] uppercase tracking-[0.14em] text-muted">Just looking?</p>
-              <Link
-                to={`/order/${DEMO_ORDER_CODE}`}
-                className="mt-2 flex items-center justify-between gap-3 rounded-md border border-line/70 bg-sand/25 px-4 py-3 transition-colors hover:border-ink"
-              >
-                <span>
-                  <span className="block text-[0.78rem] font-medium text-ink">View a sample order</span>
-                  <span className="mt-0.5 block text-[0.68rem] text-muted">
-                    {DEMO_ORDER_CODE} · in the kitchen, partially paid
-                  </span>
-                </span>
-                <ArrowRight className="size-4 text-muted" />
-              </Link>
-            </div>
           </section>
 
           <section>

@@ -1,7 +1,8 @@
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { ArrowUpRight } from 'lucide-react'
 import { Eyebrow } from './Eyebrow'
 import { cn } from '../../utilities/cn'
+import { storefrontPath } from '../../../lib/tenant'
 
 export function SectionHeading({
   eyebrow,
@@ -15,6 +16,8 @@ export function SectionHeading({
   titleClassName,
   children,
 }) {
+  const { pathname } = useLocation()
+  const inStorefront = pathname === '/' || pathname.startsWith('/shop/')
   return (
     <div
       className={cn(
@@ -53,7 +56,7 @@ export function SectionHeading({
 
       {link ? (
         <Link
-          to={link}
+          to={inStorefront ? storefrontPath(link) : link}
           className={cn(
             'group inline-flex shrink-0 items-center gap-2 text-[0.7rem] font-medium uppercase tracking-[0.18em]',
             tone === 'light' ? 'text-canvas hover:text-champagne' : 'text-ink hover:text-brand',

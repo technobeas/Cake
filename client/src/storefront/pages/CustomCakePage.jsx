@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate } from '../lib/router'
 import {
   ArrowLeft,
   ArrowRight,
@@ -33,64 +33,51 @@ import { Eyebrow } from '../../design-system/components/typography/Eyebrow'
 import { formatLongDate, addDays, fromISODate, startOfDay, toISODate } from '../../design-system/utilities/dates'
 import { readJSON, removeKey, writeJSON } from '../../design-system/utilities/storage'
 import { cn } from '../../design-system/utilities/cn'
+import { tenantStorageKey } from '../../lib/tenant'
 import { createCustomRequest } from '../lib/customRequests'
 import { prepareReferenceImage } from '../lib/imageUpload'
 import { shopApi } from '../lib/api'
 import { isPhoneValid } from '../lib/pricing'
 import { photo, photos } from '../data/images'
+import { useCatalog } from '../lib/CatalogContext'
+import { useCustomerAuth } from '../lib/CustomerAuthContext'
+import { GoogleSignInButton } from '../components/GoogleSignInButton'
 
 const DRAFT_KEY = 'atelier.customDraft.v1'
+const draftKey = () => tenantStorageKey(DRAFT_KEY)
 const MAX_REFERENCES = 3
 const MAX_FILE_SIZE = 5 * 1024 * 1024
 
 const STEPS = [
   {
-    label: 'Occasion',
-    short: 'Occasion',
+    label: 'Event',
+    short: 'Event',
     title: 'What are we celebrating?',
-    description: 'A date, a feeling and a rough number of guests. The rest can unfold as we go.',
+    description: 'Pick the occasion, date and rough guest count. We can refine the rest together.',
   },
   {
-    label: 'Size & shape',
-    short: 'Size',
-    title: 'Give the cake a silhouette.',
-    description: 'Think about how it will sit on the table and how many people it needs to feed.',
-  },
-  {
-    label: 'Flavour',
-    short: 'Flavour',
-    title: 'Choose the flavour first.',
-    description: 'Decoration follows flavour here. Pick a direction, then tell us about allergies or dislikes.',
-  },
-  {
-    label: 'Theme',
-    short: 'Theme',
-    title: 'Set the mood.',
-    description: 'A starting point, not a strict brief. We’ll refine the palette and details together.',
+    label: 'Cake',
+    short: 'Cake',
+    title: 'Choose the cake.',
+    description: 'Size, shape, flavour and egg preference. We suggest a size from your guest count.',
   },
   {
     label: 'Design',
     short: 'Design',
-    title: 'The details that make it yours.',
-    description: 'Tiers, a message on the cake and the story behind the design.',
+    title: 'Set the look.',
+    description: 'Pick a starting theme, a palette, tiers, a message and the story behind it.',
   },
   {
-    label: 'Inspiration',
-    short: 'Inspiration',
-    title: 'Show us what you love.',
-    description: 'A moodboard, an invitation, a fabric swatch — anything that helps us see your world.',
-  },
-  {
-    label: 'Budget',
-    short: 'Budget',
-    title: 'Budget and handover.',
-    description: 'A realistic range helps us design generously within it. We’ll always be transparent about cost.',
+    label: 'Pickup',
+    short: 'Pickup',
+    title: 'Pickup, budget and photos.',
+    description: 'Choose a pickup window and a budget range. Add up to three reference photos if you like.',
   },
   {
     label: 'Review',
     short: 'Review',
-    title: 'One last look.',
-    description: 'Read through your brief. We’ll review it and send a versioned quotation within 24 hours.',
+    title: 'Check and send.',
+    description: 'Confirm your details. We will review the brief and send a quotation within 24 hours.',
   },
 ]
 
@@ -111,6 +98,19 @@ const SERVING_OPTIONS = [
   { value: 75, label: '75', hint: 'Two to three tiers' },
   { value: 100, label: '100', hint: 'Three tiers' },
 ]
+
+const OCCASION_ICONS = {
+  birthday: Cake,
+  anniversary: Heart,
+  wedding: Gem,
+  'baby shower': Baby,
+  corporate: Briefcase,
+  'just because': Sparkles,
+}
+
+function occasionIcon(name) {
+  return OCCASION_ICONS[String(name ?? '').trim().toLowerCase()] ?? Cake
+}
 
 const SIZES = [
   { value: '0.5 kg', meta: 'Serves 4–6', note: 'A small, considered cake.' },
@@ -181,6 +181,40 @@ const TIERS = [
   { value: '3', label: 'Three tiers', meta: 'A centrepiece.' },
 ]
 
+function parseServes(text) {
+  const numbers = String(text ?? '')
+    .match(/\d+(?:\.\d+)?/g)
+    ?.map(Number)
+  if (!numbers?.length) return null
+  return { min: Math.min(...numbers), max: Math.max(...numbers) }
+}
+
+function autoSizeForGuests(guests, sizes) {
+  const list = Array.isArray(sizes) ? sizes : []
+  if (!list.length) return ''
+  const count = Number(guests) || 0
+  const sized = list
+    .map((size, index) => {
+      const range = parseServes(`${size.meta ?? ''} ${size.note ?? ''}`)
+      return { size, index, max: range?.max ?? null }
+    })
+    .filter((entry) => entry.max != null)
+    .sort((a, b) => a.max - b.max || a.index - b.index)
+  if (sized.length && count > 0) {
+    const fit = sized.find((entry) => entry.max >= count)
+    if (fit) return fit.size.value
+    return sized[sized.length - 1].size.value
+  }
+  return list[0].value
+}
+
+function autoTiersForGuests(guests) {
+  const count = Number(guests) || 0
+  if (count > 75) return '3'
+  if (count > 30) return '2'
+  return '1'
+}
+
 const defaultForm = {
   name: '',
   phone: '',
@@ -217,9 +251,9 @@ function budgetGuidance(max) {
   return 'A multi-tier commission with room for elaborate detailing.'
 }
 
-function CakePreview({ form }) {
+function CakePreview({ form, colours = COLOURS }) {
   const tiers = Math.max(1, Math.min(3, Number(form.tiers) || 1))
-  const colour = COLOURS.find((entry) => entry.name === form.colours[0])?.hex ?? '#E9DCCB'
+  const colour = colours.find((entry) => entry.name === form.colours[0])?.hex ?? '#E9DCCB'
   const widths = tiers === 1 ? [168] : tiers === 2 ? [130, 184] : [106, 150, 198]
   const heights = tiers === 1 ? [74] : tiers === 2 ? [54, 76] : [42, 58, 78]
 
@@ -277,8 +311,52 @@ export function CustomCakePage() {
   )
 
   const navigate = useNavigate()
-  const [initialDraft] = useState(() => readJSON(DRAFT_KEY, null))
-  const [form, setForm] = useState(() => ({ ...defaultForm, ...(initialDraft?.form ?? {}) }))
+  const { shop } = useCatalog()
+  const { status: customerStatus, customer } = useCustomerAuth()
+  const customCake = shop?.customCake
+  const occasionOptions = (customCake?.occasions?.length ? customCake.occasions : OCCASIONS).map(
+    (entry) => ({
+      value: entry.value,
+      icon: entry.icon ?? occasionIcon(entry.value),
+      hint: entry.hint ?? '',
+    }),
+  )
+  const servingOptions = customCake?.servings?.length ? customCake.servings : SERVING_OPTIONS
+  const flavourOptions = customCake?.flavours?.length ? customCake.flavours : FLAVOURS
+  const shapeOptions = customCake?.shapes?.length ? customCake.shapes : SHAPES
+  const sizeOptions = customCake?.sizes?.length ? customCake.sizes : SIZES
+  const themeOptions = customCake?.themes?.length ? customCake.themes : THEMES
+  const colourOptions = customCake?.colours?.length ? customCake.colours : COLOURS
+  const customLeadDays = Number.isFinite(Number(customCake?.leadDays))
+    ? Math.max(0, Number(customCake.leadDays))
+    : 3
+  const shopLeadDays = Math.max(0, Number(shop?.checkout?.preparationLeadDays) || 0)
+  const effectiveLeadDays = Math.max(customLeadDays, shopLeadDays)
+  const maxAdvanceDays = Math.max(1, Number(shop?.checkout?.maxAdvanceDays) || 21)
+  const lookaheadDays = Math.min(100, Math.max(21, maxAdvanceDays + 1))
+  const [initialDraft] = useState(() => readJSON(draftKey(), null))
+  const [form, setForm] = useState(() => {
+    const saved = initialDraft?.form ?? {}
+    const firstServings = servingOptions[0]?.value ?? defaultForm.servings
+    const servings = saved.servings ?? firstServings
+    const savedSize = sizeOptions.some((entry) => entry.value === saved.size) ? saved.size : ''
+    const savedTheme = themeOptions.some((entry) => entry.value === saved.theme) ? saved.theme : ''
+    const allowedColours = new Set(colourOptions.map((entry) => entry.name))
+    const colours = Array.isArray(saved.colours)
+      ? saved.colours.filter((name) => allowedColours.has(name))
+      : []
+    return {
+      ...defaultForm,
+      servings,
+      budgetMin: Math.round((customCake?.budgetMinPaise ?? 200000) / 100),
+      budgetMax: Math.round((customCake?.budgetMaxPaise ?? 350000) / 100),
+      ...saved,
+      size: savedSize || autoSizeForGuests(servings, sizeOptions),
+      theme: savedTheme,
+      colours,
+      tiers: saved.tiers || autoTiersForGuests(servings),
+    }
+  })
   const [step, setStep] = useState(() =>
     Math.max(0, Math.min(STEPS.length - 1, Number(initialDraft?.step) || 0)),
   )
@@ -298,9 +376,23 @@ export function CustomCakePage() {
   const referencesRef = useRef(references)
   const wizardRef = useRef(null)
 
+  useEffect(() => {
+    if (customerStatus !== 'authenticated' || !customer) return
+    setForm((current) => ({
+      ...current,
+      name: current.name || customer.name || '',
+      phone: current.phone || customer.phone || '',
+      email: current.email || customer.email || '',
+    }))
+  }, [customerStatus, customer])
+
   const eventMin = useMemo(
-    () => toISODate(addDays(startOfDay(new Date()), 3)),
-    [],
+    () => toISODate(addDays(startOfDay(new Date()), effectiveLeadDays)),
+    [effectiveLeadDays],
+  )
+  const eventMax = useMemo(
+    () => toISODate(addDays(startOfDay(new Date()), maxAdvanceDays)),
+    [maxAdvanceDays],
   )
 
   useEffect(() => {
@@ -308,7 +400,7 @@ export function CustomCakePage() {
     setPickupLoading(true)
     setPickupError(null)
     shopApi
-      .getPickupDays(21)
+      .getPickupDays(lookaheadDays)
       .then((days) => {
         if (!active) return
         setPickupDays(
@@ -333,11 +425,17 @@ export function CustomCakePage() {
     return () => {
       active = false
     }
-  }, [pickupNonce])
+  }, [pickupNonce, lookaheadDays])
 
   const availablePickupDays = useMemo(() => {
     if (!form.eventDate) return []
-    return pickupDays.filter((day) => day.iso <= form.eventDate)
+    const eventDate = fromISODate(form.eventDate)
+    if (!eventDate) return []
+    const allowed = new Set([form.eventDate, toISODate(addDays(eventDate, -1))])
+    return pickupDays
+      .filter((day) => allowed.has(day.iso))
+      .filter((day) => day.slots.some((slot) => slot.available !== false && slot.left > 0))
+      .sort((a, b) => (a.iso < b.iso ? -1 : 1))
   }, [pickupDays, form.eventDate])
 
   const selectedDay = availablePickupDays.find((day) => day.iso === form.pickupDate) ?? null
@@ -347,7 +445,7 @@ export function CustomCakePage() {
   )
 
   useEffect(() => {
-    writeJSON(DRAFT_KEY, { form, step })
+    writeJSON(draftKey(), { form, step })
   }, [form, step])
 
   useEffect(() => {
@@ -375,6 +473,14 @@ export function CustomCakePage() {
   }, [availablePickupDays, form.eventDate, form.pickupDate, form.pickupSlot])
 
   useEffect(() => {
+    if (!form.pickupSlot) return
+    const slot = selectedDay?.slots.find((entry) => entry.id === form.pickupSlot)
+    if (!slot || slot.available === false || slot.left <= 0) {
+      setForm((current) => ({ ...current, pickupSlot: '' }))
+    }
+  }, [selectedDay, form.pickupSlot])
+
+  useEffect(() => {
     if (step === 0) return
     wizardRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   }, [step])
@@ -388,6 +494,24 @@ export function CustomCakePage() {
       return next
     })
     setRestored(false)
+  }
+
+  function updateMany(patch) {
+    setForm((current) => ({ ...current, ...patch }))
+    setErrors((current) => {
+      const next = { ...current }
+      for (const key of Object.keys(patch)) delete next[key]
+      return next
+    })
+    setRestored(false)
+  }
+
+  function chooseServings(value) {
+    updateMany({
+      servings: value,
+      size: autoSizeForGuests(value, sizeOptions),
+      tiers: autoTiersForGuests(value),
+    })
   }
 
   function toggleColour(name) {
@@ -488,35 +612,33 @@ export function CustomCakePage() {
       if (!form.occasion) next.occasion = 'Choose the closest occasion.'
       if (!form.eventDate) next.eventDate = 'Choose your event date.'
       else if (form.eventDate < eventMin) {
-        next.eventDate = 'We need at least three days to prepare a custom cake.'
+        next.eventDate = `We need at least ${effectiveLeadDays} ${effectiveLeadDays === 1 ? 'day' : 'days'} to prepare a custom cake.`
+      } else if (form.eventDate > eventMax) {
+        next.eventDate = `Custom cakes can be booked up to ${maxAdvanceDays} days ahead.`
       }
       if (!form.servings) next.servings = 'Choose an approximate number of servings.'
     }
     if (index === 1) {
       if (!form.size) next.size = 'Choose a size.'
       if (!form.shape) next.shape = 'Choose a shape.'
-    }
-    if (index === 2) {
       if (!form.flavour) next.flavour = 'Choose a flavour direction.'
       if (!form.egg) next.egg = 'Let us know about eggs.'
     }
-    if (index === 3) {
+    if (index === 2) {
       if (!form.theme) next.theme = 'Choose a starting theme.'
       if (!form.colours.length) next.colours = 'Choose at least one colour.'
-    }
-    if (index === 4) {
       if (!form.tiers) next.tiers = 'Choose the number of tiers.'
-      if (form.description.trim().length < 15) {
-        next.description = 'Tell us a little more — even a sentence or two.'
-      }
       if (form.message.length > 60) next.message = 'Keep the inscription under 60 characters.'
     }
-    if (index === 6) {
+    if (index === 3) {
       if (!form.pickupDate) next.pickupDate = 'Choose a pickup date.'
       if (!form.pickupSlot) next.pickupSlot = 'Choose a pickup window.'
       if (form.budgetMin > form.budgetMax - 250) next.budget = 'Leave a little room between the range.'
     }
-    if (index === 7) {
+    if (index === 4) {
+      if (customerStatus !== 'authenticated') {
+        next.account = 'Sign in with Google to send your request.'
+      }
       if (form.name.trim().length < 2) next.name = 'Tell us who the request is for.'
       if (!isPhoneValid(form.phone.replace(/\D/g, '').slice(-10))) {
         next.phone = 'Enter a valid 10-digit mobile number.'
@@ -530,11 +652,19 @@ export function CustomCakePage() {
     }
 
     setErrors(next)
-    return Object.keys(next).length === 0
+    return next
+  }
+
+  function firstIssue(issues) {
+    return Object.values(issues ?? {}).find(Boolean) ?? ''
   }
 
   function next() {
-    if (!validateStep(step)) return
+    const issues = validateStep(step)
+    if (Object.keys(issues).length > 0) {
+      toast.error(firstIssue(issues), { description: 'Check the highlighted field.' })
+      return
+    }
     setStep((current) => Math.min(STEPS.length - 1, current + 1))
   }
 
@@ -548,9 +678,21 @@ export function CustomCakePage() {
     setStep(index)
   }
 
+  function resetForm() {
+    const firstServings = servingOptions[0]?.value ?? defaultForm.servings
+    return {
+      ...defaultForm,
+      servings: firstServings,
+      size: autoSizeForGuests(firstServings, sizeOptions),
+      tiers: autoTiersForGuests(firstServings),
+      budgetMin: Math.round((customCake?.budgetMinPaise ?? 200000) / 100),
+      budgetMax: Math.round((customCake?.budgetMaxPaise ?? 350000) / 100),
+    }
+  }
+
   function discardDraft() {
-    removeKey(DRAFT_KEY)
-    setForm({ ...defaultForm })
+    removeKey(draftKey())
+    setForm(resetForm())
     setStep(0)
     setErrors({})
     setAgreed(false)
@@ -562,8 +704,10 @@ export function CustomCakePage() {
 
   async function submit() {
     for (let index = 0; index < STEPS.length; index += 1) {
-      if (!validateStep(index)) {
+      const issues = validateStep(index)
+      if (Object.keys(issues).length > 0) {
         setStep(index)
+        toast.error(firstIssue(issues), { description: 'Check the highlighted field.' })
         return
       }
     }
@@ -589,7 +733,7 @@ export function CustomCakePage() {
         colours: form.colours,
         tiers: form.tiers,
         message: form.message.trim() || undefined,
-        description: form.description.trim(),
+        description: form.description.trim() || undefined,
         budgetMinPaise: Math.round(Number(form.budgetMin) * 100),
         budgetMaxPaise: Math.round(Number(form.budgetMax) * 100),
         pickup: { date: form.pickupDate, windowId: form.pickupSlot },
@@ -599,7 +743,7 @@ export function CustomCakePage() {
           .map((reference) => ({ name: reference.name, dataUrl: reference.dataUrl })),
       })
 
-      removeKey(DRAFT_KEY)
+      removeKey(draftKey())
       navigate(`/custom-cakes/request/${request.code}`, { state: { justSubmitted: true } })
     } catch (error) {
       setSubmitError(error?.message || 'We could not send your brief. Please try again.')
@@ -610,14 +754,14 @@ export function CustomCakePage() {
   }
 
   function saveDraft() {
-    writeJSON(DRAFT_KEY, { form, step })
+    writeJSON(draftKey(), { form, step })
     setRestored(false)
     toast.success('Draft saved', { description: 'Pick up where you left off on this device.' })
   }
 
   const currentStep = STEPS[step]
-  const selectedTheme = THEMES.find((theme) => theme.value === form.theme)
-  const selectedFlavour = FLAVOURS.find((flavour) => flavour.value === form.flavour)
+  const selectedTheme = themeOptions.find((theme) => theme.value === form.theme)
+  const selectedFlavour = flavourOptions.find((flavour) => flavour.value === form.flavour)
   const budgetLabel = `${rupees(form.budgetMin)} – ${rupees(form.budgetMax)}`
   const pickupLabel = form.pickupDate
     ? formatLongDate(fromISODate(form.pickupDate))
@@ -628,11 +772,11 @@ export function CustomCakePage() {
       <PageHeader
         eyebrow="The custom atelier"
         title="A cake that could only be yours."
-        description="Tell us what you’re imagining. We’ll read every detail, sketch a direction and send a versioned quotation within 24 hours. No payment is taken until you approve it."
+        description="Tell us what you’re imagining in five short steps. We’ll review it and send a quotation within 24 hours. No payment is taken until you approve it."
       >
         <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-[0.68rem] uppercase tracking-[0.12em] text-muted">
           <span className="inline-flex items-center gap-1.5">
-            <CalendarDays className="size-3.5 text-brand" /> 3 days’ notice
+            <CalendarDays className="size-3.5 text-brand" /> {effectiveLeadDays} days’ notice
           </span>
           <span className="inline-flex items-center gap-1.5">
             <Leaf className="size-3.5 text-brand" /> Eggless options
@@ -708,7 +852,7 @@ export function CustomCakePage() {
                       </p>
                     </div>
                     <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-                      {OCCASIONS.map((occasion) => {
+                      {occasionOptions.map((occasion) => {
                         const Icon = occasion.icon
                         const selected = form.occasion === occasion.value
                         return (
@@ -754,6 +898,7 @@ export function CustomCakePage() {
                         id="event-date"
                         type="date"
                         min={eventMin}
+                        max={eventMax}
                         value={form.eventDate}
                         onChange={(event) => {
                           update('eventDate', event.target.value)
@@ -769,12 +914,12 @@ export function CustomCakePage() {
                       </p>
                       <p className="mt-1 text-[0.7rem] text-muted">An estimate is perfectly fine.</p>
                       <div className="mt-2.5 grid grid-cols-3 gap-1.5">
-                        {SERVING_OPTIONS.map((option) => (
+                        {servingOptions.map((option) => (
                           <button
                             key={option.value}
                             type="button"
                             aria-pressed={Number(form.servings) === option.value}
-                            onClick={() => update('servings', option.value)}
+                            onClick={() => chooseServings(option.value)}
                             className={cn(
                               'rounded-sm border px-2 py-2 text-center transition-colors',
                               Number(form.servings) === option.value
@@ -816,8 +961,11 @@ export function CustomCakePage() {
                       <span className="font-sans text-[0.65rem] tabular-nums tracking-[0.16em] text-brand">02</span>
                       <p className="text-[0.7rem] font-medium uppercase tracking-[0.16em] text-ink">Size</p>
                     </div>
+                    <p className="mb-2 text-[0.72rem] text-muted">
+                      Suggested for {form.servings} guests. Pick another size to override.
+                    </p>
                     <div className="grid gap-2 sm:grid-cols-2">
-                      {SIZES.map((size) => (
+                      {sizeOptions.map((size) => (
                         <OptionCard
                           key={size.value}
                           label={size.value}
@@ -842,7 +990,7 @@ export function CustomCakePage() {
                       <p className="text-[0.7rem] font-medium uppercase tracking-[0.16em] text-ink">Shape</p>
                     </div>
                     <div className="grid gap-2 sm:grid-cols-2">
-                      {SHAPES.map((shape) => (
+                      {shapeOptions.map((shape) => (
                         <OptionCard
                           key={shape.value}
                           label={shape.value}
@@ -867,7 +1015,7 @@ export function CustomCakePage() {
                 </div>
               ) : null}
 
-              {step === 2 ? (
+              {step === 1 ? (
                 <div className="space-y-6">
                   <div>
                     <div className="mb-3 flex items-baseline gap-2.5">
@@ -877,7 +1025,7 @@ export function CustomCakePage() {
                       </p>
                     </div>
                     <div className="grid gap-2 sm:grid-cols-2">
-                      {FLAVOURS.map((flavour) => (
+                      {flavourOptions.map((flavour) => (
                         <OptionCard
                           key={flavour.value}
                           label={flavour.value}
@@ -931,7 +1079,7 @@ export function CustomCakePage() {
                 </div>
               ) : null}
 
-              {step === 3 ? (
+              {step === 2 ? (
                 <div className="space-y-6">
                   <div>
                     <div className="mb-3 flex items-baseline gap-2.5">
@@ -941,7 +1089,7 @@ export function CustomCakePage() {
                       </p>
                     </div>
                     <div className="grid gap-2.5 sm:grid-cols-2">
-                      {THEMES.map((theme) => {
+                      {themeOptions.map((theme) => {
                         const selected = form.theme === theme.value
                         return (
                           <button
@@ -956,12 +1104,16 @@ export function CustomCakePage() {
                                 : 'border-line hover:border-ink/40',
                             )}
                           >
-                            <SmartImage
-                              src={theme.image}
-                              alt={`${theme.value} cake inspiration`}
-                              className="aspect-[4/3] w-full"
-                              imgClassName="transition-transform duration-700 ease-editorial group-hover:scale-[1.03]"
-                            />
+                            {theme.image ? (
+                              <SmartImage
+                                src={theme.image}
+                                alt={`${theme.value} cake inspiration`}
+                                className="aspect-[4/3] w-full"
+                                imgClassName="transition-transform duration-700 ease-editorial group-hover:scale-[1.03]"
+                              />
+                            ) : (
+                              <div className="aspect-[4/3] w-full bg-gradient-to-br from-sand via-line/45 to-brand/30" />
+                            )}
                             <span aria-hidden="true" className="absolute inset-0 bg-ink/25" />
                             <span className="absolute inset-x-0 bottom-0 p-3.5">
                               <span className="block font-display text-lg text-white">{theme.value}</span>
@@ -1001,7 +1153,7 @@ export function CustomCakePage() {
                       These guide the buttercream, florals and ribbon. We’ll fine-tune the exact shades.
                     </p>
                     <div className="mt-3 flex flex-wrap gap-2">
-                      {COLOURS.map((colour) => {
+                      {colourOptions.map((colour) => {
                         const selected = form.colours.includes(colour.name)
                         return (
                           <button
@@ -1040,12 +1192,15 @@ export function CustomCakePage() {
                 </div>
               ) : null}
 
-              {step === 4 ? (
+              {step === 2 ? (
                 <div className="grid gap-6 lg:grid-cols-[1.1fr_0.9fr]">
                   <div className="space-y-5">
                     <div>
                       <p className="mb-2 text-[0.7rem] font-medium uppercase tracking-[0.16em] text-ink">
                         Structure
+                      </p>
+                      <p className="mb-2 text-[0.72rem] text-muted">
+                        Suggested for {form.servings} guests. Pick another structure to override.
                       </p>
                       <div className="grid gap-2">
                         {TIERS.map((tier) => (
@@ -1086,8 +1241,8 @@ export function CustomCakePage() {
                     <Field
                       label="Tell us the story"
                       htmlFor="cake-description"
-                      required
-                      hint="The occasion, a memory, a detail you can’t stop thinking about."
+                      optional
+                      hint="Optional — the occasion, a memory, a detail you can’t stop thinking about."
                       error={errors.description}
                     >
                       <Textarea
@@ -1102,7 +1257,7 @@ export function CustomCakePage() {
                   </div>
 
                   <div>
-                    <CakePreview form={form} />
+                    <CakePreview form={form} colours={colourOptions} />
                     <p className="mt-2 text-center text-[0.62rem] leading-relaxed text-muted">
                       A rough silhouette, not the final design. The sketch comes later.
                     </p>
@@ -1110,7 +1265,7 @@ export function CustomCakePage() {
                 </div>
               ) : null}
 
-              {step === 5 ? (
+              {step === 3 ? (
                 <div>
                   <div className="flex items-baseline justify-between gap-3">
                     <p className="text-[0.7rem] font-medium uppercase tracking-[0.16em] text-ink">
@@ -1240,7 +1395,7 @@ export function CustomCakePage() {
                 </div>
               ) : null}
 
-              {step === 6 ? (
+              {step === 3 ? (
                 <div className="space-y-6">
                   <div>
                     <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -1323,7 +1478,8 @@ export function CustomCakePage() {
                       Pickup <span className="text-brand">*</span>
                     </p>
                     <p className="mt-1 text-[0.72rem] leading-relaxed text-muted">
-                      We’ll reserve a two-hour window at the studio. Choose a day close to your event.
+                      We’ll reserve a two-hour window at the studio. Pickup is on your event day or one
+                      day before.
                     </p>
 
                     {!form.eventDate ? (
@@ -1354,7 +1510,8 @@ export function CustomCakePage() {
                       </Notice>
                     ) : availablePickupDays.length === 0 ? (
                       <Notice tone="warning" className="mt-3">
-                        Your event is inside our preparation lead time. Call the studio on{' '}
+                        No pickup window is open on your event day or the day before. Pick another
+                        event date, or call the studio on{' '}
                         <a href="tel:+919822041206" className="underline underline-offset-2">
                           +91 98220 41206
                         </a>{' '}
@@ -1400,6 +1557,14 @@ export function CustomCakePage() {
                                 >
                                   {day.date.toLocaleDateString('en-IN', { month: 'short' })}
                                 </span>
+                                <span
+                                  className={cn(
+                                    'mt-0.5 block text-[0.46rem] uppercase tracking-[0.04em]',
+                                    selected ? 'text-canvas/60' : 'text-brand',
+                                  )}
+                                >
+                                  {day.iso === form.eventDate ? 'Event day' : 'Day before'}
+                                </span>
                               </button>
                             )
                           })}
@@ -1413,7 +1578,7 @@ export function CustomCakePage() {
                         {selectedDay ? (
                           <div className="mt-3 grid grid-cols-3 gap-1.5">
                             {selectedDay.slots.map((slot) => {
-                              const disabled = slot.left === 0
+                              const disabled = slot.available === false || slot.left <= 0
                               const selected = form.pickupSlot === slot.id
                               return (
                                 <button
@@ -1470,8 +1635,30 @@ export function CustomCakePage() {
                 </div>
               ) : null}
 
-              {step === 7 ? (
+              {step === 4 ? (
                 <div className="space-y-5">
+                  {customerStatus === 'loading' ? (
+                    <Notice tone="info">Opening your account…</Notice>
+                  ) : customerStatus !== 'authenticated' ? (
+                    <div className="rounded-md border border-line/70 bg-sand/25 p-5 sm:p-6">
+                      <p className="text-[0.6rem] font-medium uppercase tracking-[0.16em] text-brand">
+                        Account required
+                      </p>
+                      <h3 className="mt-2 font-display text-2xl text-ink">
+                        Sign in to send your brief
+                      </h3>
+                      <p className="mt-2 text-[0.76rem] leading-relaxed text-muted">
+                        Use your Google account to sign in or create your customer account. Your
+                        custom cake request and quotation stay linked to it.
+                      </p>
+                      <GoogleSignInButton className="mt-4 max-w-sm" />
+                      {errors.account ? (
+                        <p role="alert" className="mt-3 text-[0.72rem] text-danger">
+                          {errors.account}
+                        </p>
+                      ) : null}
+                    </div>
+                  ) : (
                   <div className="rounded-md border border-line/70 bg-sand/25 p-4 sm:p-5">
                     <p className="text-[0.6rem] font-medium uppercase tracking-[0.16em] text-ink">
                       Your details
@@ -1485,7 +1672,7 @@ export function CustomCakePage() {
                           id="custom-name"
                           value={form.name}
                           onChange={(event) => update('name', event.target.value)}
-                          placeholder="Aarohi Sharma"
+                          placeholder="Your full name"
                           autoComplete="name"
                           invalid={Boolean(errors.name)}
                         />
@@ -1503,7 +1690,7 @@ export function CustomCakePage() {
                           inputMode="tel"
                           value={form.phone}
                           onChange={(event) => update('phone', event.target.value)}
-                          placeholder="98200 00000"
+                          placeholder="10-digit mobile number"
                           autoComplete="tel"
                           invalid={Boolean(errors.phone)}
                         />
@@ -1520,7 +1707,7 @@ export function CustomCakePage() {
                             type="email"
                             value={form.email}
                             onChange={(event) => update('email', event.target.value)}
-                            placeholder="you@example.com"
+                            placeholder="you@email.com"
                             autoComplete="email"
                             invalid={Boolean(errors.email)}
                           />
@@ -1528,6 +1715,7 @@ export function CustomCakePage() {
                       </div>
                     </div>
                   </div>
+                  )}
 
                   <div className="divide-y divide-line/50 rounded-md border border-line/70">
                     {[
@@ -1554,24 +1742,24 @@ export function CustomCakePage() {
                       {
                         label: 'Flavour',
                         value: `${form.flavour} · ${form.egg}`,
-                        stepTo: 2,
+                        stepTo: 1,
                       },
                       {
                         label: 'Theme & palette',
                         value: [form.theme, ...form.colours].filter(Boolean).join(' · '),
-                        stepTo: 3,
+                        stepTo: 2,
                       },
                       {
                         label: 'Structure',
                         value: `${form.tiers === '1' ? 'Single tier' : `${form.tiers} tiers`}${
                           form.message ? ` · “${form.message}”` : ''
                         }`,
-                        stepTo: 4,
+                        stepTo: 2,
                       },
                       {
                         label: 'Budget',
                         value: budgetLabel,
-                        stepTo: 6,
+                        stepTo: 3,
                       },
                       {
                         label: 'Pickup',
@@ -1580,14 +1768,14 @@ export function CustomCakePage() {
                             ? ` · ${selectedDay?.slots.find((slot) => slot.id === form.pickupSlot)?.label ?? ''}`
                             : ''
                         }`,
-                        stepTo: 6,
+                        stepTo: 3,
                       },
                       {
                         label: 'References',
                         value: references.length
                           ? `${references.length} image${references.length === 1 ? '' : 's'}`
                           : 'None',
-                        stepTo: 5,
+                        stepTo: 3,
                       },
                     ].map((entry) => (
                       <div key={entry.label} className="flex items-start justify-between gap-3 px-4 py-3">
@@ -1700,7 +1888,11 @@ export function CustomCakePage() {
                     loading={submitting}
                     disabled={preparingImages}
                   >
-                    {preparingImages ? 'Preparing photos…' : 'Send my brief'}
+                    {preparingImages
+                      ? 'Preparing photos…'
+                      : customerStatus === 'authenticated'
+                        ? 'Send my brief'
+                        : 'Sign in to send'}
                   </Button>
                 )}
               </div>
@@ -1734,7 +1926,7 @@ export function CustomCakePage() {
                 <SummaryItem label="Pickup" value={form.pickupDate ? pickupLabel : ''} />
               </dl>
 
-              {selectedTheme ? (
+              {selectedTheme?.image ? (
                 <div className="mt-4 overflow-hidden rounded-sm">
                   <SmartImage
                     src={selectedTheme.image}
