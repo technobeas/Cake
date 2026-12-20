@@ -5,20 +5,6 @@ const globalForPrisma = globalThis
 const PRISMA_DRIVER_ADAPTER = process.env.PRISMA_DRIVER_ADAPTER
 const log = env.NODE_ENV === 'development' ? ['warn', 'error'] : ['error']
 
-/**
- * Local Node deployments use Prisma's normal engine. Cloudflare Workers cannot
- * load a native engine, so the worker build generates an engine-less client and
- * sets PRISMA_DRIVER_ADAPTER=neon.
- *
- * In Workers, a shared Neon WebSocket pool fails on the next request because
- * Workers bind network I/O to the request that opened it. Creating a new Prisma
- * client for every request also exceeds the Workers CPU limit.
- *
- * The hybrid adapter keeps one shared Prisma client:
- * - normal queries use Neon's stateless HTTP driver (no held connection), and
- * - every interactive transaction opens its own WebSocket pool and closes it
- *   as soon as the transaction commits or rolls back.
- */
 let createAdapterFactory
 if (PRISMA_DRIVER_ADAPTER === 'neon') {
   const { PrismaNeon, PrismaNeonHTTP } = await import('@prisma/adapter-neon')
@@ -88,3 +74,24 @@ function createPrismaClient() {
 }
 
 export const prisma = (globalForPrisma.__cakeAtelierPrisma ??= createPrismaClient())
+
+// Cloudflare Workers can cancel a request before Prisma's process.nextTick
+// dispatch runs. The shared dataloader then keeps tickActive=true and waits
+// forever for a tick that will never fire. Make sure any batch that is still
+// pending gets dispatched when another query is made.
+const prismaRequestHandler = prisma._requestHandler
+if (prismaRequestHandler?.dataloader?.request) {
+  const dataloader = prismaRequestHandler.dataloader
+  const originalDataloaderRequest = dataloader.request.bind(dataloader)
+  dataloader.request = function (request) {
+    // A canceled request can leave batches waiting for a process.nextTick that
+    // never fires. Dispatch any pending batches from a later request instead.
+    Promise.resolve().then(() => {
+      if (this.batches && Object.keys(this.batches).length > 0) {
+        this.dispatchBatches()
+      }
+    })
+    this.tickActive = false
+    return originalDataloaderRequest(request)
+  }
+}
