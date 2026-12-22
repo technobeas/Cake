@@ -3,7 +3,7 @@ import { getShopSlug, tenantStorageKey } from '../../lib/tenant'
 import { subscribeCatalogueChanges } from '../../lib/catalogSync'
 import { UNAUTHORIZED_EVENT, customerApi, getCustomerToken } from './customerApi'
 import { subscribeShopCatalogue } from './catalogueRealtime'
-import { firebaseConfigured, handleGoogleRedirectResult, observeGoogleAuth, signInWithGoogle, signOutGoogle } from './firebase'
+import { firebaseConfigured, handleGoogleRedirectResult, signInWithGoogle, signOutGoogle } from './firebase'
 import {
   captureReferralCodeFromUrl,
   clearPendingReferralCode,
@@ -148,19 +148,6 @@ export function CustomerAuthProvider({ children }) {
     return () => {
       active = false
     }
-  }, [completeGoogleLogin])
-
-  // Fallback for browsers where redirect result is not returned.
-  useEffect(() => {
-    if (!firebaseConfigured) return undefined
-    const unsubscribe = observeGoogleAuth((user) => {
-      if (!user || getCustomerToken()) return
-      user
-        .getIdToken()
-        .then((idToken) => completeGoogleLogin(idToken))
-        .catch(() => {})
-    })
-    return unsubscribe
   }, [completeGoogleLogin])
 
   const logout = useCallback(async () => {
