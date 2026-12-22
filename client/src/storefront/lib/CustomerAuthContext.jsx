@@ -42,16 +42,6 @@ export function CustomerAuthProvider({ children }) {
     captureReferralCodeFromUrl()
 
     let active = true
-
-    // Finish a Google sign-in that used a redirect on mobile browsers.
-    handleGoogleRedirectResult()
-      .then((result) => {
-        if (!result?.idToken) return
-        return completeGoogleLogin(result.idToken)
-      })
-      .catch((redirectError) => {
-        if (active) setError(redirectError)
-      })
     let known = false
     try {
       known = localStorage.getItem(knownKey()) === '1'
@@ -142,6 +132,22 @@ export function CustomerAuthProvider({ children }) {
     const result = await signInWithGoogle()
     if (!result?.idToken) return null
     return completeGoogleLogin(result.idToken, referralCode)
+  }, [completeGoogleLogin])
+
+  // Finish a Google sign-in that used a redirect on mobile browsers.
+  useEffect(() => {
+    let active = true
+    handleGoogleRedirectResult()
+      .then((result) => {
+        if (!result?.idToken) return
+        return completeGoogleLogin(result.idToken)
+      })
+      .catch((redirectError) => {
+        if (active) setError(redirectError)
+      })
+    return () => {
+      active = false
+    }
   }, [completeGoogleLogin])
 
   const logout = useCallback(async () => {

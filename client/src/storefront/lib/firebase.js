@@ -50,7 +50,9 @@ const AUTH_ERRORS = {
 
 export function isMobileBrowser() {
   if (typeof navigator === 'undefined') return false
-  return /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '')
+  const ua = navigator.userAgent || ''
+  if (/Android|iPhone|iPad|iPod|Mobile|Tablet/i.test(ua)) return true
+  return (navigator.maxTouchPoints || 0) > 1 && /Macintosh/i.test(ua)
 }
 
 export async function signInWithGoogle() {
