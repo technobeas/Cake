@@ -1,5 +1,5 @@
 import { getApp, getApps, initializeApp } from 'firebase/app'
-import { GoogleAuthProvider, getAuth, getRedirectResult, signInWithPopup, signInWithRedirect, signOut } from 'firebase/auth'
+import { GoogleAuthProvider, getAuth, getRedirectResult, onAuthStateChanged, signInWithPopup, signInWithRedirect, signOut } from 'firebase/auth'
 
 const firebaseConfig = {
   apiKey: import.meta.env.VITE_FIREBASE_API_KEY || '',
@@ -106,6 +106,11 @@ export async function signInWithGooglePopup() {
   }
 }
 
+
+export function observeGoogleAuth(callback) {
+  if (!firebaseConfigured) return () => {}
+  return onAuthStateChanged(firebaseAuth(), callback)
+}
 
 export async function signOutGoogle() {
   if (!firebaseConfigured) return
