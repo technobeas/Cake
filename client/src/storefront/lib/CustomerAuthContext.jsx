@@ -1,9 +1,9 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { getShopSlug, tenantStorageKey } from '../../lib/tenant'
 import { subscribeCatalogueChanges } from '../../lib/catalogSync'
 import { UNAUTHORIZED_EVENT, customerApi, getCustomerToken } from './customerApi'
 import { subscribeShopCatalogue } from './catalogueRealtime'
-import { firebaseConfigured, handleGoogleRedirectResult, signInWithGoogle, signOutGoogle } from './firebase'
+import { firebaseConfigured, handleGoogleRedirectResult, observeGoogleAuth, signInWithGoogle, signOutGoogle } from './firebase'
 import {
   captureReferralCodeFromUrl,
   clearPendingReferralCode,
@@ -127,6 +127,24 @@ export function CustomerAuthProvider({ children }) {
     await hydrate()
     return result
   }, [hydrate])
+
+  // Some mobile browsers do not return a redirect result. Try once from the
+  // Firebase auth state, guarded so login is not attempted twice.
+  const redirectAttempted = useRef(false)
+  useEffect(() => {
+    if (!firebaseConfigured) return undefined
+    const unsubscribe = observeGoogleAuth((user) => {
+      if (!user || getCustomerToken() || redirectAttempted.current) return
+      redirectAttempted.current = true
+      user
+        .getIdToken()
+        .then((idToken) => completeGoogleLogin(idToken))
+        .catch(() => {
+          redirectAttempted.current = false
+        })
+    })
+    return unsubscribe
+  }, [completeGoogleLogin])
 
   const loginWithGoogle = useCallback(async (referralCode) => {
     const result = await signInWithGoogle()
