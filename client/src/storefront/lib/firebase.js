@@ -53,21 +53,15 @@ export async function signInWithGoogle() {
   const provider = new GoogleAuthProvider()
   provider.setCustomParameters({ prompt: 'select_account' })
 
-  const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent || '')
-  if (isIOS) {
-    try {
-      const result = await signInWithPopup(auth, provider)
-      const idToken = await result.user.getIdToken()
-      if (!idToken) throw new Error('Google sign-in did not return a token. Please try again.')
-      return { idToken, user: result.user }
-    } catch (error) {
-      const message = AUTH_ERRORS[error?.code] || error?.message || 'Google sign-in failed. Please try again.'
-      throw new Error(message)
-    }
+  try {
+    const result = await signInWithPopup(auth, provider)
+    const idToken = await result.user.getIdToken()
+    if (!idToken) throw new Error('Google sign-in did not return a token. Please try again.')
+    return { idToken, user: result.user }
+  } catch (error) {
+    const message = AUTH_ERRORS[error?.code] || error?.message || 'Google sign-in failed. Please try again.'
+    throw new Error(message)
   }
-
-  await signInWithRedirect(auth, provider)
-  return null
 }
 
 export async function handleGoogleRedirectResult() {

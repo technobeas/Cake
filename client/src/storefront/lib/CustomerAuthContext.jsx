@@ -3,7 +3,7 @@ import { getShopSlug, tenantStorageKey } from '../../lib/tenant'
 import { subscribeCatalogueChanges } from '../../lib/catalogSync'
 import { UNAUTHORIZED_EVENT, customerApi, getCustomerToken } from './customerApi'
 import { subscribeShopCatalogue } from './catalogueRealtime'
-import { handleGoogleRedirectResult, observeGoogleAuth, signInWithGoogle, signOutGoogle } from './firebase'
+import { signInWithGoogle, signOutGoogle } from './firebase'
 import {
   captureReferralCodeFromUrl,
   clearPendingReferralCode,
@@ -129,37 +129,9 @@ export function CustomerAuthProvider({ children }) {
   }, [hydrate])
 
   const loginWithGoogle = useCallback(async (referralCode) => {
-    await signInWithGoogle()
-    return null
-  }, [])
-
-  // Finish a Google sign-in that used a redirect on mobile browsers.
-  useEffect(() => {
-    let active = true
-    let unsubscribe = () => {}
-    handleGoogleRedirectResult()
-      .then((result) => {
-        if (!active) return
-        if (result?.idToken) {
-          return completeGoogleLogin(result.idToken)
-        }
-        // Some mobile browsers do not return a redirect result.
-        unsubscribe = observeGoogleAuth((user) => {
-          if (!user || getCustomerToken()) return
-          user
-            .getIdToken()
-            .then((idToken) => completeGoogleLogin(idToken))
-            .catch(() => {})
-          unsubscribe()
-        })
-      })
-      .catch((redirectError) => {
-        if (active) setError(redirectError)
-      })
-    return () => {
-      active = false
-      unsubscribe()
-    }
+    const result = await signInWithGoogle()
+    if (!result?.idToken) return null
+    return completeGoogleLogin(result.idToken, referralCode)
   }, [completeGoogleLogin])
 
   const logout = useCallback(async () => {
