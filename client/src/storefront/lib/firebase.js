@@ -48,10 +48,19 @@ const AUTH_ERRORS = {
   'auth/internal-error': 'Google sign-in could not start. Check the Firebase web settings.',
 }
 
+function isStandaloneApp() {
+  return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true
+}
+
 export async function signInWithGoogle() {
   const auth = firebaseAuth()
   const provider = new GoogleAuthProvider()
   provider.setCustomParameters({ prompt: 'select_account' })
+
+  if (isStandaloneApp()) {
+    await signInWithRedirect(auth, provider)
+    return null
+  }
 
   try {
     const result = await signInWithPopup(auth, provider)
