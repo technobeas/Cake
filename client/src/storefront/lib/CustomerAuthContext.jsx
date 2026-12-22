@@ -3,7 +3,7 @@ import { getShopSlug, tenantStorageKey } from '../../lib/tenant'
 import { subscribeCatalogueChanges } from '../../lib/catalogSync'
 import { UNAUTHORIZED_EVENT, customerApi, getCustomerToken } from './customerApi'
 import { subscribeShopCatalogue } from './catalogueRealtime'
-import { signInWithGooglePopup, signOutGoogle } from './firebase'
+import { handleGoogleRedirectResult, signInWithGoogle, signOutGoogle } from './firebase'
 import {
   captureReferralCodeFromUrl,
   clearPendingReferralCode,
@@ -40,7 +40,18 @@ export function CustomerAuthProvider({ children }) {
 
   useEffect(() => {
     captureReferralCodeFromUrl()
+
     let active = true
+
+    // Finish a Google sign-in that used a redirect on mobile browsers.
+    handleGoogleRedirectResult()
+      .then((result) => {
+        if (!result?.idToken) return
+        return completeGoogleLogin(result.idToken)
+      })
+      .catch((redirectError) => {
+        if (active) setError(redirectError)
+      })
     let known = false
     try {
       known = localStorage.getItem(knownKey()) === '1'
@@ -112,8 +123,7 @@ export function CustomerAuthProvider({ children }) {
     }
   }, [])
 
-  const loginWithGoogle = useCallback(async (referralCode) => {
-    const { idToken } = await signInWithGooglePopup()
+  const completeGoogleLogin = useCallback(async (idToken, referralCode) => {
     const result = await customerApi.loginWithGoogle(
       idToken,
       referralCode || pendingReferralCode() || undefined,
@@ -127,6 +137,12 @@ export function CustomerAuthProvider({ children }) {
     await hydrate()
     return result
   }, [hydrate])
+
+  const loginWithGoogle = useCallback(async (referralCode) => {
+    const result = await signInWithGoogle()
+    if (!result?.idToken) return null
+    return completeGoogleLogin(result.idToken, referralCode)
+  }, [completeGoogleLogin])
 
   const logout = useCallback(async () => {
     try {
