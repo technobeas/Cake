@@ -48,32 +48,12 @@ const AUTH_ERRORS = {
   'auth/internal-error': 'Google sign-in could not start. Check the Firebase web settings.',
 }
 
-export function isMobileBrowser() {
-  if (typeof navigator === 'undefined') return false
-  const ua = navigator.userAgent || ''
-  if (/Android|iPhone|iPad|iPod|Mobile|Tablet/i.test(ua)) return true
-  return (navigator.maxTouchPoints || 0) > 1 && /Macintosh/i.test(ua)
-}
-
 export async function signInWithGoogle() {
   const auth = firebaseAuth()
   const provider = new GoogleAuthProvider()
   provider.setCustomParameters({ prompt: 'select_account' })
-
-  if (isMobileBrowser()) {
-    await signInWithRedirect(auth, provider)
-    return null
-  }
-
-  try {
-    const result = await signInWithPopup(auth, provider)
-    const idToken = await result.user.getIdToken()
-    if (!idToken) throw new Error('Google sign-in did not return a token. Please try again.')
-    return { idToken, user: result.user }
-  } catch (error) {
-    const message = AUTH_ERRORS[error?.code] || error?.message || 'Google sign-in failed. Please try again.'
-    throw new Error(message)
-  }
+  await signInWithRedirect(auth, provider)
+  return null
 }
 
 export async function handleGoogleRedirectResult() {
