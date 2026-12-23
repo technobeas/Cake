@@ -1,5 +1,5 @@
 import { getApp, getApps, initializeApp } from 'firebase/app'
-import { GoogleAuthProvider, getAuth, getRedirectResult, onAuthStateChanged, signInWithPopup, signInWithRedirect, signOut } from 'firebase/auth'
+import { GoogleAuthProvider, getAuth, signInWithPopup, signOut } from 'firebase/auth'
 
 const firebaseConfig = {
   apiKey: import.meta.env.VITE_FIREBASE_API_KEY || '',
@@ -48,45 +48,6 @@ const AUTH_ERRORS = {
   'auth/internal-error': 'Google sign-in could not start. Check the Firebase web settings.',
 }
 
-function isStandaloneApp() {
-  return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true
-}
-
-export async function signInWithGoogle() {
-  const auth = firebaseAuth()
-  const provider = new GoogleAuthProvider()
-  provider.setCustomParameters({ prompt: 'select_account' })
-
-  if (isStandaloneApp()) {
-    await signInWithRedirect(auth, provider)
-    return null
-  }
-
-  try {
-    const result = await signInWithPopup(auth, provider)
-    const idToken = await result.user.getIdToken()
-    if (!idToken) throw new Error('Google sign-in did not return a token. Please try again.')
-    return { idToken, user: result.user }
-  } catch (error) {
-    const message = AUTH_ERRORS[error?.code] || error?.message || 'Google sign-in failed. Please try again.'
-    throw new Error(message)
-  }
-}
-
-export async function handleGoogleRedirectResult() {
-  if (!firebaseConfigured) return null
-  try {
-    const result = await getRedirectResult(firebaseAuth())
-    if (!result?.user) return null
-    const idToken = await result.user.getIdToken()
-    if (!idToken) return null
-    return { idToken, user: result.user }
-  } catch (error) {
-    const message = AUTH_ERRORS[error?.code] || error?.message || 'Google sign-in failed. Please try again.'
-    throw new Error(message)
-  }
-}
-
 export async function signInWithGooglePopup() {
   const auth = firebaseAuth()
   const provider = new GoogleAuthProvider()
@@ -101,12 +62,6 @@ export async function signInWithGooglePopup() {
     const message = AUTH_ERRORS[error?.code] || error?.message || 'Google sign-in failed. Please try again.'
     throw new Error(message)
   }
-}
-
-
-export function observeGoogleAuth(callback) {
-  if (!firebaseConfigured) return () => {}
-  return onAuthStateChanged(firebaseAuth(), callback)
 }
 
 export async function signOutGoogle() {

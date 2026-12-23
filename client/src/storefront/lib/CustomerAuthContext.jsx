@@ -3,7 +3,7 @@ import { getShopSlug, tenantStorageKey } from '../../lib/tenant'
 import { subscribeCatalogueChanges } from '../../lib/catalogSync'
 import { UNAUTHORIZED_EVENT, customerApi, getCustomerToken } from './customerApi'
 import { subscribeShopCatalogue } from './catalogueRealtime'
-import { handleGoogleRedirectResult, observeGoogleAuth, signInWithGoogle, signOutGoogle } from './firebase'
+import { signInWithGooglePopup, signOutGoogle } from './firebase'
 import {
   captureReferralCodeFromUrl,
   clearPendingReferralCode,
@@ -40,7 +40,6 @@ export function CustomerAuthProvider({ children }) {
 
   useEffect(() => {
     captureReferralCodeFromUrl()
-
     let active = true
     let known = false
     try {
@@ -113,7 +112,8 @@ export function CustomerAuthProvider({ children }) {
     }
   }, [])
 
-  const completeGoogleLogin = useCallback(async (idToken, referralCode) => {
+  const loginWithGoogle = useCallback(async (referralCode) => {
+    const { idToken } = await signInWithGooglePopup()
     const result = await customerApi.loginWithGoogle(
       idToken,
       referralCode || pendingReferralCode() || undefined,
@@ -127,40 +127,6 @@ export function CustomerAuthProvider({ children }) {
     await hydrate()
     return result
   }, [hydrate])
-
-  const loginWithGoogle = useCallback(async (referralCode) => {
-    const result = await signInWithGoogle()
-    if (!result?.idToken) return null
-    return completeGoogleLogin(result.idToken, referralCode)
-  }, [completeGoogleLogin])
-
-  // Finish a Google sign-in that used a redirect (PWA standalone mode).
-  useEffect(() => {
-    let active = true
-    let unsubscribe = () => {}
-    handleGoogleRedirectResult()
-      .then((result) => {
-        if (!active) return
-        if (result?.idToken) {
-          return completeGoogleLogin(result.idToken)
-        }
-        unsubscribe = observeGoogleAuth((user) => {
-          if (!user || getCustomerToken()) return
-          user
-            .getIdToken()
-            .then((idToken) => completeGoogleLogin(idToken))
-            .catch(() => {})
-          unsubscribe()
-        })
-      })
-      .catch((redirectError) => {
-        if (active) setError(redirectError)
-      })
-    return () => {
-      active = false
-      unsubscribe()
-    }
-  }, [completeGoogleLogin])
 
   const logout = useCallback(async () => {
     try {
